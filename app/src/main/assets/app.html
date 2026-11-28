@@ -3457,6 +3457,50 @@ on(document, 'click', function(e){
     var _rt = resultPhone.querySelector('.res-top .sbox .txt');
     if (_rt) _rt.textContent = APP_RESULT_PH;
   }
+
+  /* ===== jjsou:// 页面路由 =====
+     格式：jjsou://<页面>?参数
+       jjsou://xiaoshuo            小说搜索
+       jjsou://duanju              短剧搜索
+       jjsou://search?cloud=quark&key=123   网盘搜索（cloud 支持 quark/baidu/uc/ali/123/115/xunlei/tianyi 或中文）
+       jjsou://welfare / tool / more / home
+  */
+  var SCHEME_DISK = {
+    quark:'夸克网盘', baidu:'百度网盘', uc:'UC网盘', ali:'阿里云盘', aliyun:'阿里云盘',
+    '123':'123网盘', '115':'115网盘', xunlei:'迅雷网盘', tianyi:'天翼云盘', yidong:'移动云盘', bt:'BT'
+  };
+  window.appScheme = function(uri){
+    var s = String(uri || '');
+    if (s.indexOf('jjsou://') !== 0) return false;
+    var rest = s.slice(8), qi = rest.indexOf('?');
+    var page = (qi >= 0 ? rest.slice(0, qi) : rest).replace(/\/+$/, '').toLowerCase();
+    var q = {};
+    if (qi >= 0) rest.slice(qi + 1).split('&').forEach(function(kv){
+      var p = kv.indexOf('='); var k = p < 0 ? kv : kv.slice(0, p), v = p < 0 ? '' : kv.slice(p + 1);
+      try { q[decodeURIComponent(k)] = decodeURIComponent(v); } catch(e){ q[k] = v; }
+    });
+    var key = q.key || q.k || q.q || q.kw || '';
+    var diskRaw = q.cloud || q.disk || q.p || '';
+    var disk = SCHEME_DISK[diskRaw.toLowerCase()] || normDisk(diskRaw);
+    if (page === 'search' || page === 's') { doSearch(key || '电影', disk || curPlatform); return true; }
+    if (page === 'xiaoshuo' || page === 'novel') {
+      openPage(4);
+      if (key) {
+        var nv = phones[4].querySelector('.nv-search .txt');
+        if (nv) { nv.textContent = key; if (doNovelSearch) doNovelSearch(); }
+      }
+      return true;
+    }
+    if (page === 'duanju' || page === 'short') { openPage(6); return true; }
+    if (page === 'douban') { openPage(7); return true; }
+    if (page === 'welfare') { go(5); return true; }
+    if (page === 'tool' || page === 'tools') { go(8); return true; }
+    if (page === 'more' || page === 'mine') { go(2); return true; }
+    if (page === 'history') { openPage(10, 1); ghTab('search'); return true; }
+    if (page === 'home' || page === '') { go(0); return true; }
+    return false;
+  };
+  window.appSchemeReady = true;
 </script>
 </body>
 </html>

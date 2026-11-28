@@ -28,10 +28,28 @@ import org.json.JSONObject
 class WebAppActivity : AppCompatActivity() {
 
     private lateinit var wv: WebView
+    private var schemeUri: String? = null
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        schemeUri = intent?.data?.toString()
+        schemeUri?.let { dispatchScheme(it) }
+    }
+
+    /** 把 jjsou:// 链接交给前端路由（页面已加载完） */
+    private fun dispatchScheme(uri: String) {
+        // 稍等前端初始化搜索完成，避免与默认 doSearch('电影') 的异步回调乱序
+        wv.postDelayed({
+            val js = "javascript:(function(){if(window.appScheme)window.appScheme(" + JSONObject.quote(uri) + ")})()"
+            wv.evaluateJavascript(js, null)
+        }, 400)
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        schemeUri = intent?.data?.toString()
         wv = WebView(this)
         setContentView(wv)
         wv.settings.apply {
@@ -45,7 +63,13 @@ class WebAppActivity : AppCompatActivity() {
             textZoom = 100
             cacheMode = WebSettings.LOAD_NO_CACHE
         }
-        wv.webViewClient = WebViewClient()
+        wv.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                schemeUri?.let { dispatchScheme(it) }
+                schemeUri = null
+            }
+        }
         wv.addJavascriptInterface(Bridge(this), "Bridge")
         wv.loadUrl("file:///android_asset/app.html")
     }
