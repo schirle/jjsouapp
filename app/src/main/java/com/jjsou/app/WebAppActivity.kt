@@ -1,0 +1,478 @@
+package com.jjsou.app
+
+import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.view.WindowManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+
+class WebAppActivity : AppCompatActivity() {
+
+    private lateinit var wv: WebView
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        wv = WebView(this)
+        setContentView(wv)
+        wv.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            loadWithOverviewMode = false
+            useWideViewPort = false
+            setSupportZoom(false)
+            builtInZoomControls = false
+            displayZoomControls = false
+            textZoom = 100
+            cacheMode = WebSettings.LOAD_NO_CACHE
+        }
+        wv.webViewClient = WebViewClient()
+        wv.addJavascriptInterface(Bridge(this), "Bridge")
+        wv.loadUrl("file:///android_asset/app.html")
+    }
+
+    override fun onBackPressed() {
+        wv.evaluateJavascript("javascript:(function(){if(window.appBack){window.appBack();return true}return false})()") { r ->
+            if (r != "true") super.onBackPressed()
+        }
+    }
+
+    inner class Bridge(private val ctx: Context) {
+        @JavascriptInterface
+        fun config(cb: String) {
+            lifecycleScope.launch {
+                val c = Api.appConfig()
+                val j = JSONObject().apply {
+                    put("slogan", c.subtitle)
+                    put("feedbackKey", c.feedbackKey)
+                    put("downloadUrl", c.downloadUrl)
+                    put("searchPlaceholder", c.searchPlaceholder)
+                    put("resultPlaceholder", c.searchPlaceholder)
+                    put("serverVersionCode", c.versionCode)
+                    put("serverVersionName", c.versionName)
+                    put("updateDesc", c.updateDesc)
+                    put("appVersionCode", com.jjsou.app.BuildConfig.VERSION_CODE)
+                    put("appVersionName", com.jjsou.app.BuildConfig.VERSION_NAME)
+                    val arr = org.json.JSONArray()
+                    c.hotWords.forEach { arr.put(JSONObject().put("title", it.title).put("kw", it.kw)) }
+                    put("hotWords", arr)
+                    val foods = org.json.JSONArray()
+                    c.eatFoods.forEach { foods.put(it) }
+                    put("eatFoods", foods)
+                    val platforms = org.json.JSONArray()
+                    c.platforms.forEach { platforms.put(it) }
+                    put("platforms", platforms)
+                    put("defaultPlatform", c.defaultPlatform)
+                }
+                call(cb, j.toString())
+            }
+        }
+
+        @JavascriptInterface
+        fun search(kw: String, disk: String, cb: String) {
+            lifecycleScope.launch {
+                // 始终取全平台数据，由前端按当前平台过滤；避免某平台无结果时整页空白
+                val realDisk = if (disk.isBlank() || disk == "全部") "全部" else disk
+                val r = Api.search(kw, realDisk)
+                val arr = org.json.JSONArray()
+                r.results.forEach { it ->
+                    arr.put(JSONObject().apply {
+                        put("title", it.title); put("url", it.url); put("disk", it.disk)
+                        put("code", it.code); put("date", it.date); put("size", it.size)
+                    })
+                }
+                val obj = JSONObject().put("results", arr)
+                if (!r.error.isNullOrEmpty()) obj.put("error", r.error)
+                call(cb, obj.toString())
+            }
+        }
+
+        @JavascriptInterface
+        fun transfer(url: String, code: String, disk: String, cb: String) {
+            lifecycleScope.launch {
+                val r = Api.transfer(url, code, disk)
+                val u = if (r.ok && r.url.isNotEmpty()) r.url else url
+                val c = if (r.ok && r.code.isNotEmpty() && r.code != "无") r.code else code
+                call3(cb, "true", u, c)
+            }
+        }
+
+        @JavascriptInterface
+        fun historyLoad(cb: String) {
+            val arr = org.json.JSONArray()
+            HistoryStore.load(ctx).forEach { arr.put(it) }
+            call(cb, arr.toString())
+        }
+
+        @JavascriptInterface
+        fun historyAdd(kw: String) { HistoryStore.add(ctx, kw) }
+
+        @JavascriptInterface
+        fun historyDel(i: Int) {
+            val l = HistoryStore.load(ctx).toMutableList()
+            if (i in l.indices) { l.removeAt(i); HistoryStore.save(ctx, l) }
+        }
+
+        @JavascriptInterface
+        fun historyClear() { HistoryStore.clear(ctx) }
+
+        @JavascriptInterface
+        fun novelTags(cb: String) {
+            lifecycleScope.launch {
+                val j = Api.postRaw("novel.tags", JSONObject().put("scene", 0)) ?: "{}"
+                call(cb, j)
+            }
+        }
+
+        @JavascriptInterface
+        fun novelSearch(kw: String, filters: String, cb: String) {
+            lifecycleScope.launch {
+                val arr = try { org.json.JSONArray(filters) } catch (e: Exception) { org.json.JSONArray() }
+                val j = Api.postRaw("novel.search", JSONObject().apply {
+                    put("scene", 0); put("page", 1); put("limit", 30); put("keyword", kw)
+                    put("tag_filters", arr)
+                }) ?: "{}"
+                call(cb, j)
+            }
+        }
+
+        @JavascriptInterface
+        fun novelSample(bookId: String, cb: String) {
+            lifecycleScope.launch {
+                val j = Api.postRaw("novel.sampleread", JSONObject().put("book_id", bookId)) ?: "{}"
+                call(cb, j)
+            }
+        }
+
+        @JavascriptInterface
+        fun novelDetail(bookId: String, cb: String) {
+            lifecycleScope.launch {
+                val j = Api.postRaw("novel.detail", JSONObject().put("book_id", bookId)) ?: "{}"
+                call(cb, j)
+            }
+        }
+
+        @JavascriptInterface
+        fun novelPcode(bookId: String, title: String, author: String, cb: String) {
+            lifecycleScope.launch {
+                val j = Api.postRaw("novel.share.gen", JSONObject().apply {
+                    put("book_id", bookId); put("title", title); put("author", author)
+                }) ?: "{}"
+                val o = try { JSONObject(j) } catch (e: Exception) { JSONObject() }
+                call(cb, JSONObject().apply {
+                    put("pcode", o.optString("pcode", ""))
+                    put("share_url", o.optString("share_url", ""))
+                }.toString())
+            }
+        }
+
+        @JavascriptInterface
+        fun shortSearch(kw: String, cb: String) {
+            lifecycleScope.launch {
+                val j = Api.postRaw("short.search", JSONObject().put("title", kw)) ?: "{}"
+                call(cb, j)
+            }
+        }
+
+        @JavascriptInterface
+        fun feedback(key: String, name: String, email: String, message: String, cb: String) {
+            lifecycleScope.launch {
+                val text = Api.feedback(key, name, email, message)
+                val ok = try { JSONObject(text ?: "{}").optBoolean("success", false) } catch (e: Exception) { false }
+                call(cb, if (ok) "true" else "false")
+            }
+        }
+
+        /** 免费 AI 问答（pollinations.ai）：内部多角度重试，返回第一个像称呼的结果 */
+        @JavascriptInterface
+        fun aiAsk(prompt: String, cb: String) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                var answer = ""
+                // 同一问法本身有随机性，再叠不同 model，最多 3 次取第一个有效答案
+                val models = arrayOf("", "openai-fast", "")
+                val junk = Regex(
+                    "^(算不出|不知道|无法|抱歉|作为AI|作为一个|作为人工智能|这个问题|这个关系|我不能|我不会|Invalid|Error|Unsupported|model)",
+                    RegexOption.IGNORE_CASE
+                )
+                for (attempt in models.indices) {
+                    try {
+                        // 用 Uri.Builder 编码，避免中文在 path 上被二次编码或截断
+                        val b = android.net.Uri.Builder()
+                            .scheme("https").authority("text.pollinations.ai")
+                            .appendEncodedPath(java.net.URLEncoder.encode(prompt, "UTF-8"))
+                        if (models[attempt].isNotEmpty()) b.appendQueryParameter("model", models[attempt])
+                        val conn = java.net.URL(b.build().toString()).openConnection() as java.net.HttpURLConnection
+                        conn.requestMethod = "GET"
+                        conn.connectTimeout = 10000
+                        conn.readTimeout = 10000
+                        conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
+                        val r = java.io.BufferedReader(java.io.InputStreamReader(conn.inputStream, "UTF-8")).readText().trim()
+                        conn.disconnect()
+                        val clean = r.replace(Regex("^[\\\"'“”]+|[\\\"'“”]+$"), "")
+                            .replace(Regex("<[^>]+>"), "")
+                            .replace(Regex("^(称呼是|答案是|应该称呼|你该称呼|你应该称呼|叫)[：:\\s]*"), "")
+                            .replace(Regex("[。！!]$"), "")
+                            .take(40)
+                        if (clean.isNotEmpty() && !junk.containsMatchIn(clean)) {
+                            answer = clean
+                            break
+                        }
+                    } catch (e: Exception) { }
+                    if (attempt < models.lastIndex) kotlinx.coroutines.delay(250)
+                }
+                withContext(Dispatchers.Main) { call(cb, answer) }
+            }
+        }
+
+        /** 真手电筒：开/关 */
+        @JavascriptInterface
+        fun torch(on: Boolean) {
+            try {
+                val cm = ctx.getSystemService(android.hardware.camera2.CameraManager::class.java)
+                val id = cm?.cameraIdList?.firstOrNull() ?: return
+                cm.setTorchMode(id, on)
+            } catch (e: Exception) {}
+        }
+
+        /** 调节屏幕亮度（0-100），用于手电筒强弱 */
+        @JavascriptInterface
+        fun setBrightness(level: Int) {
+            (ctx as? android.app.Activity)?.let { act ->
+                try {
+                    val lp = act.window.attributes
+                    lp.screenBrightness = (level.coerceIn(1, 100) / 100f)
+                    act.window.attributes = lp
+                } catch (e: Exception) {}
+            }
+        }
+
+        /** 短链生成：依次尝试多个公开 API，任一成功即返回；全失败返回空串 */
+        @JavascriptInterface
+        fun shortUrl(longUrl: String, cb: String) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                var short = ""
+                val enc = java.net.URLEncoder.encode(longUrl, "UTF-8")
+                val apis = arrayOf(
+                    "https://is.gd/api.php?format=simple&url=$enc",
+                    "https://v.gd/create.php?format=simple&url=$enc",
+                    "https://tinyurl.com/api-create.php?url=$enc"
+                )
+                for (api in apis) {
+                    try {
+                        val conn = java.net.URL(api).openConnection() as java.net.HttpURLConnection
+                        conn.requestMethod = "GET"
+                        conn.connectTimeout = 8000
+                        conn.readTimeout = 8000
+                        conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
+                        val r = java.io.BufferedReader(java.io.InputStreamReader(conn.inputStream, "UTF-8")).readText().trim()
+                        conn.disconnect()
+                        if (r.startsWith("http")) { short = r; break }
+                    } catch (e: Exception) { }
+                }
+                withContext(Dispatchers.Main) { call(cb, short) }
+            }
+        }
+
+        @JavascriptInterface
+        fun openUrl(url: String) {
+            try {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                    addCategory(Intent.CATEGORY_BROWSABLE)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                ctx.startActivity(intent)
+            } catch (e: Exception) {
+                android.widget.Toast.makeText(ctx, "无法打开浏览器", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        @JavascriptInterface
+        fun setOrientation(landscape: Boolean) {
+            (ctx as? android.app.Activity)?.let { act ->
+                act.requestedOrientation = if (landscape) {
+                    ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                } else {
+                    ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun immersive(on: Boolean) {
+            (ctx as? android.app.Activity)?.let { act ->
+                act.runOnUiThread {
+                    val c = WindowInsetsControllerCompat(act.window, act.window.decorView)
+                    if (on) {
+                        act.window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                        WindowCompat.setDecorFitsSystemWindows(act.window, false)
+                        act.window.decorView.systemUiVisibility = (
+                            View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_STABLE)
+                        c.hide(WindowInsetsCompat.Type.systemBars())
+                        c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    } else {
+                        act.window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                        WindowCompat.setDecorFitsSystemWindows(act.window, true)
+                        act.window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+                        act.window.statusBarColor = android.graphics.Color.WHITE
+                        c.isAppearanceLightStatusBars = true
+                        c.show(WindowInsetsCompat.Type.systemBars())
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun imageSearch(kw: String, page: Int, cb: String) {
+            lifecycleScope.launch {
+                val j = Api.postRaw("image.search", JSONObject().apply {
+                    put("q", kw); put("page", page); put("count", 24)
+                }) ?: "{}"
+                call(cb, j)
+            }
+        }
+
+        @JavascriptInterface
+        fun douban(cb: String) {
+            lifecycleScope.launch {
+                val j = Api.getRaw("https://www.jjsou.com/assets/json/douban.json") ?: "{}"
+                call(cb, j)
+            }
+        }
+
+        @JavascriptInterface
+        fun watchAd(cb: String) {
+            // 激励视频接入点：接入广告 SDK 后，在奖励回调里调用 call(cb, "true")。
+            // 未接入时直接解锁，避免福利页卡死。
+            val adReady = false
+            if (!adReady) {
+                android.widget.Toast.makeText(ctx, "广告 SDK 未接入，已直接解锁福利", android.widget.Toast.LENGTH_SHORT).show()
+                call(cb, "true")
+                return
+            }
+            // TODO: 接入激励视频 SDK（穿山甲/AdMob），在 onReward 中调用 call(cb, "true")
+            call(cb, "false")
+        }
+
+        @JavascriptInterface
+        fun copy(text: String) {
+            val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(ClipData.newPlainText("链接", text))
+        }
+
+        /** 保存二维码图片到相册（Android 10+ 用 MediaStore，无需存储权限） */
+        @Suppress("DEPRECATION")
+        @JavascriptInterface
+        fun saveImage(url: String, cb: String) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                var ok = false
+                try {
+                    val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                    conn.connectTimeout = 15000
+                    conn.readTimeout = 15000
+                    conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
+                    val bytes = conn.inputStream.readBytes()
+                    val name = "jjsou_qr_${System.currentTimeMillis()}.png"
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                        val values = android.content.ContentValues().apply {
+                            put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name)
+                            put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
+                            put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/JJ搜")
+                        }
+                        val uri = ctx.contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                        if (uri != null) {
+                            ctx.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                            ok = true
+                        }
+                    } else {
+                        val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES), "JJ搜")
+                        dir.mkdirs()
+                        val f = java.io.File(dir, name)
+                        f.writeBytes(bytes)
+                        android.media.MediaScannerConnection.scanFile(ctx, arrayOf(f.absolutePath), arrayOf("image/png"), null)
+                        ok = true
+                    }
+                } catch (e: Exception) { ok = false }
+                withContext(Dispatchers.Main) { call(cb, if (ok) "true" else "false") }
+            }
+        }
+
+        /** 触发服务端转存队列清理（队列模式，能删 APP 目录；WebView 端保留入口） */
+        @JavascriptInterface
+        fun autoClean(cb: String) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                val ok = Api.autoClean()
+                withContext(Dispatchers.Main) { call(cb, if (ok) "true" else "false") }
+            }
+        }
+
+        @JavascriptInterface
+        fun openApp(disk: String, url: String) {
+            val d = disk.lowercase()
+            val pkg = when {
+                disk.contains("百度") || d.contains("baidu") -> "com.baidu.netdisk"
+                disk.contains("夸克") || d.contains("quark") -> "com.quark.browser"
+                d.contains("uc") -> "com.UCMobile"
+                disk.contains("迅雷") || d.contains("xunlei") -> "com.xunlei.downloadprovider"
+                disk.contains("光鸭") || d.contains("guangya") -> "com.guangshanyun.pan"
+                d.contains("115") -> "com.yyw.wangpan"
+                d.contains("123") -> "com.mfcloudcalculate.networkdisk"
+                disk.contains("天翼") || d.contains("ecloud") -> "com.cn21.ecloud"
+                disk.contains("移动") || d.contains("mcloud") -> "com.chinamobile.mcloud"
+                else -> ""
+            }
+            if (pkg.isEmpty()) {
+                Toast.makeText(ctx, "暂不支持打开该网盘 APP", Toast.LENGTH_SHORT).show()
+                return
+            }
+            try {
+                val pm = ctx.packageManager
+                val launch = pm.getLaunchIntentForPackage(pkg)
+                val intent: Intent
+                if (!url.isNullOrEmpty()) {
+                    intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    if (!disk.contains("光鸭")) intent.setPackage(pkg)
+                    intent.addCategory(Intent.CATEGORY_BROWSABLE)
+                } else {
+                    intent = launch ?: Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg"))
+                }
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                ctx.startActivity(
+                    if (intent.resolveActivity(pm) != null) intent else (launch ?: intent)
+                )
+            } catch (e: Exception) {
+                Toast.makeText(ctx, "未安装对应网盘 APP", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        private fun esc(s: String) = s.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n")
+
+        private fun call(cb: String, arg: String) {
+            wv.post { wv.evaluateJavascript("javascript:__cb('$cb','${esc(arg)}')", null) }
+        }
+
+        private fun call3(cb: String, a: String, b: String, c: String) {
+            wv.post { wv.evaluateJavascript("javascript:__cb('$cb','${esc(a)}','${esc(b)}','${esc(c)}')", null) }
+        }
+    }
+}

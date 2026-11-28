@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">勾勾盘搜</string>
+    <string name="app_greeting">找资源，就用勾勾盘搜</string>
+    <string name="app_subtitle">聚合全网公开网盘资源，一键搜索直达</string>
+    <string name="search_hint">输入关键词搜索网盘资源</string>
+    <string name="search_btn">搜索</string>
+    <string name="empty_tip">输入关键词开始搜索</string>
+    <string name="history_label">搜索历史</string>
+    <string name="copy_link">复制链接</string>
+    <string name="copy_code">复制提取码</string>
+    <string name="open_link">打开链接</string>
+    <string name="transfer_btn">一键转存</string>
+    <string name="loading">搜索中…</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="disk_filters">
+        <item>全部</item>
+        <item>夸克网盘</item>
+        <item>百度网盘</item>
+        <item>UC网盘</item>
+        <item>迅雷网盘</item>
+        <item>阿里云盘</item>
+        <item>123网盘</item>
+        <item>115网盘</item>
+        <item>天翼云盘</item>
+        <item>BT</item>
+    </string-array>
+</resources>
