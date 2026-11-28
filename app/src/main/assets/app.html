@@ -137,8 +137,13 @@
   .his-item .kw{font-size:13.5px;color:#334155}
   .his-item .del{width:20px;height:20px;border-radius:50%;background:#F1F5F9;color:#94A3B8;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
   .his-clear{text-align:center;color:#94A3B8;font-size:12px;padding:16px;cursor:pointer}
+  /* 历史页 tab */
+  .gh-tabs{display:flex;gap:8px;padding:12px 16px 4px;flex:none;background:#fff}
+  .gh-tab{font-size:13px;color:#6473B8;padding:7px 14px;border-radius:9px;background:#F1F5F9;cursor:pointer;flex:none;font-weight:600}
+  .gh-tab.on{background:#2563EB;color:#fff}
   /* 获取历史页 */
   .gh-tools{flex:none;padding:12px 16px 8px;background:#fff;border-bottom:1px solid #F1F5F9}
+  .ghHisWrap{flex:1;display:flex;flex-direction:column;min-height:0}
   .gh-search{display:flex;align-items:center;border:1px solid #E2E8F0;border-radius:9px;background:#F8FAFC;padding:0 10px;height:36px}
   .gh-search input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:12px;font-family:inherit;color:#0F172A}
   .gh-search .gh-clear{font-size:14px;color:#94A3B8;cursor:pointer;padding:0 2px}
@@ -780,7 +785,6 @@ on(document, 'click', function(e){
 <!-- 我的 -->
 <div class="phone no-header">
   <div class="mine">
-    <div class="row hist"><span>获取历史</span><span class="r">›</span></div>
     <div class="row muyuHistory"><span>敲木鱼历史</span><span class="r">›</span></div>
     <div class="row feedback"><span>意见反馈</span><span class="r">›</span></div>
     <div class="row clear"><span>清除缓存</span><span class="r">›</span></div>
@@ -984,9 +988,10 @@ on(document, 'click', function(e){
   <span class="tag">意见反馈</span>
 </div>
 
-<!-- 获取历史 -->
+<!-- 历史（获取的资源 + 搜索记录） -->
 <div class="phone">
-  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>获取历史</h3></div>
+  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>历史</h3></div>
+  <div class="gh-tabs"><span class="gh-tab on" data-t="res">获取的资源</span><span class="gh-tab" data-t="search">搜索记录</span></div>
   <div class="gh-tools">
     <div class="gh-search"><input class="gh-q" placeholder="搜索我存过的资源" /><span class="gh-clear">×</span></div>
     <div class="gh-filters">
@@ -997,8 +1002,12 @@ on(document, 'click', function(e){
   <div class="gh-list">
     <div class="gh-empty">暂无获取记录</div>
   </div>
+  <div class="ghHisWrap" style="display:none">
+    <div class="his-search"><span class="txt">搜索历史记录</span></div>
+    <div class="his-list"><div class="his-clear">搜索历史已清空</div></div>
+  </div>
   <div class="toast"></div>
-  <span class="tag">获取历史</span>
+  <span class="tag">历史</span>
 </div>
 
 <!-- 链接识别 -->
@@ -1360,8 +1369,6 @@ on(document, 'click', function(e){
     if (msg) toast(msg, p);
   }
 
-  const mHist = document.querySelector('.mine .hist');
-  if (mHist) on(mHist, 'click', () => { ghRender(); openPage(10, 2); });
   const mNovel = document.querySelector('.mine .gotoNovel');
   if (mNovel) on(mNovel, 'click', () => focusPhone(4, '已进入小说搜索'));
 
@@ -1892,21 +1899,26 @@ on(document, 'click', function(e){
     })) { HIS = ['电影', '小说', 'PPT模板']; renderHistory(); }
   }
   function renderHistory(){
-    var box = hisPhone.querySelector('.his-list');
-    var html = '<div class="his-day">今天</div>' + HIS.map(function(kw, i){
-      return '<div class="his-item" data-i="' + i + '"><span class="kw">' + escHtml(kw) + '</span><span class="del">×</span></div>';
-    }).join('') + '<div class="his-clear">清空搜索历史</div>';
+    var wrap = (phones[10] && phones[10].querySelector('.ghHisWrap')) || hisPhone;
+    var box = wrap.querySelector('.his-list'); if (!box) return;
+    var html = HIS.length
+      ? ('<div class="his-day">今天</div>' + HIS.map(function(kw, i){
+          return '<div class="his-item" data-i="' + i + '"><span class="kw">' + escHtml(kw) + '</span><span class="del">×</span></div>';
+        }).join('') + '<div class="his-clear">清空搜索历史</div>')
+      : '<div class="gh-empty">暂无搜索记录</div>';
     box.innerHTML = html;
     box.querySelectorAll('.his-item').forEach(function(item){
       item.onclick = function(){ doSearch(item.querySelector('.kw').textContent.trim(), curPlatform); };
-      item.querySelector('.del').onclick = function(e){
+      var del = item.querySelector('.del');
+      if (del) del.onclick = function(e){
         e.stopPropagation();
         var i = +item.dataset.i;
         nc('historyDel', [i], null);
         HIS.splice(i, 1); renderHistory();
       };
     });
-    box.querySelector('.his-clear').onclick = function(){ nc('historyClear', [], null); HIS = []; renderHistory(); toast('搜索历史已清空', hisPhone); };
+    var clr = box.querySelector('.his-clear');
+    if (clr) clr.onclick = function(){ nc('historyClear', [], null); HIS = []; renderHistory(); toast('搜索历史已清空', phones[10]); };
   }
   stop(hisPhone.querySelector('.back'), 'click', function(){ goBack(); });
   stop(hisPhone.querySelector('.his-search'), 'click', function(){ go(0); $('.composer .ph').focus(); });
@@ -2405,9 +2417,23 @@ on(document, 'click', function(e){
     box.innerHTML = html;
   }
   var ghPhone = phones[10];
-  stop(resultPhone.querySelector('.his-entry'), 'click', function(){ openPage(3, 1); loadHistory(); });
+  function ghTab(t){
+    if (!ghPhone) return;
+    var res = ghPhone.querySelector('.gh-tools'), list = ghPhone.querySelector('.gh-list'), wrap = ghPhone.querySelector('.ghHisWrap');
+    var isSearch = (t === 'search');
+    if (res) res.style.display = isSearch ? 'none' : '';
+    if (list) list.style.display = isSearch ? 'none' : '';
+    if (wrap) wrap.style.display = isSearch ? 'flex' : 'none';
+    ghPhone.querySelectorAll('.gh-tab').forEach(function(x){ x.classList.toggle('on', x.dataset.t === t); });
+    if (isSearch) loadHistory(); else ghRender();
+  }
+  // 两个入口都进合并后的历史页：结果页「历史」→ 搜索记录；我的→ 获取的资源
+  stop(resultPhone.querySelector('.his-entry'), 'click', function(){ openPage(10, 1); ghTab('search'); });
   if (ghPhone){
     stop(ghPhone.querySelector('.his-top .back'), 'click', function(){ goBack(); });
+    stop(ghPhone.querySelector('.gh-tabs'), 'click', function(e){
+      var t = e.target.closest('.gh-tab'); if (t) ghTab(t.dataset.t);
+    });
     stop(ghPhone.querySelector('.gh-filters'), 'click', function(e){
       var f = e.target.closest('.gh-f'); if (!f) return;
       ghFilter = f.dataset.d;
