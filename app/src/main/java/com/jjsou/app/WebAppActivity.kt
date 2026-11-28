@@ -399,7 +399,7 @@ class WebAppActivity : AppCompatActivity() {
             // 未接入时直接解锁，避免福利页卡死。
             val adReady = false
             if (!adReady) {
-                android.widget.Toast.makeText(ctx, "广告 SDK 未接入，已直接解锁福利", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(ctx, "广告 SDK 未接入，已直接解锁", android.widget.Toast.LENGTH_SHORT).show()
                 call(cb, "true")
                 return
             }

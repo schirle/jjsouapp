@@ -647,10 +647,14 @@
   .draw-exit{position:fixed;top:16px;right:16px;z-index:10000;padding:8px 14px;border-radius:20px;background:rgba(15,23,42,.55);color:#fff;font-size:12px;display:none;cursor:pointer}
   .draw-exit.show{display:block}
   .draw-wrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+  .draw-wrap.full canvas{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;height:auto;max-height:100%}
   .draw-ctrl{flex:none;background:#fff;border-top:1px solid #EEF2F6;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
-  .draw-colors,.draw-sizes,.draw-acts{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-  .dr-c{width:26px;height:26px;border-radius:50%;border:2px solid #E2E8F0;cursor:pointer}
-  .dr-c.on{border-color:#2563EB;box-shadow:0 0 0 2px #fff,0 0 0 4px #2563EB}
+  .draw-colors,.draw-sizes,.draw-acts{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+  .draw-colors{flex-wrap:wrap;gap:7px}
+  .dr-c,.dr-picker{width:22px;height:22px;border-radius:50%;border:2px solid #E2E8F0;cursor:pointer;flex:none;box-sizing:border-box}
+  .dr-c.on,.dr-picker.on{border-color:#2563EB;box-shadow:0 0 0 2px #fff,0 0 0 4px #2563EB}
+  .dr-picker{position:relative;overflow:hidden;background:conic-gradient(#ef4444,#f59e0b,#eab308,#22c55e,#14b8a6,#3b82f6,#a855f7,#ef4444)}
+  .dr-picker input{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);opacity:0;cursor:pointer;border:0;padding:0}
   .dr-s{font-size:11px;padding:4px 12px;border-radius:8px;background:#F1F5F9;color:#64748B;cursor:pointer}
   .dr-s.on{background:#2563EB;color:#fff}
   .draw-acts span{flex:1;text-align:center;font-size:12px;font-weight:600;padding:9px;border-radius:9px;background:#F1F5F9;color:#334155;cursor:pointer}
@@ -680,7 +684,7 @@
   .cs-cover.big{width:132px;height:132px;border-radius:18px;margin:0 auto 4px}
   .cs-box .cs-ti{font-size:15px;font-weight:800;color:#0F172A;line-height:1.5;margin:12px 0 6px}
   .cs-box .cs-in{font-size:12px;color:#64748B;line-height:1.7}
-  .cs-box .cs-lb{font-size:11px;font-weight:700;color:#94A3B8;margin:16px 0 8px;letter-spacing:.5px}
+  .cs-box .cs-lb{font-size:12.5px;font-weight:800;color:#334155;margin:16px 0 8px;letter-spacing:.2px}
   .cs-dl{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;margin-bottom:9px;cursor:pointer}
   .cs-dl.kk{background:linear-gradient(100deg,#FFF4E8,#FFE9D2)}
   .cs-dl.bd{background:linear-gradient(100deg,#EAF3FF,#DCEAFF)}
@@ -689,7 +693,12 @@
   .cs-dl .n{font-size:13px;font-weight:700;color:#0F172A}
   .cs-dl .p{font-size:10.5px;color:#64748B;margin-top:2px}
   .cs-dl .btn{font-size:11px;font-weight:700;color:#2563EB;flex:none}
-  .cs-src{text-align:center;font-size:11.5px;color:#94A3B8;padding:10px 0 0;cursor:pointer}
+  .cs-ad{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;margin-bottom:9px;cursor:pointer;background:linear-gradient(100deg,#FFF7E6,#FFECD2)}
+  .cs-ad .ic{width:34px;height:34px;border-radius:9px;object-fit:contain;background:#fff;flex:none}
+  .cs-ad .tx{flex:1;min-width:0}
+  .cs-ad .n{font-size:13px;font-weight:700;color:#92400E}
+  .cs-ad .p{font-size:10.5px;color:#B45309;margin-top:2px}
+  .cs-ad .btn{font-size:11px;font-weight:700;color:#D97706;flex:none}
   /* 屏幕坏点检测 */
   .pixel-stage{flex:1;min-height:0;background:#000;cursor:pointer}
   .pixel-stage.full{position:fixed;inset:0;z-index:9999;background:#000}
@@ -1314,7 +1323,7 @@ on(document, 'click', function(e){
   <div class="draw-wrap"><canvas id="drawCanvas"></canvas></div>
   <div class="draw-exit" id="drawExit">退出全屏</div>
   <div class="draw-ctrl">
-    <div class="draw-colors"><span class="dr-c on" data-c="#000000" style="background:#000"></span><span class="dr-c" data-c="#EF4444" style="background:#EF4444"></span><span class="dr-c" data-c="#F59E0B" style="background:#F59E0B"></span><span class="dr-c" data-c="#10B981" style="background:#10B981"></span><span class="dr-c" data-c="#3B82F6" style="background:#3B82F6"></span><span class="dr-c" data-c="#FFFFFF" style="background:#fff"></span></div>
+    <div class="draw-colors"><span class="dr-c on" data-c="#000000" style="background:#000000"></span><span class="dr-c" data-c="#FFFFFF" style="background:#FFFFFF"></span><span class="dr-c" data-c="#EF4444" style="background:#EF4444"></span><span class="dr-c" data-c="#F97316" style="background:#F97316"></span><span class="dr-c" data-c="#F59E0B" style="background:#F59E0B"></span><span class="dr-c" data-c="#EAB308" style="background:#EAB308"></span><span class="dr-c" data-c="#84CC16" style="background:#84CC16"></span><span class="dr-c" data-c="#22C55E" style="background:#22C55E"></span><span class="dr-c" data-c="#14B8A6" style="background:#14B8A6"></span><span class="dr-c" data-c="#3B82F6" style="background:#3B82F6"></span><span class="dr-c" data-c="#6366F1" style="background:#6366F1"></span><span class="dr-c" data-c="#A855F7" style="background:#A855F7"></span><span class="dr-c" data-c="#EC4899" style="background:#EC4899"></span><label class="dr-picker" title="自定义颜色"><input type="color" id="drawPicker" value="#000000"></label></div>
     <div class="draw-sizes"><span class="dr-s" data-w="2">细</span><span class="dr-s on" data-w="5">中</span><span class="dr-s" data-w="10">粗</span><span class="dr-s" id="drawEraser">橡皮</span></div>
     <div class="draw-acts"><span id="drawUndo">上一步</span><span id="drawClear">清空</span><span id="drawSave">保存</span><span id="drawFull">全屏</span></div>
   </div>
@@ -1345,10 +1354,7 @@ on(document, 'click', function(e){
     <div class="cs-cover big" id="csPic"><img id="csPicImg" src="" alt=""></div>
     <div class="cs-ti" id="csTi"></div>
     <div class="cs-in" id="csIn"></div>
-    <div class="cs-lb">选择网盘下载</div>
-    <div class="cs-dl kk" id="csKk"><img class="ic" src="icons/quark.png" alt=""><div class="tx"><div class="n">夸克网盘</div></div><span class="btn">保存到夸克网盘 ›</span></div>
-    <div class="cs-dl bd" id="csBd"><img class="ic" src="icons/baidu.png" alt=""><div class="tx"><div class="n">百度网盘</div></div><span class="btn">保存到百度网盘 ›</span></div>
-    <div class="cs-src" id="csSrc">查看原文详情</div>
+    <div id="csDls"></div>
   </div></div>
   <div class="toast"></div><span class="tag">破解软件</span>
 </div>
@@ -2363,26 +2369,40 @@ on(document, 'click', function(e){
     if (pic && picImg) { if (x.img) { picImg.src = x.img; pic.style.display = 'block'; } else pic.style.display = 'none'; }
     document.getElementById('csTi').textContent = x.title || '';
     document.getElementById('csIn').textContent = x.intro || x.desc || '';
-    var kk = document.getElementById('csKk'), bd = document.getElementById('csBd'), src = document.getElementById('csSrc');
-    if (kk) kk.style.display = x.quark ? 'flex' : 'none';
-    if (bd) bd.style.display = x.baidu ? 'flex' : 'none';
-    if (src) src.style.display = x.url ? 'block' : 'none';
-    csSheet._cur = x;
+    var box = document.getElementById('csDls');
+    var ukey = 'jjsou_cs_unlock_' + encodeURIComponent(x.title || ''), unlocked = false;
+    try { unlocked = localStorage.getItem(ukey) === '1'; } catch(e){}
+    var groups = (x.groups && x.groups.length) ? x.groups : [{ label: '软件下载', quark: x.quark || '', baidu: x.baidu || '', pwd: x.pwd || '', hidden: false }];
+    box.innerHTML = groups.map(function(g){
+      var h = '<div class="cs-lb">' + escHtml(g.label || '软件下载') + '</div>';
+      if (g.hidden && !unlocked) {
+        return h + '<div class="cs-ad"><img class="ic" src="icons/fuli.svg" alt=""><div class="tx"><div class="n">看视频解锁下载地址</div><div class="p">观看激励视频后显示夸克 / 百度下载</div></div><span class="btn">去解锁 ›</span></div>';
+      }
+      if (g.quark) h += '<div class="cs-dl kk" data-url="' + escHtml(g.quark) + '"><img class="ic" src="icons/quark.png" alt=""><div class="tx"><div class="n">夸克网盘</div></div><span class="btn">保存到夸克网盘 ›</span></div>';
+      if (g.baidu) h += '<div class="cs-dl bd" data-url="' + escHtml(g.baidu) + '"><img class="ic" src="icons/baidu.png" alt=""><div class="tx"><div class="n">百度网盘</div></div><span class="btn">保存到百度网盘 ›</span></div>';
+      return h;
+    }).join('');
+    box.querySelectorAll('.cs-dl').forEach(function(el){
+      el.onclick = function(){
+        var url = el.dataset.url;
+        if (url && !nc('openUrl', [url], null)) window.open(url, '_blank');
+      };
+    });
+    box.querySelectorAll('.cs-ad').forEach(function(el){
+      el.onclick = function(){
+        var done = function(ok){
+          if (ok === true || ok === 'true' || ok === 1 || ok === '1') {
+            try { localStorage.setItem(ukey, '1'); } catch(e){}
+            csOpenSheet(x);
+          } else toast('未完成观看，请重试', csPhone);
+        };
+        if (!nc('watchAd', [], done)) done(true);
+      };
+    });
     csSheet.classList.add('open');
-  }
-  function csGo(disk, url){
-    if (!url) return;
-    if (!nc('openApp', [disk, url], null)) window.open(url, '_blank');
-    else toast('正在打开' + disk + '...', csPhone);
   }
   if (csSheet) {
     stop(csSheet, 'click', function(e){ if (e.target === csSheet) csSheet.classList.remove('open'); });
-    stop(document.getElementById('csKk'), 'click', function(){ var x = csSheet._cur; if (x) csGo('夸克网盘', x.quark); });
-    stop(document.getElementById('csBd'), 'click', function(){ var x = csSheet._cur; if (x) csGo('百度网盘', x.baidu); });
-    stop(document.getElementById('csSrc'), 'click', function(){
-      var x = csSheet._cur;
-      if (x && x.url && !nc('openUrl', [x.url], null)) window.open(x.url, '_blank');
-    });
   }
   function csRender(arr){
     var box = document.getElementById('csList'); if (!box) return;
@@ -3462,104 +3482,129 @@ on(document, 'click', function(e){
     setInterval(tickClock, 500);
   }
 
-  /* ===== 画板 ===== */
-  var drawPhone = phones[26];
-  if (drawPhone){
-    stop(drawPhone.querySelector('.his-top .back'), 'click', function(){ goBack(); });
+  /* ===== 画板：笔画历史 + 增量渲染 ===== */
+  (function(){
+    var phone = phones[26]; if (!phone) return;
+    stop(phone.querySelector('.his-top .back'), 'click', function(){ goBack(); });
+
     var cv = document.getElementById('drawCanvas'), ctx = cv.getContext('2d');
-    var drawColor = '#000000', drawW = 5, drawing = false, erasing = false, drawHistory = [];
-    function fitCanvas(keep){
-      // 同步快照：用 ImageData 而非 toDataURL+Image.onload，避免全屏切换时异步竞态导致画作被清空
-      var snap = null;
-      if (keep && cv.width && cv.height) {
-        try { snap = ctx.getImageData(0, 0, cv.width, cv.height); } catch(e){ snap = null; }
-      }
+    var el = {
+      colors: phone.querySelector('.draw-colors'), sizes: phone.querySelector('.draw-sizes'),
+      picker: document.getElementById('drawPicker'), eraser: document.getElementById('drawEraser'),
+      undo: document.getElementById('drawUndo'), clear: document.getElementById('drawClear'),
+      save: document.getElementById('drawSave'), full: document.getElementById('drawFull'),
+      exit: document.getElementById('drawExit'), wrap: phone.querySelector('.draw-wrap')
+    };
+    var DPR = 2, MAX_STROKES = 200;
+    var st = { color:'#000000', width:5, erase:false, drawing:false, strokes:[], cur:null, w:0, h:0, rect:null };
+
+    function ensure(){
+      if (st.w && st.h) return true;
       var r = cv.getBoundingClientRect();
-      var cssW = r.width || cv.parentElement.clientWidth, cssH = r.height || cv.parentElement.clientHeight;
-      if (cssW < 1 || cssH < 1) return;
-      var nw = Math.round(cssW * 2), nh = Math.round(cssH * 2);
-      if (nw === cv.width && nh === cv.height && !snap) return;
-      cv.width = nw; cv.height = nh;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
-      if (snap) {
-        // 原尺寸相同直接还原；尺寸变化则按像素等比缩放（同步，无竞态）
-        var tmp = document.createElement('canvas'); tmp.width = snap.width; tmp.height = snap.height;
-        tmp.getContext('2d').putImageData(snap, 0, 0);
-        var scale = Math.min(cv.width / snap.width, cv.height / snap.height);
-        var w = snap.width * scale, h = snap.height * scale;
-        ctx.drawImage(tmp, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
-      }
-      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      var cw = r.width || cv.parentElement.clientWidth, ch = r.height || cv.parentElement.clientHeight;
+      if (cw < 1 || ch < 1) return false;
+      st.w = Math.round(cw * DPR); st.h = Math.round(ch * DPR);
+      cv.width = st.w; cv.height = st.h;
+      resetCtx();
+      return true;
+    }
+    function resetCtx(){
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.setTransform(DPR,0,0,DPR,0,0);
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     }
-    function drawPush(){
-      try { drawHistory.push(cv.toDataURL('image/png')); if (drawHistory.length > 30) drawHistory.shift(); } catch(e){}
+    function applyStyle(s){
+      ctx.strokeStyle = s.erase ? '#ffffff' : s.color;
+      ctx.lineWidth = s.erase ? s.width * 3 : s.width;
     }
-    function drawUndo(){
-      if (!drawHistory.length) { toast('没有可撤销的操作', drawPhone); return; }
-      var snap = drawHistory.pop(), im = new Image();
-      im.onload = function(){
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
-        ctx.drawImage(im, 0, 0, cv.width, cv.height);
-        ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      };
-      im.src = snap;
+    function drawAll(){
+      resetCtx();
+      st.strokes.forEach(function(s){
+        var p = s.points; if (!p.length) return;
+        applyStyle(s); ctx.beginPath(); ctx.moveTo(p[0].x, p[0].y);
+        for (var i = 1; i < p.length; i++) ctx.lineTo(p[i].x, p[i].y);
+        if (p.length === 1) ctx.lineTo(p[0].x + 0.01, p[0].y);
+        ctx.stroke();
+      });
     }
-    var drawInit = false;
-    pageEnterHooks[26] = function(){ if (!drawInit) { fitCanvas(false); drawInit = true; } };
-    setTimeout(function(){ if (!drawInit) { fitCanvas(false); drawInit = true; } }, 50);
-    // 全屏切换时保留画作（fitCanvas 内部已是同步还原）
-    window.addEventListener('resize', function(){ if (drawPhone.querySelector('.draw-wrap').classList.contains('full')) fitCanvas(true); });
-    function pos(e){ var r = cv.getBoundingClientRect(); var t = e.touches ? e.touches[0] : e; return { x:t.clientX - r.left, y:t.clientY - r.top }; }
+    function point(e){
+      var r = st.rect || cv.getBoundingClientRect();
+      return { x:(e.clientX - r.left) / r.width * st.w / DPR, y:(e.clientY - r.top) / r.height * st.h / DPR };
+    }
+
     cv.addEventListener('pointerdown', function(e){
-      e.preventDefault(); drawing = true; drawPush();
-      var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y);
+      e.preventDefault(); if (!ensure()) return;
+      st.rect = cv.getBoundingClientRect(); st.drawing = true;
+      st.cur = { color:st.color, width:st.width, erase:st.erase, points:[point(e)] };
+      applyStyle(st.cur);
       try { cv.setPointerCapture(e.pointerId); } catch(err){}
     });
     cv.addEventListener('pointermove', function(e){
-      if (!drawing) return; e.preventDefault();
-      var p = pos(e); ctx.strokeStyle = erasing ? '#ffffff' : drawColor; ctx.lineWidth = erasing ? drawW * 3 : drawW; ctx.lineTo(p.x, p.y); ctx.stroke();
+      if (!st.drawing || !st.cur) return; e.preventDefault();
+      var p = point(e), pts = st.cur.points, prev = pts[pts.length-1];
+      if (Math.abs(p.x-prev.x) < 0.4 && Math.abs(p.y-prev.y) < 0.4) return;
+      pts.push(p);
+      ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(p.x, p.y); ctx.stroke();
     });
-    cv.addEventListener('pointerup', function(){ drawing = false; });
-    cv.addEventListener('pointercancel', function(){ drawing = false; });
-    stop(document.getElementById('drawUndo'), 'click', drawUndo);
-    stop(document.getElementById('drawEraser'), 'click', function(){
-      erasing = !erasing;
-      this.classList.toggle('on', erasing);
-      toast(erasing ? '橡皮已开启' : '橡皮已关闭', drawPhone);
+    function endStroke(){
+      if (!st.drawing) return;
+      st.drawing = false; st.rect = null;
+      if (st.cur && st.cur.points.length) {
+        st.strokes.push(st.cur);
+        if (st.strokes.length > MAX_STROKES) st.strokes.shift();
+      }
+      st.cur = null;
+    }
+    cv.addEventListener('pointerup', endStroke);
+    cv.addEventListener('pointercancel', endStroke);
+
+    on(el.undo, 'click', function(){
+      if (!st.strokes.length) { toast('没有可撤销的操作', phone); return; }
+      st.strokes.pop(); drawAll();
     });
-    stop(drawPhone.querySelector('.draw-colors'), 'click', function(e){
+    on(el.eraser, 'click', function(){
+      st.erase = !st.erase; el.eraser.classList.toggle('on', st.erase);
+      toast(st.erase ? '橡皮已开启' : '橡皮已关闭', phone);
+    });
+    on(el.colors, 'click', function(e){
       var c = e.target.closest('.dr-c'); if (!c) return;
-      drawColor = c.dataset.c;
-      drawPhone.querySelectorAll('.dr-c').forEach(function(x){ x.classList.toggle('on', x === c); });
+      st.color = c.dataset.c;
+      phone.querySelectorAll('.dr-c').forEach(function(x){ x.classList.toggle('on', x === c); });
+      if (el.picker) el.picker.value = st.color;
     });
-    stop(drawPhone.querySelector('.draw-sizes'), 'click', function(e){
-      var s = e.target.closest('.dr-s'); if (!s) return;
-      drawW = +s.dataset.w;
-      drawPhone.querySelectorAll('.dr-s').forEach(function(x){ x.classList.toggle('on', x === s); });
+    if (el.picker) on(el.picker, 'input', function(){
+      st.color = el.picker.value;
+      phone.querySelectorAll('.dr-c').forEach(function(x){ x.classList.remove('on'); });
     });
-    stop(document.getElementById('drawClear'), 'click', function(){ drawHistory = []; fitCanvas(false); toast('画板已清空', drawPhone); });
-    stop(document.getElementById('drawSave'), 'click', function(){
+    on(el.sizes, 'click', function(e){
+      var s = e.target.closest('.dr-s'); if (!s || s === el.eraser) return;
+      st.width = +s.dataset.w || 5;
+      phone.querySelectorAll('.draw-sizes .dr-s').forEach(function(x){ x.classList.toggle('on', x === s); });
+    });
+    on(el.clear, 'click', function(){
+      st.strokes = []; st.cur = null;
+      if (ensure()) { resetCtx(); toast('画板已清空', phone); }
+    });
+    on(el.save, 'click', function(){
       try {
         if (!nc('saveImage', [cv.toDataURL('image/png')], function(ok){
-          toast(ok === 'true' ? '图片已保存到相册' : '保存失败，请重试', drawPhone);
-        })) toast('当前环境不支持保存图片', drawPhone);
-      } catch(e){ toast('保存失败', drawPhone); }
+          toast(ok === 'true' ? '图片已保存到相册' : '保存失败，请重试', phone);
+        })) toast('当前环境不支持保存图片', phone);
+      } catch(e){ toast('保存失败', phone); }
     });
-    function drawSetFull(mode){
-      var wrap = drawPhone.querySelector('.draw-wrap'), ex = document.getElementById('drawExit');
-      wrap.classList.toggle('full', mode);
-      ex.classList.toggle('show', mode);
-      document.getElementById('drawFull').textContent = mode ? '退出全屏' : '全屏';
+    function setFull(mode){
+      el.wrap.classList.toggle('full', mode);
+      el.exit.classList.toggle('show', mode);
+      el.full.textContent = mode ? '退出全屏' : '全屏';
       nc('immersive', [mode], null);
-      requestAnimationFrame(function(){ requestAnimationFrame(function(){ fitCanvas(true); }); });
     }
-    on(document.getElementById('drawFull'), 'click', function(){ drawSetFull(!drawPhone.querySelector('.draw-wrap').classList.contains('full')); });
-    on(document.getElementById('drawExit'), 'click', function(){ drawSetFull(false); });
-    pageLeaveHooks[26] = function(){ if (drawPhone.querySelector('.draw-wrap').classList.contains('full')) drawSetFull(false); };
-  }
+    on(el.full, 'click', function(){ setFull(!el.wrap.classList.contains('full')); });
+    on(el.exit, 'click', function(){ setFull(false); });
+    pageEnterHooks[26] = ensure;
+    pageLeaveHooks[26] = function(){ if (el.wrap.classList.contains('full')) setFull(false); };
+    setTimeout(ensure, 50);
+  })();
 
   /* ===== 屏幕坏点检测（全屏） ===== */
   var PX_COLORS = ['#000000','#FFFFFF','#FF0000','#00FF00','#0000FF','#FFFF00','#00FFFF','#FF00FF'];
