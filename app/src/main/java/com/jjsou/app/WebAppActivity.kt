@@ -384,6 +384,15 @@ class WebAppActivity : AppCompatActivity() {
             }
         }
 
+        /** 破解软件页：读后端 RSS 采集接口 */
+        @JavascriptInterface
+        fun cracksoft(cb: String) {
+            lifecycleScope.launch {
+                val j = Api.getRaw("${Api.BASE_URL}/api/index.php?action=app.cracksoft") ?: "{}"
+                call(cb, j)
+            }
+        }
+
         @JavascriptInterface
         fun watchAd(cb: String) {
             // 激励视频接入点：接入广告 SDK 后，在奖励回调里调用 call(cb, "true")。
@@ -404,19 +413,25 @@ class WebAppActivity : AppCompatActivity() {
             cm.setPrimaryClip(ClipData.newPlainText("链接", text))
         }
 
-        /** 保存二维码图片到相册（Android 10+ 用 MediaStore，无需存储权限） */
+        /** 保存图片到相册：支持 http(s) URL 与 data:image/...;base64,...（画板保存） */
         @Suppress("DEPRECATION")
         @JavascriptInterface
         fun saveImage(url: String, cb: String) {
             lifecycleScope.launch(Dispatchers.IO) {
                 var ok = false
                 try {
-                    val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-                    conn.connectTimeout = 15000
-                    conn.readTimeout = 15000
-                    conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
-                    val bytes = conn.inputStream.readBytes()
-                    val name = "jjsou_qr_${System.currentTimeMillis()}.png"
+                    val bytes = if (url.startsWith("data:image/", ignoreCase = true)) {
+                        val comma = url.indexOf(',')
+                        if (comma < 0) throw IllegalArgumentException("bad dataURL")
+                        android.util.Base64.decode(url.substring(comma + 1), android.util.Base64.DEFAULT)
+                    } else {
+                        val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                        conn.connectTimeout = 15000
+                        conn.readTimeout = 15000
+                        conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
+                        conn.inputStream.readBytes()
+                    }
+                    val name = "jjsou_${System.currentTimeMillis()}.png"
                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
                         val values = android.content.ContentValues().apply {
                             put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name)

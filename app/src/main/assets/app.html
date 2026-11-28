@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>勾勾盘搜 · APP 预览</title>
 <style>
@@ -19,7 +19,8 @@
   .composer .ph::placeholder{color:#94A3B8}
   .composer .chips{display:flex;gap:6px;margin-top:34px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
   .composer .chips::-webkit-scrollbar{display:none}
-  .chip{font-size:11px;padding:5px 10px;border-radius:12px;background:#F4F6F9;color:#64748B;flex:none;cursor:pointer;transition:transform .16s,background .2s,color .2s}
+  .chip{font-size:11px;padding:5px 10px;border-radius:12px;background:#F4F6F9;color:#64748B;flex:none;cursor:pointer;transition:transform .16s,background .2s,color .2s;display:inline-flex;align-items:center;gap:5px}
+  .dk-ico{width:14px;height:14px;border-radius:4px;object-fit:contain;flex:none;vertical-align:middle}
   .chip:active{transform:scale(.92)}
   .chip.on{background:#EFF6FF;color:#2563EB;font-weight:600}
   .chip.sort{background:#F8FAFC;color:#94A3B8}
@@ -33,7 +34,7 @@
   .ghost i::after{content:"";position:absolute;width:5px;height:3px;border:1.4px solid #64748B;border-top:0;border-left:0;top:2px;left:2px}
 
   /* 结果页专用顶栏：返回 + 简化搜索框 */
-  .res-top{display:flex;align-items:center;gap:8px;padding:34px 18px 12px;flex:none}
+  .res-top{display:flex;align-items:center;gap:8px;height:78px;padding:0 18px;flex:none;box-sizing:border-box}
   .res-top .back{width:30px;height:30px;border-radius:9px;background:#F4F6F9;display:flex;align-items:center;justify-content:center;color:#475569;font-size:19px;cursor:pointer;flex:none}
   .res-top .back:active{background:#E2E8F0}
   .res-top .sbox{flex:1;min-width:0;height:40px;border:1px solid #EEF2F6;border-radius:11px;background:#F8FAFC;display:flex;align-items:center;padding:0 12px}
@@ -43,7 +44,7 @@
   .res-top .his-entry{flex:none;font-size:11px;color:#2563EB;font-weight:600;cursor:pointer;white-space:nowrap;padding:0 1px}
   /* 平台切换 + 结果计数 */
   .res-tabs{display:flex;gap:0;padding:0 16px 10px;flex:none;border-bottom:1px solid #F1F5F9;overflow-x:auto;white-space:nowrap}
-  .res-tabs .t{font-size:12.5px;color:#64748B;padding:7px 11px;border-radius:8px;cursor:pointer;flex:none;transition:.18s}
+  .res-tabs .t{font-size:12.5px;color:#64748B;padding:7px 11px;border-radius:8px;cursor:pointer;flex:none;transition:.18s;display:inline-flex;align-items:center;gap:5px}
   .res-tabs .t.on{color:#2563EB;font-weight:700;background:#EFF6FF}
   .res-tabs .cnt{position:sticky;left:0;z-index:2;align-self:center;font-size:10.5px;color:#64748B;flex:none;white-space:nowrap;padding:4px 9px;margin-right:2px;background:#F8FAFC;border-radius:6px}
   .time{margin-left:auto;color:#94A3B8;font-size:10.5px}
@@ -347,23 +348,36 @@
   .db-info .star{color:#F59E0B;font-size:10px;margin-top:5px}
   .db-info .score{color:#05A15E;font-size:12px;font-weight:800;margin-top:auto}
   .db-info .score small{color:#94A3B8;font-size:9.5px;font-weight:400;margin-left:4px}
-  /* 豆瓣年度榜单（对齐 douban-page.html） */
+  /* 豆瓣年度榜单 */
   .dby-tip{text-align:center;font-size:11px;color:#8B93A8;line-height:1.5;padding:4px 8px 16px}
-  .dby-years{display:flex;gap:8px;padding:16px 16px 8px;overflow-x:auto;white-space:nowrap;flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
-  .dby-y{flex:none;font-size:12px;font-weight:600;padding:7px 14px;border:1px solid #E7EAF3;background:#EEF0F5;color:#6B7288;border-radius:7px;cursor:pointer}
-  .dby-y.on{background:#4C6EF5;border-color:#4C6EF5;color:#fff;box-shadow:0 4px 12px rgba(76,110,245,.25)}
-  .dby-cats{display:flex;gap:8px;padding:0 16px 10px;overflow-x:auto;white-space:nowrap;flex:none;scrollbar-width:none;justify-content:center}
-  .dby-cat{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:6px 13px;border:1px solid #E7EAF3;background:#fff;color:#6B7288;border-radius:999px;cursor:pointer}
-  .dby-cat img{width:17px;height:17px;display:block;flex:none}
-  .dby-cat.on{background:#4C6EF5;border-color:#4C6EF5;color:#fff}
-  .dby-list{flex:1;overflow-y:auto;padding:4px 16px 20px}
-  .dby-card{background:#fff;border:1px solid #EEF0F7;border-radius:14px;padding:16px;box-shadow:0 6px 22px rgba(64,84,140,.06);margin-bottom:12px}
-  .dby-card h3{font-size:14px;font-weight:800;color:#2F374D;margin-bottom:12px}
+  .dby-hero{margin:0 16px 12px;padding:18px;border-radius:16px;background:linear-gradient(135deg,#4C6EF5,#7048E8);color:#fff;position:relative;overflow:hidden;flex:none}
+  .dby-hero::after{content:'';position:absolute;right:-24px;top:-24px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12)}
+  .dby-hero .t{font-size:20px;font-weight:800;letter-spacing:.5px;position:relative;z-index:1}
+  .dby-hero .s{font-size:11px;opacity:.85;margin-top:5px;position:relative;z-index:1}
+  .dby-hero .badge{position:absolute;right:14px;bottom:12px;font-size:10px;background:rgba(255,255,255,.2);padding:4px 9px;border-radius:10px;z-index:1}
+  .dby-years{display:flex;gap:8px;padding:0 16px 10px;overflow-x:auto;white-space:nowrap;flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+  .dby-years::-webkit-scrollbar{display:none}
+  .dby-y{flex:none;font-size:12px;font-weight:700;padding:7px 13px;border:1px solid #E7EAF3;background:#fff;color:#7A839B;border-radius:10px;cursor:pointer}
+  .dby-y.on{background:#4C6EF5;border-color:#4C6EF5;color:#fff;box-shadow:0 5px 14px rgba(76,110,245,.28)}
+  .dby-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 16px 12px;flex:none}
+  .dby-cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:62px;border:1px solid #EEF0F7;border-radius:13px;background:#fff;color:#7A839B;font-size:11px;font-weight:700;cursor:pointer}
+  .dby-cat img{width:22px;height:22px;display:block}
+  .dby-cat.on{border-color:#C7D2FE;background:linear-gradient(150deg,#EEF2FF,#E0E7FF);color:#4C6EF5;box-shadow:0 4px 12px rgba(76,110,245,.12)}
+  .dby-list{flex:1;overflow-y:auto;padding:0 16px 20px}
+  .dby-card{background:#fff;border:1px solid #EEF0F7;border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(64,84,140,.07);margin-bottom:12px}
+  .dby-card-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .dby-card-h h3{font-size:14px;font-weight:800;color:#2F374D;margin:0;flex:1}
+  .dby-card-h .pill{font-size:9.5px;font-weight:700;color:#4C6EF5;background:#EEF2FF;padding:3px 8px;border-radius:8px}
   .dby-card ul{list-style:none;margin:0;padding:0}
-  .dby-card li{display:flex;align-items:center;gap:7px;padding:7px 0;font-size:13px;color:#4B5369;cursor:pointer}
-  .dby-card li .s{flex:none;color:#C9CFE0;font-size:13px}
-  .dby-card li.top3 .s{color:#F5A623}
-  .dby-card li.top1 .s{color:#F08C00}
+  .dby-card li{display:flex;align-items:center;gap:9px;padding:9px 0;font-size:13px;color:#4B5369;cursor:pointer;border-bottom:1px solid #F6F8FC}
+  .dby-card li:last-child{border-bottom:0}
+  .dby-card li .rk{flex:none;width:22px;height:22px;border-radius:7px;background:#F1F5F9;color:#94A3B8;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .dby-card li.top1 .rk{background:linear-gradient(135deg,#FFB700,#F08C00);color:#fff;box-shadow:0 3px 8px rgba(240,140,0,.3)}
+  .dby-card li.top2 .rk{background:linear-gradient(135deg,#C9D3E0,#9AA9BE);color:#fff}
+  .dby-card li.top3 .rk{background:linear-gradient(135deg,#E8A87C,#C97B4A);color:#fff}
+  .dby-card li .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+  .dby-card li.top1 .nm,.dby-card li.top2 .nm,.dby-card li.top3 .nm{color:#0F172A}
+  .dby-card li .go{font-size:10.5px;color:#4C6EF5;font-weight:700;flex:none}
   .sheet{position:absolute;inset:0;background:rgba(15,23,42,0);display:flex;align-items:flex-end;z-index:6;pointer-events:none;transition:background .28s}
   .sheet.open{background:rgba(15,23,42,.32);pointer-events:auto}
   .sheet .pn{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:20px 20px 26px;transform:translateY(100%);transition:transform .34s cubic-bezier(.22,1,.36,1)}
@@ -640,6 +654,42 @@
   .dr-s{font-size:11px;padding:4px 12px;border-radius:8px;background:#F1F5F9;color:#64748B;cursor:pointer}
   .dr-s.on{background:#2563EB;color:#fff}
   .draw-acts span{flex:1;text-align:center;font-size:12px;font-weight:600;padding:9px;border-radius:9px;background:#F1F5F9;color:#334155;cursor:pointer}
+  /* 破解软件页 */
+  .cs-head{flex:none;padding:14px 16px 4px;font-size:11.5px;color:#94A3B8;line-height:1.6}
+  .cs-list{flex:1;overflow-y:auto;padding:8px 0 20px}
+  .cs-item{display:flex;align-items:center;gap:12px;margin:0 16px 10px;padding:12px;border:1px solid #EEF2F6;border-radius:13px;background:#fff;cursor:pointer;transition:transform .16s,box-shadow .16s}
+  .cs-item:active{transform:scale(.98)}
+  .cs-cover{width:58px;height:58px;aspect-ratio:1;border-radius:11px;overflow:hidden;position:relative;background:#F1F5F9;flex:none}
+  .cs-cover img{position:absolute;width:277%;height:auto;top:50%;left:50%;transform:translate(-50%,-50%);max-width:none;display:block}
+  .cs-search{display:flex;align-items:center;gap:8px;margin:8px 16px 4px;padding:0 12px;height:38px;border:1px solid #EEF2F6;border-radius:11px;background:#F8FAFC;flex:none}
+  .cs-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:12.5px;color:#0F172A;font-family:inherit}
+  .cs-search input::placeholder{color:#94A3B8}
+  .cs-search .cs-clear{width:18px;height:18px;border-radius:50%;background:#E2E8F0;color:#64748B;font-size:12px;align-items:center;justify-content:center;cursor:pointer;flex:none;display:none}
+  .cs-search .cs-clear.show{display:flex}
+  .cs-item .cx{flex:1;min-width:0}
+  .cs-item .t{font-size:13px;font-weight:700;color:#0F172A;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .cs-item .d{font-size:11px;color:#94A3B8;line-height:1.5;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cs-item .m{font-size:10.5px;color:#CBD5E1;margin-top:5px}
+  .cs-item .arw{color:#CBD5E1;font-size:15px;flex:none}
+  /* 软件下载层 */
+  .cs-sheet{position:absolute;inset:0;background:rgba(15,23,42,0);display:flex;align-items:flex-end;z-index:12;pointer-events:none;transition:background .28s}
+  .cs-sheet.open{background:rgba(15,23,42,.42);pointer-events:auto}
+  .cs-box{width:100%;max-height:86%;overflow-y:auto;background:#fff;border-radius:22px 22px 0 0;padding:8px 18px 26px;transform:translateY(100%);transition:transform .32s cubic-bezier(.22,1,.36,1)}
+  .cs-sheet.open .cs-box{transform:none}
+  .cs-bar{width:38px;height:4px;border-radius:4px;background:#E2E8F0;margin:2px auto 12px}
+  .cs-cover.big{width:132px;height:132px;border-radius:18px;margin:0 auto 4px}
+  .cs-box .cs-ti{font-size:15px;font-weight:800;color:#0F172A;line-height:1.5;margin:12px 0 6px}
+  .cs-box .cs-in{font-size:12px;color:#64748B;line-height:1.7}
+  .cs-box .cs-lb{font-size:11px;font-weight:700;color:#94A3B8;margin:16px 0 8px;letter-spacing:.5px}
+  .cs-dl{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;margin-bottom:9px;cursor:pointer}
+  .cs-dl.kk{background:linear-gradient(100deg,#FFF4E8,#FFE9D2)}
+  .cs-dl.bd{background:linear-gradient(100deg,#EAF3FF,#DCEAFF)}
+  .cs-dl .ic{width:34px;height:34px;border-radius:9px;object-fit:contain;background:#fff;flex:none}
+  .cs-dl .tx{flex:1;min-width:0}
+  .cs-dl .n{font-size:13px;font-weight:700;color:#0F172A}
+  .cs-dl .p{font-size:10.5px;color:#64748B;margin-top:2px}
+  .cs-dl .btn{font-size:11px;font-weight:700;color:#2563EB;flex:none}
+  .cs-src{text-align:center;font-size:11.5px;color:#94A3B8;padding:10px 0 0;cursor:pointer}
   /* 屏幕坏点检测 */
   .pixel-stage{flex:1;min-height:0;background:#000;cursor:pointer}
   .pixel-stage.full{position:fixed;inset:0;z-index:9999;background:#000}
@@ -713,7 +763,7 @@ on(document, 'click', function(e){
     <input class="ph" placeholder="立刻搜索网盘资源" />
     <div class="crow">
       <div class="chips">
-        <span class="chip on">夸克</span><span class="chip">百度</span><span class="chip">光鸭</span><span class="chip">迅雷</span><span class="chip">UC</span><span class="chip">阿里</span><span class="chip">123</span><span class="chip">115</span><span class="chip">天翼</span><span class="chip">移动</span><span class="chip">BT</span>
+        <span class="chip on" data-p="夸克网盘"><img class="dk-ico" src="icons/quark.png" alt="">夸克</span><span class="chip" data-p="百度网盘"><img class="dk-ico" src="icons/baidu.png" alt="">百度</span><span class="chip" data-p="光鸭网盘"><img class="dk-ico" src="icons/guangya.png" alt="">光鸭</span><span class="chip" data-p="迅雷网盘"><img class="dk-ico" src="icons/xunlei.png" alt="">迅雷</span><span class="chip" data-p="UC网盘"><img class="dk-ico" src="icons/uc.png" alt="">UC</span><span class="chip" data-p="阿里云盘"><img class="dk-ico" src="icons/aliyun.png" alt="">阿里</span><span class="chip" data-p="123网盘"><img class="dk-ico" src="icons/123.png" alt="">123</span><span class="chip" data-p="115网盘"><img class="dk-ico" src="icons/115.png" alt="">115</span><span class="chip" data-p="天翼云盘"><img class="dk-ico" src="icons/tianyi.png" alt="">天翼</span><span class="chip" data-p="移动云盘"><img class="dk-ico" src="icons/yidong.png" alt="">移动</span><span class="chip" data-p="BT"><img class="dk-ico" src="icons/bt.png" alt="">BT</span>
       </div>
       <span class="send">搜索</span>
     </div>
@@ -904,23 +954,24 @@ on(document, 'click', function(e){
   <span class="tag">短剧搜索</span>
 </div>
 
-<!-- 豆瓣年度榜单（douban-page.html） -->
+<!-- 豆瓣年度榜单 -->
 <div class="phone">
   <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>豆瓣影视</h3></div>
+  <div class="dby-hero"><div class="t">豆瓣影视榜</div><div class="s">年度高分佳作 · 一键搜索网盘资源</div><div class="badge">TOP 250</div></div>
   <div class="dby-years"><span class="dby-y on">2025</span><span class="dby-y">2024</span><span class="dby-y">2023</span><span class="dby-y">2022</span><span class="dby-y">2021</span><span class="dby-y">2020</span><span class="dby-y">2019</span><span class="dby-y">2018</span><span class="dby-y">2017</span><span class="dby-y">2016</span><span class="dby-y">2015</span><span class="dby-y">2014</span></div>
   <div class="dby-cats"><span class="dby-cat on"><img src="icons/huayu.svg" alt="">华语</span><span class="dby-cat"><img src="icons/waiyu.svg" alt="">外语</span><span class="dby-cat"><img src="icons/jiapian.svg" alt="">冷门佳片</span><span class="dby-cat"><img src="icons/dianshiju.svg" alt="">电视剧</span></div>
   <div class="dby-list">
-    <div class="dby-card"><h3>2025年评分最高华语</h3><ul>
-      <li class="top1"><span class="s">★</span>南京照相馆</li>
-      <li class="top3"><span class="s">★</span>哪吒之魔童闹海</li>
-      <li class="top3"><span class="s">★</span>罗小黑战记2</li>
-      <li><span class="s">★</span>浪浪山小妖怪</li>
-      <li><span class="s">★</span>捕风追影</li>
-      <li><span class="s">★</span>戏台</li>
-      <li><span class="s">★</span>长安的荔枝</li>
-      <li><span class="s">★</span>诡才之道</li>
+    <div class="dby-card"><div class="dby-card-h"><span class="pill">年度精选</span><h3>2025年评分最高华语</h3></div><ul>
+      <li class="top1"><span class="rk">1</span><span class="nm">南京照相馆</span><span class="go">搜索 ›</span></li>
+      <li class="top2"><span class="rk">2</span><span class="nm">哪吒之魔童闹海</span><span class="go">搜索 ›</span></li>
+      <li class="top3"><span class="rk">3</span><span class="nm">罗小黑战记2</span><span class="go">搜索 ›</span></li>
+      <li><span class="rk">4</span><span class="nm">浪浪山小妖怪</span><span class="go">搜索 ›</span></li>
+      <li><span class="rk">5</span><span class="nm">捕风追影</span><span class="go">搜索 ›</span></li>
+      <li><span class="rk">6</span><span class="nm">戏台</span><span class="go">搜索 ›</span></li>
+      <li><span class="rk">7</span><span class="nm">长安的荔枝</span><span class="go">搜索 ›</span></li>
+      <li><span class="rk">8</span><span class="nm">诡才之道</span><span class="go">搜索 ›</span></li>
     </ul></div>
-    <div class="dby-tip">精选华语 / 外语 / 冷门佳片 / 电视剧高分佳作，点击片名直达网盘搜索</div>
+    <div class="dby-tip">点击片名，一键搜索网盘资源</div>
   </div>
   <div class="toast"></div>
   <span class="tag">豆瓣影视</span>
@@ -930,11 +981,12 @@ on(document, 'click', function(e){
 <div class="phone has-tabbar scroll-page no-header">
   <div class="body"><div class="tool-page">
     <div class="tool-sec">
-      <div class="tool-sec-t">资源搜索 <small>小说 · 短剧 · 影视</small></div>
+      <div class="tool-sec-t">资源搜索 <small>小说 · 短剧 · 影视 · 软件</small></div>
       <div class="tool-grid">
         <div class="tool-card" data-tool="4"><div class="ti">小说搜索</div><div class="td">搜书名找小说资源</div></div>
         <div class="tool-card" data-tool="6"><div class="ti">短剧搜索</div><div class="td">按剧名找短剧资源</div></div>
         <div class="tool-card" data-tool="7"><div class="ti">豆瓣榜单</div><div class="td">查看高分影视榜单</div></div>
+        <div class="tool-card" data-tool="28"><div class="ti">破解软件</div><div class="td">每日更新的安卓破解应用</div></div>
       </div>
     </div>
     <div class="tool-sec">
@@ -1280,6 +1332,25 @@ on(document, 'click', function(e){
     <div class="pixel-auto" id="pixelAuto">自动播放</div>
   </div>
   <div class="toast"></div><span class="tag">屏幕坏点检测</span>
+</div>
+
+<!-- 破解软件 -->
+<div class="phone">
+  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>破解软件</h3></div>
+  <div class="cs-head"><span>每日更新的安卓破解应用，点击查看详情与下载地址</span></div>
+  <div class="cs-search"><input class="cs-q" placeholder="搜索软件名称" /><span class="cs-clear">×</span></div>
+  <div class="cs-list" id="csList"><div class="gh-empty">正在加载软件列表...</div></div>
+  <div class="cs-sheet" id="csSheet"><div class="cs-box">
+    <div class="cs-bar"></div>
+    <div class="cs-cover big" id="csPic"><img id="csPicImg" src="" alt=""></div>
+    <div class="cs-ti" id="csTi"></div>
+    <div class="cs-in" id="csIn"></div>
+    <div class="cs-lb">选择网盘下载</div>
+    <div class="cs-dl kk" id="csKk"><img class="ic" src="icons/quark.png" alt=""><div class="tx"><div class="n">夸克网盘</div></div><span class="btn">保存到夸克网盘 ›</span></div>
+    <div class="cs-dl bd" id="csBd"><img class="ic" src="icons/baidu.png" alt=""><div class="tx"><div class="n">百度网盘</div></div><span class="btn">保存到百度网盘 ›</span></div>
+    <div class="cs-src" id="csSrc">查看原文详情</div>
+  </div></div>
+  <div class="toast"></div><span class="tag">破解软件</span>
 </div>
 
 <script>
@@ -1782,6 +1853,11 @@ on(document, 'click', function(e){
   var EAT_CUSTOM = [], APP_RESULT_PH = '';
   var PLATFORMS = [], DEFAULT_PLATFORM = '';
   var PLAT_SHORT = { '夸克网盘':'夸克','百度网盘':'百度','光鸭网盘':'光鸭','迅雷网盘':'迅雷','UC网盘':'UC','阿里云盘':'阿里','123网盘':'123','115网盘':'115','天翼云盘':'天翼','移动云盘':'移动','BT':'BT' };
+  var DISK_ICON = { '夸克网盘':'quark','百度网盘':'baidu','UC网盘':'uc','阿里云盘':'aliyun','123网盘':'123','115网盘':'115','迅雷网盘':'xunlei','天翼云盘':'tianyi','移动云盘':'yidong','BT':'bt','光鸭网盘':'guangya' };
+  function diskIcon(d){
+    var f = DISK_ICON[d] || DISK_ICON[normDisk(d)];
+    return f ? '<img class="dk-ico" src="icons/' + f + '.png" alt="">' : '';
+  }
   function applyPlatforms(list, def){
     if (!Array.isArray(list) || !list.length) return;
     PLATFORMS = list.slice();
@@ -1789,14 +1865,14 @@ on(document, 'click', function(e){
     var chips = document.querySelector('.composer .chips');
     if (chips) {
       chips.innerHTML = PLATFORMS.map(function(p, i){
-        return '<span class="chip' + (p === def ? ' on' : '') + '" data-p="' + escHtml(p) + '">' + escHtml(shortOf(p)) + '</span>';
+        return '<span class="chip' + (p === def ? ' on' : '') + '" data-p="' + escHtml(p) + '">' + diskIcon(p) + escHtml(shortOf(p)) + '</span>';
       }).join('');
     }
     var tabs = resultPhone.querySelector('.res-tabs');
     if (tabs) {
       var cnt = tabs.querySelector('.cnt');
       tabs.innerHTML = (cnt ? cnt.outerHTML : '<span class="cnt">共 0 条</span>')
-        + PLATFORMS.map(function(p){ return '<span class="t" data-p="' + escHtml(p) + '">' + escHtml(shortOf(p)) + '</span>'; }).join('');
+        + PLATFORMS.map(function(p){ return '<span class="t" data-p="' + escHtml(p) + '">' + diskIcon(p) + escHtml(shortOf(p)) + '</span>'; }).join('');
       var first = tabs.querySelector('.t'); if (first) first.classList.add('on');
     }
     if (def && PLATFORMS.indexOf(def) >= 0) { DEFAULT_PLATFORM = def; curPlatform = def; }
@@ -2235,15 +2311,19 @@ on(document, 'click', function(e){
   var APP_DB = JSON.parse(JSON.stringify(typeof DB !== 'undefined' ? DB : {}));
   window.renderDby = function(){
     var items = (APP_DB[dbCat] && (APP_DB[dbCat][dbYear] || APP_DB[dbCat]['2025'])) || [];
-    hfPhone.querySelector('.dby-card h3').textContent = dbYear + '年评分最高' + dbCat;
-    hfPhone.querySelector('.dby-card ul').innerHTML = items.map(function(t, i){
-      return '<li class="' + (i === 0 ? 'top1' : (i < 3 ? 'top3' : '')) + '"><span class="s">★</span>' + escHtml(t) + '</li>';
+    var card = hfPhone.querySelector('.dby-card');
+    var h3 = card.querySelector('h3');
+    if (h3) h3.textContent = dbYear + '年评分最高' + dbCat;
+    card.querySelector('ul').innerHTML = items.map(function(t, i){
+      var cls = i === 0 ? 'top1' : (i === 1 ? 'top2' : (i === 2 ? 'top3' : ''));
+      return '<li class="' + cls + '"><span class="rk">' + (i + 1) + '</span><span class="nm">' + escHtml(t) + '</span><span class="go">搜索 ›</span></li>';
     }).join('');
   };
   stop(hfPhone.querySelector('.dby-list'), 'click', function(e){
     var li = e.target.closest('.dby-card li');
     if (!li) return;
-    doSearch(li.textContent.replace('★', '').trim(), curPlatform);
+    var nm = li.querySelector('.nm');
+    doSearch(nm ? nm.textContent.trim() : li.textContent.replace('★', '').trim(), curPlatform);
   });
   nc('douban', [], function(r){
     var arr = (r && r.data) || [];
@@ -2270,9 +2350,80 @@ on(document, 'click', function(e){
       if (!c) return;
       var t = +c.dataset.tool || 0;
       if (t === 10) ghRender();
+      if (t === 28) csLoad();
       openPage(t);
     });
   });
+  /* ===== 破解软件（RSS 采集） ===== */
+  var csPhone = phones[28], csLoaded = false, CS_ITEMS = [];
+  var csSheet = document.getElementById('csSheet');
+  function csOpenSheet(x){
+    if (!csSheet) return;
+    var pic = document.getElementById('csPic'), picImg = document.getElementById('csPicImg');
+    if (pic && picImg) { if (x.img) { picImg.src = x.img; pic.style.display = 'block'; } else pic.style.display = 'none'; }
+    document.getElementById('csTi').textContent = x.title || '';
+    document.getElementById('csIn').textContent = x.intro || x.desc || '';
+    var kk = document.getElementById('csKk'), bd = document.getElementById('csBd'), src = document.getElementById('csSrc');
+    if (kk) kk.style.display = x.quark ? 'flex' : 'none';
+    if (bd) bd.style.display = x.baidu ? 'flex' : 'none';
+    if (src) src.style.display = x.url ? 'block' : 'none';
+    csSheet._cur = x;
+    csSheet.classList.add('open');
+  }
+  function csGo(disk, url){
+    if (!url) return;
+    if (!nc('openApp', [disk, url], null)) window.open(url, '_blank');
+    else toast('正在打开' + disk + '...', csPhone);
+  }
+  if (csSheet) {
+    stop(csSheet, 'click', function(e){ if (e.target === csSheet) csSheet.classList.remove('open'); });
+    stop(document.getElementById('csKk'), 'click', function(){ var x = csSheet._cur; if (x) csGo('夸克网盘', x.quark); });
+    stop(document.getElementById('csBd'), 'click', function(){ var x = csSheet._cur; if (x) csGo('百度网盘', x.baidu); });
+    stop(document.getElementById('csSrc'), 'click', function(){
+      var x = csSheet._cur;
+      if (x && x.url && !nc('openUrl', [x.url], null)) window.open(x.url, '_blank');
+    });
+  }
+  function csRender(arr){
+    var box = document.getElementById('csList'); if (!box) return;
+    if (!arr.length) { box.innerHTML = '<div class="gh-empty">没有匹配的软件</div>'; return; }
+    box.innerHTML = arr.map(function(x){
+      var d = x.date_cn || (x.date || '').replace(/^\w+,\s*/, '').slice(0, 22);
+      return '<div class="cs-item">'
+        + '<div class="cs-cover"><img src="' + escHtml(x.img || 'icons/gongju.svg') + '" alt="" loading="lazy"></div>'
+        + '<div class="cx"><div class="t">' + escHtml(x.title || '') + '</div>'
+        + '<div class="d">' + escHtml(x.desc || '') + '</div>'
+        + '<div class="m">' + escHtml(d) + '</div></div><span class="arw">›</span></div>';
+    }).join('');
+    box.querySelectorAll('.cs-item').forEach(function(it, i){
+      it.onclick = function(){ var x = arr[i]; if (x) csOpenSheet(x); };
+    });
+  }
+  var csQ = document.querySelector('.cs-q'), csClear = document.querySelector('.cs-search .cs-clear');
+  if (csQ) on(csQ, 'input', function(){
+    var kw = (csQ.value || '').trim().toLowerCase();
+    var arr = kw ? CS_ITEMS.filter(function(x){
+      return ((x.title || '') + ' ' + (x.desc || '') + ' ' + (x.intro || '')).toLowerCase().indexOf(kw) >= 0;
+    }) : CS_ITEMS;
+    csRender(arr);
+    if (csClear) csClear.classList.toggle('show', !!kw);
+  });
+  if (csClear) stop(csClear, 'click', function(){
+    if (csQ) { csQ.value = ''; csRender(CS_ITEMS); }
+    csClear.classList.remove('show');
+  });
+  function csLoad(){
+    if (!csLoaded || !csPhone) return;
+    var box = document.getElementById('csList'); if (!box) return;
+    box.innerHTML = '<div class="gh-empty">正在加载软件列表...</div>';
+    if (!nc('cracksoft', [], function(r){
+      CS_ITEMS = (r && r.list) || [];
+      if (!CS_ITEMS.length) { box.innerHTML = '<div class="gh-empty">暂时没有获取到软件列表</div>'; return; }
+      csRender(CS_ITEMS);
+    })) box.innerHTML = '<div class="gh-empty">当前环境不支持加载</div>';
+  }
+  pageEnterHooks[28] = function(){ csLoaded = true; csLoad(); };
+  if (csPhone) stop(csPhone.querySelector('.his-top .back'), 'click', function(){ goBack(); });
   /* ===== 短链生成（is.gd 公开 API） ===== */
   var slPhone = phones[22], SL_KEY = 'jjsou_short_history';
   function slLoad(){ try { var a = JSON.parse(localStorage.getItem(SL_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
@@ -3318,36 +3469,29 @@ on(document, 'click', function(e){
     var cv = document.getElementById('drawCanvas'), ctx = cv.getContext('2d');
     var drawColor = '#000000', drawW = 5, drawing = false, erasing = false, drawHistory = [];
     function fitCanvas(keep){
-      var snapshot = null, srcW = cv.width, srcH = cv.height;
-      if (keep && srcW && srcH) {
-        try {
-          var tmp = document.createElement('canvas'); tmp.width = srcW; tmp.height = srcH;
-          tmp.getContext('2d').drawImage(cv, 0, 0);
-          snapshot = tmp.toDataURL('image/png');
-        } catch(e){}
+      // 同步快照：用 ImageData 而非 toDataURL+Image.onload，避免全屏切换时异步竞态导致画作被清空
+      var snap = null;
+      if (keep && cv.width && cv.height) {
+        try { snap = ctx.getImageData(0, 0, cv.width, cv.height); } catch(e){ snap = null; }
       }
       var r = cv.getBoundingClientRect();
       var cssW = r.width || cv.parentElement.clientWidth, cssH = r.height || cv.parentElement.clientHeight;
       if (cssW < 1 || cssH < 1) return;
-      cv.width = Math.round(cssW * 2); cv.height = Math.round(cssH * 2);
+      var nw = Math.round(cssW * 2), nh = Math.round(cssH * 2);
+      if (nw === cv.width && nh === cv.height && !snap) return;
+      cv.width = nw; cv.height = nh;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
-      if (snapshot) {
-        var im = new Image();
-        im.onload = function(){
-          ctx.setTransform(1, 0, 0, 1, 0, 0);
-          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
-          var scale = Math.min(cv.width / im.width, cv.height / im.height);
-          var w = im.width * scale, h = im.height * scale;
-          ctx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
-          ctx.setTransform(2, 0, 0, 2, 0, 0);
-          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        };
-        im.src = snapshot;
-      } else {
-        ctx.setTransform(2, 0, 0, 2, 0, 0);
-        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (snap) {
+        // 原尺寸相同直接还原；尺寸变化则按像素等比缩放（同步，无竞态）
+        var tmp = document.createElement('canvas'); tmp.width = snap.width; tmp.height = snap.height;
+        tmp.getContext('2d').putImageData(snap, 0, 0);
+        var scale = Math.min(cv.width / snap.width, cv.height / snap.height);
+        var w = snap.width * scale, h = snap.height * scale;
+        ctx.drawImage(tmp, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
       }
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     }
     function drawPush(){
       try { drawHistory.push(cv.toDataURL('image/png')); if (drawHistory.length > 30) drawHistory.shift(); } catch(e){}
@@ -3363,8 +3507,10 @@ on(document, 'click', function(e){
       };
       im.src = snap;
     }
-    pageEnterHooks[26] = function(){ fitCanvas(false); };
-    setTimeout(function(){ fitCanvas(false); }, 50);
+    var drawInit = false;
+    pageEnterHooks[26] = function(){ if (!drawInit) { fitCanvas(false); drawInit = true; } };
+    setTimeout(function(){ if (!drawInit) { fitCanvas(false); drawInit = true; } }, 50);
+    // 全屏切换时保留画作（fitCanvas 内部已是同步还原）
     window.addEventListener('resize', function(){ if (drawPhone.querySelector('.draw-wrap').classList.contains('full')) fitCanvas(true); });
     function pos(e){ var r = cv.getBoundingClientRect(); var t = e.touches ? e.touches[0] : e; return { x:t.clientX - r.left, y:t.clientY - r.top }; }
     cv.addEventListener('pointerdown', function(e){
@@ -3396,8 +3542,11 @@ on(document, 'click', function(e){
     });
     stop(document.getElementById('drawClear'), 'click', function(){ drawHistory = []; fitCanvas(false); toast('画板已清空', drawPhone); });
     stop(document.getElementById('drawSave'), 'click', function(){
-      try { nc('copy', [cv.toDataURL('image/png')], null); toast('图片已复制到剪贴板', drawPhone); }
-      catch(e){ toast('保存失败', drawPhone); }
+      try {
+        if (!nc('saveImage', [cv.toDataURL('image/png')], function(ok){
+          toast(ok === 'true' ? '图片已保存到相册' : '保存失败，请重试', drawPhone);
+        })) toast('当前环境不支持保存图片', drawPhone);
+      } catch(e){ toast('保存失败', drawPhone); }
     });
     function drawSetFull(mode){
       var wrap = drawPhone.querySelector('.draw-wrap'), ex = document.getElementById('drawExit');
