@@ -46,7 +46,7 @@ class WebAppActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        setIntent(intent)
+        if (intent != null) setIntent(intent)
         schemeUri = intent?.data?.toString()
         schemeUri?.let { dispatchScheme(it) }
     }
@@ -451,6 +451,9 @@ class WebAppActivity : AppCompatActivity() {
                 var rewarded = false
                 var settled = false
                 ad.setAdEventListener(object : RewardedAdEventListener {
+                    override fun onAdShown() {}
+                    override fun onAdClicked() {}
+                    override fun onAdImpression(data: com.yandex.mobile.ads.common.ImpressionData?) {}
                     override fun onRewarded(reward: Reward) {
                         rewarded = true
                         if (!settled) { settled = true; YandexMetrica.reportEvent("reward_ad_watched"); call(cb, "true") }
@@ -458,8 +461,8 @@ class WebAppActivity : AppCompatActivity() {
                     override fun onAdDismissed() {
                         if (!settled) {
                             settled = true
-                            if (rewarded) call(cb, "true")
-                            else { Toast.makeText(ctx, "未看完广告，已直接解锁", Toast.LENGTH_SHORT).show(); call(cb, "true") }
+                            Toast.makeText(ctx, "未看完广告，已直接解锁", Toast.LENGTH_SHORT).show()
+                            call(cb, "true")
                         }
                         destroyRewardedAd(); preloadRewardedAd()
                     }
