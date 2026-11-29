@@ -6,6 +6,10 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -43,6 +47,10 @@ class WebAppActivity : AppCompatActivity() {
     private var schemeUri: String? = null
     private var rewardedAd: RewardedAd? = null
     private var rewardedAdLoader: RewardedAdLoader? = null
+    private var sensorManager: SensorManager? = null
+    private var gravitySensor: Sensor? = null
+    private var gravityListener: SensorEventListener? = null
+    private var lastGravityDeg = 0
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -90,6 +98,46 @@ class WebAppActivity : AppCompatActivity() {
         preloadRewardedAd()
     }
 
+    /** 时间屏幕：监听重力方向，按 90 度档位通知前端旋转时钟 */
+    private fun startGravityWatch() {
+        if (gravityListener != null) return
+        val sm = getSystemService(Context.SENSOR_SERVICE) as? SensorManager ?: return
+        val sensor = sm.getDefaultSensor(Sensor.TYPE_GRAVITY)
+            ?: sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+            ?: return
+        val listener = object : SensorEventListener {
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+            override fun onSensorChanged(event: SensorEvent) {
+                val x = event.values.getOrNull(0) ?: return
+                val y = event.values.getOrNull(1) ?: return
+                val raw = Math.atan2(x.toDouble(), y.toDouble()) * 180.0 / Math.PI
+                var deg = (Math.round(raw / 90.0) * 90).toInt()
+                if (deg > 180) deg -= 360
+                if (deg < -180) deg += 360
+                if (deg == lastGravityDeg) return
+                lastGravityDeg = deg
+                wv.post {
+                    wv.evaluateJavascript(
+                        "javascript:(function(){if(window.gravityChanged)window.gravityChanged($deg)})()",
+                        null
+                    )
+                }
+            }
+        }
+        sensorManager = sm
+        gravitySensor = sensor
+        gravityListener = listener
+        sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+    }
+
+    private fun stopGravityWatch() {
+        gravityListener?.let { sensorManager?.unregisterListener(it) }
+        gravityListener = null
+        gravitySensor = null
+        sensorManager = null
+        lastGravityDeg = 0
+    }
+
     override fun onBackPressed() {
         wv.evaluateJavascript("javascript:(function(){if(window.appBack){window.appBack();return true}return false})()") { r ->
             if (r != "true") super.onBackPressed()
@@ -120,6 +168,7 @@ class WebAppActivity : AppCompatActivity() {
         rewardedAdLoader?.setAdLoadListener(null)
         rewardedAdLoader = null
         destroyRewardedAd()
+        stopGravityWatch()
         super.onDestroy()
     }
 
@@ -382,6 +431,17 @@ class WebAppActivity : AppCompatActivity() {
                     ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
             }
+        }
+
+        /** 时间屏幕：开始/停止重力方向监听 */
+        @JavascriptInterface
+        fun startGravity() {
+            (ctx as? android.app.Activity)?.runOnUiThread { startGravityWatch() }
+        }
+
+        @JavascriptInterface
+        fun stopGravity() {
+            (ctx as? android.app.Activity)?.runOnUiThread { stopGravityWatch() }
         }
 
         @JavascriptInterface

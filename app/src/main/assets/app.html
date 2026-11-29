@@ -19,6 +19,11 @@
   .composer .ph::placeholder{color:#94A3B8}
   .composer .chips{display:flex;gap:6px;margin-top:34px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
   .composer .chips::-webkit-scrollbar{display:none}
+  .scroll-hint{position:relative}
+  .scroll-hint::before,.scroll-hint::after{content:'';position:absolute;top:0;bottom:0;width:28px;opacity:0;pointer-events:none;z-index:4;transition:opacity .18s}
+  .scroll-hint::before{left:0;background:linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,0))}
+  .scroll-hint::after{right:0;background:linear-gradient(270deg,rgba(255,255,255,.96),rgba(255,255,255,0))}
+  .scroll-hint.hint-left::before,.scroll-hint.hint-right::after{opacity:1}
   .chip{font-size:11px;padding:5px 10px;border-radius:12px;background:#F4F6F9;color:#64748B;flex:none;cursor:pointer;transition:transform .16s,background .2s,color .2s;display:inline-flex;align-items:center;gap:5px}
   .dk-ico{width:14px;height:14px;border-radius:4px;object-fit:contain;flex:none;vertical-align:middle}
   .chip:active{transform:scale(.92)}
@@ -43,6 +48,7 @@
   .res-top .sbox .go{font-size:11.5px;color:#2563EB;font-weight:600;cursor:pointer;flex:none;white-space:nowrap}
   .res-top .his-entry{flex:none;font-size:11px;color:#2563EB;font-weight:600;cursor:pointer;white-space:nowrap;padding:0 1px}
   /* 平台切换 + 结果计数 */
+  .res-tabs-wrap{position:relative;flex:none}
   .res-tabs{display:flex;gap:0;padding:0 16px 10px;flex:none;border-bottom:1px solid #F1F5F9;overflow-x:auto;white-space:nowrap}
   .res-tabs .t{font-size:12.5px;color:#64748B;padding:7px 11px;border-radius:8px;cursor:pointer;flex:none;transition:.18s;display:inline-flex;align-items:center;gap:5px}
   .res-tabs .t.on{color:#2563EB;font-weight:700;background:#EFF6FF}
@@ -129,6 +135,13 @@
   .his-top,.nd-top{height:0;flex:none;position:relative;z-index:9;border:0;padding:0;display:block}
   .his-top .back,.nd-top .back{position:absolute;left:12px;top:10px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(15,23,42,.12);border:1px solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;color:#475569;font-size:19px;cursor:pointer;z-index:10}
   .back img{width:16px;height:16px;display:block}
+  .his-top.top-hero .back,.nd-top.top-hero .back{left:16px;top:14px;width:30px;height:30px;background:rgba(255,255,255,.76);border:1px solid rgba(255,255,255,.62);box-shadow:0 2px 10px rgba(15,23,42,.10);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .his-top.top-hero .back img,.nd-top.top-hero .back img{width:16px;height:16px;opacity:.9}
+  .his-top.top-on-color .back{background:rgba(15,23,42,.30);border-color:rgba(255,255,255,.26);box-shadow:none}
+  .his-top.top-on-color .back img{filter:brightness(0) invert(1);opacity:1}
+  .his-top.top-flush + *{margin-top:0}
+  .his-top.top-flush .back{left:12px;top:10px;width:30px;height:30px;background:rgba(15,23,42,.38);border:1px solid rgba(255,255,255,.22);box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .his-top.top-flush .back img{width:16px;height:16px;filter:brightness(0) invert(1);opacity:.96}
   .his-top h3,.nd-top h3{display:none}
   .his-top + *,.nd-top + *{margin-top:48px}
   .his-top + .sd-hero,.his-top + .cs-hero,.his-top + .dby-hero,.nd-top + .nv-hero{margin-top:0}
@@ -142,8 +155,10 @@
   .his-item .del{width:20px;height:20px;border-radius:50%;background:#F1F5F9;color:#94A3B8;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
   .his-clear{text-align:center;color:#94A3B8;font-size:12px;padding:16px;cursor:pointer}
   /* 历史页 tab */
-  .gh-tabs{display:flex;gap:8px;padding:12px 16px 4px;flex:none;background:#fff}
-  .gh-tab{font-size:13px;color:#6473B8;padding:7px 14px;border-radius:9px;background:#F1F5F9;cursor:pointer;flex:none;font-weight:600}
+  .gh-tabs{display:flex;gap:8px;flex:none;background:#fff}
+  .his-top.gh-top .gh-tabs{position:absolute;left:52px;top:9px;padding:0;gap:6px;background:transparent;z-index:10}
+  .his-top.gh-top + *{margin-top:44px}
+  .gh-tab{font-size:11.5px;color:#64748B;padding:6px 12px;border-radius:999px;background:#F1F5F9;cursor:pointer;flex:none;font-weight:600}
   .gh-tab.on{background:#2563EB;color:#fff}
   /* 获取历史页 */
   .gh-tools{flex:none;padding:12px 16px 8px;background:#fff;border-bottom:1px solid #F1F5F9}
@@ -157,7 +172,7 @@
   .gh-stat{font-size:10.5px;color:#94A3B8;padding-top:8px}
   .gh-list{flex:1;overflow-y:auto;padding:8px 0 20px}
   .gh-empty{text-align:center;color:#94A3B8;font-size:12.5px;padding:48px 20px}
-  .gh-item{padding:13px 18px;border-bottom:1px solid #F5F7FA;cursor:pointer}
+  .gh-item{padding:13px 16px;border-bottom:1px solid #F5F7FA;cursor:pointer}
   .gh-item.expired{opacity:.5;cursor:not-allowed}
   .gh-item .r1{display:flex;align-items:center;gap:8px}
   .gh-item .ttl{font-size:13px;color:#334155;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -179,6 +194,7 @@
   .nv-search .txt{font-size:13px;color:#94A3B8;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .nv-search .clear,.sd-search .clear{width:18px;height:18px;border-radius:50%;background:#E2E8F0;color:#64748B;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-right:8px;flex:none}
   .nv-search .go{font-size:11.5px;color:#fff;font-weight:700;cursor:pointer;flex:none;padding:8px 14px;border-radius:10px;background:linear-gradient(100deg,#4F46E5,#2563EB);box-shadow:0 3px 8px rgba(37,99,235,.25)}
+  .nv-pills-wrap{position:relative;flex:none}
   .nv-pills{display:flex;gap:8px;padding:14px 16px 8px;flex:none;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
   .nv-pills::-webkit-scrollbar{display:none}
   .nv-pill{font-size:11.5px;padding:7px 14px;border-radius:18px;background:#F1F5F9;color:#64748B;flex:none;cursor:pointer;transition:all .18s}
@@ -361,35 +377,45 @@
   .db-info .score{color:#05A15E;font-size:12px;font-weight:800;margin-top:auto}
   .db-info .score small{color:#94A3B8;font-size:9.5px;font-weight:400;margin-left:4px}
   /* 豆瓣年度榜单 */
-  .dby-tip{text-align:center;font-size:11px;color:#8B93A8;line-height:1.5;padding:4px 8px 16px}
-  .dby-hero{margin:0 16px 12px;padding:30px 18px 18px 50px;border-radius:16px;background:linear-gradient(135deg,#4C6EF5,#7048E8);color:#fff;position:relative;overflow:hidden;flex:none}
-  .dby-hero::after{content:'';position:absolute;right:-24px;top:-24px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12)}
-  .dby-hero .t{font-size:20px;font-weight:800;letter-spacing:.5px;position:relative;z-index:1}
-  .dby-hero .s{font-size:11px;opacity:.85;margin-top:5px;position:relative;z-index:1}
-  .dby-hero .badge{position:absolute;right:14px;bottom:12px;font-size:10px;background:rgba(255,255,255,.2);padding:4px 9px;border-radius:10px;z-index:1}
-  .dby-years{display:flex;gap:8px;padding:0 16px 10px;overflow-x:auto;white-space:nowrap;flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+  .dby-tip{text-align:center;font-size:10.5px;color:#94A3B8;line-height:1.5;padding:14px 8px 22px}
+  .dby-tip::before{content:'✦';color:#8B5CF6;margin-right:5px}
+  .dby-hero{margin:0 16px 12px;padding:26px 18px 22px;text-align:center;border-radius:22px;background:linear-gradient(135deg,#4657E8 0%,#7048E8 52%,#A855F7 100%);color:#fff;position:relative;overflow:hidden;flex:none;box-shadow:0 14px 28px rgba(79,70,229,.24)}
+  .dby-hero::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.18) 1px,transparent 1px);background-size:18px 18px;opacity:.18}
+  .dby-hero::after{content:'';position:absolute;right:-38px;top:-46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 70%)}
+  .dby-hero .eyebrow{position:relative;z-index:1;display:inline-block;font-size:9px;font-weight:800;letter-spacing:2.4px;color:rgba(255,255,255,.78);padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+  .dby-hero .t{font-size:23px;font-weight:900;letter-spacing:-.3px;position:relative;z-index:1;margin-top:8px;text-shadow:0 4px 14px rgba(30,27,75,.25)}
+  .dby-hero .s{font-size:11px;opacity:.88;margin-top:6px;position:relative;z-index:1}
+  .dby-years-wrap{position:relative;margin:0 16px 10px;padding:6px;border-radius:16px;background:linear-gradient(90deg,#F4F7FF,#FBFCFF);border:1px solid #EDF1FA}
+  .dby-years-wrap::before{background:linear-gradient(90deg,#F4F7FF,rgba(244,247,255,0))}
+  .dby-years-wrap::after{background:linear-gradient(270deg,#FBFCFF,rgba(251,252,255,0))}
+  .dby-years{display:flex;gap:7px;overflow-x:auto;white-space:nowrap;flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
   .dby-years::-webkit-scrollbar{display:none}
-  .dby-y{flex:none;font-size:12px;font-weight:700;padding:7px 13px;border:1px solid #E7EAF3;background:#fff;color:#7A839B;border-radius:10px;cursor:pointer}
-  .dby-y.on{background:#4C6EF5;border-color:#4C6EF5;color:#fff;box-shadow:0 5px 14px rgba(76,110,245,.28)}
+  .dby-y{flex:none;font-size:12px;font-weight:800;padding:7px 14px;border:1px solid transparent;background:#fff;color:#7A839B;border-radius:999px;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.03);transition:transform .15s,box-shadow .15s}
+  .dby-y:active{transform:scale(.95)}
+  .dby-y.on{background:linear-gradient(135deg,#4C6EF5,#7048E8);border-color:transparent;color:#fff;box-shadow:0 6px 14px rgba(76,110,245,.26)}
   .dby-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 16px 12px;flex:none}
-  .dby-cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:62px;border:1px solid #EEF0F7;border-radius:13px;background:#fff;color:#7A839B;font-size:11px;font-weight:700;cursor:pointer}
-  .dby-cat img{width:22px;height:22px;display:block}
-  .dby-cat.on{border-color:#C7D2FE;background:linear-gradient(150deg,#EEF2FF,#E0E7FF);color:#4C6EF5;box-shadow:0 4px 12px rgba(76,110,245,.12)}
-  .dby-list{flex:1;overflow-y:auto;padding:0 16px 20px}
-  .dby-card{background:#fff;border:1px solid #EEF0F7;border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(64,84,140,.07);margin-bottom:12px}
-  .dby-card-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-  .dby-card-h h3{font-size:14px;font-weight:800;color:#2F374D;margin:0;flex:1}
-  .dby-card-h .pill{font-size:9.5px;font-weight:700;color:#4C6EF5;background:#EEF2FF;padding:3px 8px;border-radius:8px}
-  .dby-card ul{list-style:none;margin:0;padding:0}
-  .dby-card li{display:flex;align-items:center;gap:9px;padding:9px 0;font-size:13px;color:#4B5369;cursor:pointer;border-bottom:1px solid #F6F8FC}
-  .dby-card li:last-child{border-bottom:0}
-  .dby-card li .rk{flex:none;width:22px;height:22px;border-radius:7px;background:#F1F5F9;color:#94A3B8;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
-  .dby-card li.top1 .rk{background:linear-gradient(135deg,#FFB700,#F08C00);color:#fff;box-shadow:0 3px 8px rgba(240,140,0,.3)}
-  .dby-card li.top2 .rk{background:linear-gradient(135deg,#C9D3E0,#9AA9BE);color:#fff}
-  .dby-card li.top3 .rk{background:linear-gradient(135deg,#E8A87C,#C97B4A);color:#fff}
-  .dby-card li .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+  .dby-cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:68px;border:1px solid #EEF0F7;border-radius:16px;background:linear-gradient(180deg,#fff,#FCFDFF);color:#7A839B;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(64,84,140,.05);transition:transform .15s,border-color .2s,box-shadow .2s}
+  .dby-cat:active{transform:scale(.96)}
+  .dby-cat img{width:22px;height:22px;display:block;padding:6px;box-sizing:content-box;border-radius:12px;background:rgba(99,102,241,.08)}
+  .dby-cat:nth-child(2) img{background:rgba(14,165,233,.09)}
+  .dby-cat:nth-child(3) img{background:rgba(245,158,11,.10)}
+  .dby-cat:nth-child(4) img{background:rgba(236,72,153,.09)}
+  .dby-cat.on{border-color:#C7D2FE;background:linear-gradient(150deg,#F5F7FF,#EDEBFF);color:#4C6EF5;box-shadow:0 8px 18px rgba(76,110,245,.16)}
+  .dby-list{flex:1;overflow-y:auto;padding:2px 16px 20px;background:linear-gradient(180deg,#F8FAFE,#fff)}
+  .dby-card{position:relative;overflow:hidden;background:#fff;border:1px solid #EDF0F8;border-radius:20px;padding:16px 15px 12px;box-shadow:0 10px 26px rgba(64,84,140,.08);margin-bottom:12px}
+  .dby-card-h{display:flex;align-items:center;gap:8px;margin:3px 0 12px}
+  .dby-card-h h3{font-size:14.5px;font-weight:900;color:#1E293B;margin:0;flex:1}
+  .dby-card-h .pill{font-size:9.5px;font-weight:800;color:#6D28D9;background:#F3E8FF;padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .dby-card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .dby-card li{display:flex;align-items:center;gap:10px;min-height:42px;padding:7px 9px;font-size:13px;color:#475569;cursor:pointer;border:1px solid #F3F5FA;border-radius:12px;background:#FCFDFF;transition:background .16s,transform .16s}
+  .dby-card li:active{transform:scale(.99);background:#F1F5FF}
+  .dby-card li .rk{flex:none;width:24px;height:24px;border-radius:8px;background:#EEF2FF;color:#64748B;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
+  .dby-card li.top1 .rk{background:linear-gradient(135deg,#FFB700,#F08C00);color:#fff;box-shadow:0 3px 9px rgba(240,140,0,.3)}
+  .dby-card li.top2 .rk{background:linear-gradient(135deg,#D6DEEA,#9AA9BE);color:#fff}
+  .dby-card li.top3 .rk{background:linear-gradient(135deg,#EAA87A,#C97B4A);color:#fff}
+  .dby-card li .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
   .dby-card li.top1 .nm,.dby-card li.top2 .nm,.dby-card li.top3 .nm{color:#0F172A}
-  .dby-card li .go{font-size:10.5px;color:#4C6EF5;font-weight:700;flex:none}
+  .dby-card li .go{font-size:10px;color:#4C6EF5;font-weight:800;flex:none;padding:5px 9px;border-radius:999px;background:#EEF2FF}
   .sheet{position:absolute;inset:0;background:rgba(15,23,42,0);display:flex;align-items:flex-end;z-index:6;pointer-events:none;transition:background .28s}
   .sheet.open{background:rgba(15,23,42,.32);pointer-events:auto}
   .sheet .pn{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:20px 20px 26px;transform:translateY(100%);transition:transform .34s cubic-bezier(.22,1,.36,1)}
@@ -421,6 +447,7 @@
   .upd-yes{background:#2563EB;color:#fff}
   .upd-no{background:#F1F5F9;color:#64748B}
   .composer .crow{display:flex;align-items:center;gap:8px;margin-top:34px}
+  .composer .crow .chips-wrap{flex:1;min-width:0}
   .composer .crow .chips{flex:1;min-width:0;margin-top:0}
   .composer .crow .send{flex:none;margin-left:0;width:66px}
   .phone.scroll-page .body{overflow-y:auto}
@@ -636,7 +663,8 @@
   .time-stage{flex:1;min-height:0;background:radial-gradient(circle at 50% 40%,#111827,#000 72%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}
   .time-stage::before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,rgba(59,130,246,.08),transparent 50%,rgba(168,85,247,.08));pointer-events:none}
   .clock-inner{position:relative;z-index:1;display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 10px;transition:.25s}
-  .clock-back{position:absolute;top:18px;left:18px;width:30px;height:30px;line-height:28px;text-align:center;border-radius:9px;background:rgba(255,255,255,.15);color:#fff;font-size:19px;cursor:pointer;z-index:6;opacity:0;pointer-events:none;transition:opacity .25s}
+  .clock-back{position:absolute;top:10px;left:12px;width:30px;height:30px;border-radius:50%;background:rgba(15,23,42,.38);border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:6;opacity:0;pointer-events:none;transition:opacity .25s;box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .clock-back img{width:16px;height:16px;filter:brightness(0) invert(1);display:block}
   .time-stage.show-ui .clock-back{opacity:1;pointer-events:auto}
   .time-date{grid-column:1/-1;text-align:center;font-size:clamp(12px,1.8vw,18px);color:#9CA3AF;letter-spacing:2px}
   .time-main{grid-column:1;grid-row:2;font-size:clamp(46px,9vw,96px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:3px;line-height:1.05;text-shadow:0 0 30px rgba(96,165,250,.35)}
@@ -655,12 +683,16 @@
   .time-stage.sty-flip .clock-inner{background:rgba(255,255,255,.05);padding:14px 34px;border-radius:18px;border:1px solid rgba(255,255,255,.1)}
   /* 画板 */
   .draw-wrap{flex:1;min-height:0;background:#fff;position:relative}
-  .draw-wrap.full{position:fixed;inset:0;z-index:9999;background:#fff}
-  .draw-exit{position:fixed;top:16px;right:16px;z-index:10000;padding:8px 14px;border-radius:20px;background:rgba(15,23,42,.55);color:#fff;font-size:12px;display:none;cursor:pointer}
+  .draw-wrap.full{position:fixed;inset:0;z-index:9999;background:#fff;animation:drawFullIn .22s ease}
+  @keyframes drawFullIn{from{opacity:.55}to{opacity:1}}
+  .draw-exit{position:fixed;top:16px;right:16px;z-index:10000;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid rgba(15,23,42,.08);color:#334155;font-size:12px;font-weight:600;display:none;cursor:pointer;box-shadow:0 6px 18px rgba(15,23,42,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .draw-exit.show{display:block}
+  .draw-tool-toggle{position:fixed;top:16px;left:16px;z-index:10001;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid rgba(15,23,42,.08);color:#334155;font-size:12px;font-weight:600;display:none;cursor:pointer;box-shadow:0 6px 18px rgba(15,23,42,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .draw-tool-toggle.show{display:block}
   .draw-wrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-  .draw-wrap.full canvas{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;height:auto;max-height:100%}
   .draw-ctrl{flex:none;background:#fff;border-top:1px solid #EEF2F6;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .draw-wrap.full ~ .draw-ctrl{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10000;border:1px solid rgba(15,23,42,.06);border-radius:18px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(15,23,42,.16);padding:12px 14px calc(10px + env(safe-area-inset-bottom));transition:transform .22s ease,opacity .22s ease}
+  #drawPhone.tools-hidden .draw-wrap.full ~ .draw-ctrl{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
   .draw-colors,.draw-sizes,.draw-acts{display:flex;align-items:center;gap:9px;margin-bottom:10px}
   .draw-colors{flex-wrap:wrap;gap:7px}
   .dr-c,.dr-picker{width:22px;height:22px;border-radius:50%;border:2px solid #E2E8F0;cursor:pointer;flex:none;box-sizing:border-box}
@@ -679,7 +711,8 @@
   .cs-item{display:flex;align-items:center;gap:12px;margin:0 16px 11px;padding:11px;border:1px solid #EEF2F6;border-radius:15px;background:linear-gradient(180deg,#fff,#FCFDFE);box-shadow:0 4px 12px rgba(15,23,42,.05);cursor:pointer;transition:transform .16s,box-shadow .16s}
   .cs-item:active{transform:scale(.98)}
   .cs-cover{width:60px;height:60px;aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(145deg,#E0E7FF,#C7D2FE);flex:none;box-shadow:0 3px 8px rgba(79,70,229,.15)}
-  .cs-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;max-width:none;display:block}
+  .cs-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;max-width:none;display:block;transform:scale(1.9);transform-origin:45% 48%}
+  .cs-cover.big img{transform:scale(1.9);transform-origin:45% 48%}
   .cs-search{display:flex;align-items:center;gap:8px;margin:8px 16px 2px;padding:0 12px;height:40px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;box-shadow:0 3px 10px rgba(15,23,42,.04);flex:none;transition:border-color .2s,box-shadow .2s}
   .cs-search:focus-within{border-color:#A5B4FC;box-shadow:0 4px 14px rgba(99,102,241,.14)}
   .cs-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:12.5px;color:#0F172A;font-family:inherit}
@@ -791,9 +824,9 @@ on(document, 'click', function(e){
   <div class="composer">
     <input class="ph" placeholder="立刻搜索网盘资源" />
     <div class="crow">
-      <div class="chips">
+      <div class="chips-wrap scroll-hint"><div class="chips">
         <span class="chip on" data-p="夸克网盘"><img class="dk-ico" src="icons/quark.png" alt="">夸克</span><span class="chip" data-p="百度网盘"><img class="dk-ico" src="icons/baidu.png" alt="">百度</span><span class="chip" data-p="光鸭网盘"><img class="dk-ico" src="icons/guangya.png" alt="">光鸭</span><span class="chip" data-p="迅雷网盘"><img class="dk-ico" src="icons/xunlei.png" alt="">迅雷</span><span class="chip" data-p="UC网盘"><img class="dk-ico" src="icons/uc.png" alt="">UC</span><span class="chip" data-p="阿里云盘"><img class="dk-ico" src="icons/aliyun.png" alt="">阿里</span><span class="chip" data-p="123网盘"><img class="dk-ico" src="icons/123.png" alt="">123</span><span class="chip" data-p="115网盘"><img class="dk-ico" src="icons/115.png" alt="">115</span><span class="chip" data-p="天翼云盘"><img class="dk-ico" src="icons/tianyi.png" alt="">天翼</span><span class="chip" data-p="移动云盘"><img class="dk-ico" src="icons/yidong.png" alt="">移动</span><span class="chip" data-p="BT"><img class="dk-ico" src="icons/bt.png" alt="">BT</span>
-      </div>
+      </div></div>
       <span class="send">搜索</span>
     </div>
   </div>
@@ -830,7 +863,7 @@ on(document, 'click', function(e){
     <div class="sbox"><span class="txt">电影</span><span class="clear">×</span><span class="go">搜索</span></div>
     <div class="his-entry" title="获取历史">历史</div>
   </div>
-  <div class="res-tabs">
+  <div class="res-tabs-wrap scroll-hint"><div class="res-tabs">
     <span class="cnt">共 4 条</span>
     <span class="t on" data-p="夸克网盘">夸克</span>
     <span class="t" data-p="百度网盘">百度</span>
@@ -843,7 +876,7 @@ on(document, 'click', function(e){
     <span class="t" data-p="天翼云盘">天翼</span>
     <span class="t" data-p="移动云盘">移动</span>
     <span class="t" data-p="BT">BT</span>
-  </div>
+  </div></div>
   <div class="body">
     <div class="list" id="resList"></div>
   </div>
@@ -901,10 +934,10 @@ on(document, 'click', function(e){
 <!-- 小说搜索 -->
 <div class="phone">
   <div class="nv-page" id="nvListPage">
-    <div class="nd-top"><div class="back" id="nvBack"><img src="icons/back.svg" alt=""></div><h3>小说搜索</h3></div>
+    <div class="nd-top top-hero"><div class="back" id="nvBack"><img src="icons/back.svg" alt=""></div><h3>小说搜索</h3></div>
     <div class="nv-hero"><h1>发现好小说</h1><p>海量免费书源 · 一键搜索</p></div>
     <div class="nv-search"><span class="si"></span><span class="txt">搜索书名 / 作者</span><span class="clear">×</span><span class="go">搜索</span></div>
-    <div class="nv-pills" id="nvPills"><span class="nv-pill on">全部</span></div>
+    <div class="nv-pills-wrap scroll-hint"><div class="nv-pills" id="nvPills"><span class="nv-pill on">全部</span></div></div>
     <div class="nv-grid"></div>
   </div>
   <div class="nd-detail" id="ndDetail">
@@ -963,7 +996,7 @@ on(document, 'click', function(e){
 
 <!-- 短剧搜索 -->
 <div class="phone">
-  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>短剧搜索</h3></div>
+  <div class="his-top top-hero"><div class="back"><img src="icons/back.svg" alt=""></div><h3>短剧搜索</h3></div>
   <div class="sd-hero"><h1>短剧随心看</h1><p>热门短剧 · 全网资源一站搜索</p></div>
   <div class="sd-search"><span class="si"></span><span class="txt">搜索短剧名、演员或关键词</span><span class="clear">×</span><span class="go">搜索</span></div>
   <div class="sd-grid">
@@ -987,9 +1020,9 @@ on(document, 'click', function(e){
 
 <!-- 豆瓣年度榜单 -->
 <div class="phone">
-  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>豆瓣影视</h3></div>
-  <div class="dby-hero"><div class="t">豆瓣影视榜</div><div class="s">年度高分佳作 · 一键搜索网盘资源</div><div class="badge">TOP 250</div></div>
-  <div class="dby-years"><span class="dby-y on">2025</span><span class="dby-y">2024</span><span class="dby-y">2023</span><span class="dby-y">2022</span><span class="dby-y">2021</span><span class="dby-y">2020</span><span class="dby-y">2019</span><span class="dby-y">2018</span><span class="dby-y">2017</span><span class="dby-y">2016</span><span class="dby-y">2015</span><span class="dby-y">2014</span></div>
+  <div class="his-top top-hero top-on-color"><div class="back"><img src="icons/back.svg" alt=""></div><h3>豆瓣影视</h3></div>
+  <div class="dby-hero"><div class="eyebrow">DOUBAN PICKS</div><div class="t">豆瓣影视榜</div><div class="s">年度高分佳作 · 一键搜索网盘资源</div></div>
+  <div class="dby-years-wrap scroll-hint"><div class="dby-years"><span class="dby-y on">2025</span><span class="dby-y">2024</span><span class="dby-y">2023</span><span class="dby-y">2022</span><span class="dby-y">2021</span><span class="dby-y">2020</span><span class="dby-y">2019</span><span class="dby-y">2018</span><span class="dby-y">2017</span><span class="dby-y">2016</span><span class="dby-y">2015</span><span class="dby-y">2014</span></div></div>
   <div class="dby-cats"><span class="dby-cat on"><img src="icons/huayu.svg" alt="">华语</span><span class="dby-cat"><img src="icons/waiyu.svg" alt="">外语</span><span class="dby-cat"><img src="icons/jiapian.svg" alt="">冷门佳片</span><span class="dby-cat"><img src="icons/dianshiju.svg" alt="">电视剧</span></div>
   <div class="dby-list">
     <div class="dby-card"><div class="dby-card-h"><span class="pill">年度精选</span><h3>2025年评分最高华语</h3></div><ul>
@@ -1073,8 +1106,7 @@ on(document, 'click', function(e){
 
 <!-- 历史（获取的资源 + 搜索记录） -->
 <div class="phone">
-  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>历史</h3></div>
-  <div class="gh-tabs"><span class="gh-tab on" data-t="res">获取的资源</span><span class="gh-tab" data-t="search">搜索记录</span></div>
+  <div class="his-top gh-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>历史</h3><div class="gh-tabs"><span class="gh-tab on" data-t="res">获取的资源</span><span class="gh-tab" data-t="search">搜索记录</span></div></div>
   <div class="gh-tools">
     <div class="gh-search"><input class="gh-q" placeholder="搜索我存过的资源" /><span class="gh-clear">×</span></div>
     <div class="gh-filters">
@@ -1184,7 +1216,7 @@ on(document, 'click', function(e){
 
 <!-- 手持弹幕 -->
 <div class="phone">
-  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>手持弹幕</h3></div>
+  <div class="his-top top-flush"><div class="back"><img src="icons/back.svg" alt=""></div><h3>手持弹幕</h3></div>
   <div class="dan-stage"><div class="dan-track" id="danTrack"><span class="dan-text" id="danText">欢迎使用手持弹幕</span></div></div>
   <div class="dan-exit" id="danExit">退出全屏</div>
   <div class="dan-ctrl">
@@ -1238,7 +1270,7 @@ on(document, 'click', function(e){
 
 <!-- 手电筒 -->
 <div class="phone">
-  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>手电筒</h3></div>
+  <div class="his-top top-flush"><div class="back"><img src="icons/back.svg" alt=""></div><h3>手电筒</h3></div>
   <div class="torch-stage" id="torchStage"><div class="torch-core" id="torchCore"><div class="ic">光</div><div class="t" id="torchTip">点击开启照明</div></div></div>
   <div class="torch-ctrl"><div class="torch-btn" id="torchBtn">开启手电筒</div><div class="torch-level"><span>弱</span><input type="range" id="torchLevel" min="10" max="100" value="100" /><span>强</span></div><div class="torch-tip">调用手机闪光灯照明，可调节亮度</div></div>
   <div class="toast"></div><span class="tag">手电筒</span>
@@ -1277,7 +1309,7 @@ on(document, 'click', function(e){
 
 <!-- 敲木鱼 -->
 <div class="phone" id="muyuPhone">
-  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>电子木鱼</h3></div>
+  <div class="his-top top-flush"><div class="back"><img src="icons/back.svg" alt=""></div><h3>电子木鱼</h3></div>
   <div class="muyu-stage" id="muyuStage">
     <div class="muyu-main">
       <div class="muyu-fish-wrap"><img class="muyu-fish" id="muyuFish" src="icons/muyu.png" alt=""></div>
@@ -1322,7 +1354,7 @@ on(document, 'click', function(e){
 <!-- 时间屏幕（横屏） -->
 <div class="phone" id="clockPhone">
   <div class="time-stage" id="timeStage">
-    <div class="clock-back" id="clockBack">‹</div>
+    <div class="clock-back" id="clockBack"><img src="icons/back.svg" alt=""></div>
     <div class="clock-inner" id="clockInner">
       <div class="time-date" id="timeDate"></div>
       <div class="time-main" id="timeMain">00:00</div>
@@ -1341,9 +1373,10 @@ on(document, 'click', function(e){
 
 <!-- 画板 -->
 <div class="phone" id="drawPhone">
-  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>画板</h3></div>
+  <div class="his-top top-flush"><div class="back"><img src="icons/back.svg" alt=""></div><h3>画板</h3></div>
   <div class="draw-wrap"><canvas id="drawCanvas"></canvas></div>
   <div class="draw-exit" id="drawExit">退出全屏</div>
+  <div class="draw-tool-toggle" id="drawToolToggle">收起工具</div>
   <div class="draw-ctrl">
     <div class="draw-colors"><span class="dr-c on" data-c="#000000" style="background:#000000"></span><span class="dr-c" data-c="#FFFFFF" style="background:#FFFFFF"></span><span class="dr-c" data-c="#EF4444" style="background:#EF4444"></span><span class="dr-c" data-c="#F97316" style="background:#F97316"></span><span class="dr-c" data-c="#F59E0B" style="background:#F59E0B"></span><span class="dr-c" data-c="#EAB308" style="background:#EAB308"></span><span class="dr-c" data-c="#84CC16" style="background:#84CC16"></span><span class="dr-c" data-c="#22C55E" style="background:#22C55E"></span><span class="dr-c" data-c="#14B8A6" style="background:#14B8A6"></span><span class="dr-c" data-c="#3B82F6" style="background:#3B82F6"></span><span class="dr-c" data-c="#6366F1" style="background:#6366F1"></span><span class="dr-c" data-c="#A855F7" style="background:#A855F7"></span><span class="dr-c" data-c="#EC4899" style="background:#EC4899"></span><label class="dr-picker" title="自定义颜色"><input type="color" id="drawPicker" value="#000000"></label></div>
     <div class="draw-sizes"><span class="dr-s" data-w="2">细</span><span class="dr-s on" data-w="5">中</span><span class="dr-s" data-w="10">粗</span><span class="dr-s" id="drawEraser">橡皮</span></div>
@@ -1354,7 +1387,7 @@ on(document, 'click', function(e){
 
 <!-- 屏幕坏点检测 -->
 <div class="phone">
-  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>屏幕坏点检测</h3></div>
+  <div class="his-top top-flush"><div class="back"><img src="icons/back.svg" alt=""></div><h3>屏幕坏点检测</h3></div>
   <div class="pixel-stage" id="pixelStage" style="background:#000"></div>
   <div class="px-exit" id="pxExit">退出全屏</div>
   <div class="pixel-ctrl">
@@ -1367,7 +1400,7 @@ on(document, 'click', function(e){
 
 <!-- 破解软件 -->
 <div class="phone">
-  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>破解软件</h3></div>
+  <div class="his-top top-hero"><div class="back"><img src="icons/back.svg" alt=""></div><h3>破解软件</h3></div>
   <div class="cs-hero"><h2>破解软件 <em>· 每日更新</em></h2><p>精选安卓应用 · 一键保存到网盘</p></div>
   <div class="cs-search"><input class="cs-q" placeholder="搜索软件名称" /><span class="cs-clear">×</span></div>
   <div class="cs-list" id="csList"><div class="gh-empty">正在加载软件列表...</div></div>
@@ -1717,12 +1750,42 @@ on(document, 'click', function(e){
     if (!isNaN(n)) return timeAgo(Math.max(1, Math.floor((Date.now() - n) / 60000)));
     return String(v).slice(0, 16);
   }
+  var updateChipHints = function(){}, updateResHints = function(){}, updateYearHints = function(){}, updateNovelHints = function(){};
+  function initScrollHints(wrapSel, innerSel){
+    var wrap = document.querySelector(wrapSel), inner = wrap && wrap.querySelector(innerSel);
+    if (!wrap || !inner) return function(){};
+    function update(){
+      var max = inner.scrollWidth - inner.clientWidth;
+      wrap.classList.toggle('hint-left', inner.scrollLeft > 2);
+      wrap.classList.toggle('hint-right', max > 2 && inner.scrollLeft < max - 2);
+    }
+    inner.addEventListener('scroll', update);
+    window.addEventListener('resize', update);
+    setTimeout(update, 80);
+    return update;
+  }
+  updateChipHints = initScrollHints('.chips-wrap', '.chips');
+  updateResHints = initScrollHints('.res-tabs-wrap', '.res-tabs');
+  updateYearHints = initScrollHints('.dby-years-wrap', '.dby-years');
+  updateNovelHints = initScrollHints('.nv-pills-wrap', '.nv-pills');
+  function centerResultTab(){
+    var tabs = resultPhone.querySelector('.res-tabs'), on = tabs && tabs.querySelector('.t.on');
+    if (!tabs || !on || tabs.clientWidth < 1) return;
+    var cnt = tabs.querySelector('.cnt');
+    var leftPad = cnt ? cnt.offsetWidth + 4 : 0;
+    var target = on.offsetLeft - leftPad - (tabs.clientWidth - leftPad - on.offsetWidth) / 2;
+    var max = tabs.scrollWidth - tabs.clientWidth;
+    tabs.scrollLeft = Math.max(0, Math.min(target, max));
+  }
   function syncTabs(){
     resultPhone.querySelectorAll('.res-tabs .t').forEach(function(t){
       t.classList.toggle('on', t.dataset.p === curPlatform);
     });
+    setTimeout(function(){ centerResultTab(); updateResHints(); }, 50);
   }
-  pageEnterHooks[1] = syncTabs;
+  pageEnterHooks[1] = function(){ syncTabs(); setTimeout(function(){ centerResultTab(); updateResHints(); }, 80); };
+  pageEnterHooks[7] = function(){ setTimeout(updateYearHints, 60); };
+  pageEnterHooks[4] = function(){ setTimeout(updateNovelHints, 60); };
   var RES_PAGE = 20, resShown = 0, resRows = [];
   function resAppend(){
     var oldTip = document.getElementById('resLoadTip');
@@ -1895,6 +1958,7 @@ on(document, 'click', function(e){
       chips.innerHTML = PLATFORMS.map(function(p, i){
         return '<span class="chip' + (p === def ? ' on' : '') + '" data-p="' + escHtml(p) + '">' + diskIcon(p) + escHtml(shortOf(p)) + '</span>';
       }).join('');
+      setTimeout(updateChipHints, 40);
     }
     var tabs = resultPhone.querySelector('.res-tabs');
     if (tabs) {
@@ -2083,6 +2147,7 @@ on(document, 'click', function(e){
       html += '<span class="nv-pill' + (NOVEL_VAL === v ? ' on' : '') + '" data-val="' + escHtml(v) + '">' + escHtml(v) + '</span>';
     });
     box.innerHTML = html;
+    setTimeout(updateNovelHints, 40);
   }
   stop(document.getElementById('nvPills'), 'click', function(e){
     var p = e.target.closest('.nv-pill');
@@ -2398,7 +2463,7 @@ on(document, 'click', function(e){
     box.innerHTML = groups.map(function(g){
       var h = '<div class="cs-lb">' + escHtml(g.label || '软件下载') + '</div>';
       if (g.hidden && !unlocked) {
-        return h + '<div class="cs-ad"><img class="ic" src="icons/fuli.svg" alt=""><div class="tx"><div class="n">看视频解锁下载地址</div><div class="p">观看激励视频后显示夸克 / 百度下载</div></div><span class="btn">去解锁 ›</span></div>';
+        return h + '<div class="cs-ad"><img class="ic" src="icons/liwu.svg" alt=""><div class="tx"><div class="n">看视频解锁下载地址</div><div class="p">观看激励视频后显示夸克 / 百度下载</div></div><span class="btn">去解锁 ›</span></div>';
       }
       if (g.quark) h += '<div class="cs-dl kk" data-disk="夸克网盘" data-url="' + escHtml(g.quark) + '"><img class="ic" src="icons/quark.png" alt=""><div class="tx"><div class="n">夸克网盘</div></div><span class="btn">保存到夸克网盘 ›</span></div>';
       if (g.baidu) h += '<div class="cs-dl bd" data-disk="百度网盘" data-url="' + escHtml(g.baidu) + '"><img class="ic" src="icons/baidu.png" alt=""><div class="tx"><div class="n">百度网盘</div></div><span class="btn">保存到百度网盘 ›</span></div>';
@@ -3451,7 +3516,7 @@ on(document, 'click', function(e){
   }
 
   /* ===== 时间屏幕（横屏） ===== */
-  var clockPhoneEl = phones[25], is24h = true;
+  var clockPhoneEl = phones[25], is24h = true, ckRot = 0;
   var CK_KEY = 'jjsou_clock', ckCfg = { style:'classic', font:'system', h24:true, size:1 };
   try {
     var ck = JSON.parse(localStorage.getItem(CK_KEY) || '{}');
@@ -3470,7 +3535,7 @@ on(document, 'click', function(e){
     if (!stage || !inner) return;
     ['classic','neon','mini','warm','flip'].forEach(function(s){ stage.classList.toggle('sty-' + s, ckCfg.style === s); });
     inner.style.fontFamily = CK_FONTS[ckCfg.font] || 'inherit';
-    inner.style.transform = 'scale(' + ckCfg.size + ')';
+    inner.style.transform = 'rotate(' + ckRot + 'deg) scale(' + ckCfg.size + ')';
     document.getElementById('timeFmt').textContent = (is24h ? '24' : '12') + ' 小时制 · 点击切换';
     document.querySelectorAll('#clockStyles .ct-op').forEach(function(x){ x.classList.toggle('on', x.dataset.s === ckCfg.style); });
     document.querySelectorAll('#clockFonts .ct-op').forEach(function(x){ x.classList.toggle('on', x.dataset.f === ckCfg.font); });
@@ -3492,8 +3557,14 @@ on(document, 'click', function(e){
     clearTimeout(ckHideTimer);
     ckHideTimer = setTimeout(function(){ st.classList.remove('show-ui'); }, 3500);
   }
-  function ckEnter(){ nc('setOrientation', [true], null); nc('immersive', [true], null); ckApply(); tickClock(); ckShowUi(); }
-  function ckLeave(){ clearTimeout(ckHideTimer); var st = document.getElementById('timeStage'); if (st) st.classList.remove('show-ui'); nc('immersive', [false], null); nc('setOrientation', [false], null); }
+  window.gravityChanged = function(deg){
+    if (APP_PAGE !== 25) return;
+    ckRot = -(Number(deg) || 0);
+    ckApply();
+    ckShowUi();
+  };
+  function ckEnter(){ ckRot = 0; nc('setOrientation', [true], null); nc('startGravity', [], null); nc('immersive', [true], null); ckApply(); tickClock(); ckShowUi(); }
+  function ckLeave(){ clearTimeout(ckHideTimer); nc('stopGravity', [], null); var st = document.getElementById('timeStage'); if (st) st.classList.remove('show-ui'); nc('immersive', [false], null); nc('setOrientation', [false], null); }
   pageEnterHooks[25] = ckEnter;
   pageLeaveHooks[25] = ckLeave;
   if (clockPhoneEl){
@@ -3519,19 +3590,27 @@ on(document, 'click', function(e){
       picker: document.getElementById('drawPicker'), eraser: document.getElementById('drawEraser'),
       undo: document.getElementById('drawUndo'), clear: document.getElementById('drawClear'),
       save: document.getElementById('drawSave'), full: document.getElementById('drawFull'),
-      exit: document.getElementById('drawExit'), wrap: phone.querySelector('.draw-wrap')
+      exit: document.getElementById('drawExit'), toolToggle: document.getElementById('drawToolToggle'), wrap: phone.querySelector('.draw-wrap')
     };
     var DPR = 2, MAX_STROKES = 200;
     var st = { color:'#000000', width:5, erase:false, drawing:false, strokes:[], cur:null, w:0, h:0, rect:null };
 
     function ensure(){
-      if (st.w && st.h) return true;
       var r = cv.getBoundingClientRect();
-      var cw = r.width || cv.parentElement.clientWidth, ch = r.height || cv.parentElement.clientHeight;
+      var cw = Math.round(r.width || cv.parentElement.clientWidth), ch = Math.round(r.height || cv.parentElement.clientHeight);
       if (cw < 1 || ch < 1) return false;
-      st.w = Math.round(cw * DPR); st.h = Math.round(ch * DPR);
+      var nw = Math.round(cw * DPR), nh = Math.round(ch * DPR);
+      if (st.w === nw && st.h === nh) return true;
+      var oldW = st.w / DPR, oldH = st.h / DPR;
+      st.w = nw; st.h = nh;
       cv.width = st.w; cv.height = st.h;
-      resetCtx();
+      if (st.strokes.length && oldW > 0 && oldH > 0) {
+        var sx = cw / oldW, sy = ch / oldH;
+        st.strokes.forEach(function(s){
+          s.points.forEach(function(p){ p.x *= sx; p.y *= sy; });
+        });
+      }
+      drawAll();
       return true;
     }
     function resetCtx(){
@@ -3619,14 +3698,25 @@ on(document, 'click', function(e){
         })) toast('当前环境不支持保存图片', phone);
       } catch(e){ toast('保存失败', phone); }
     });
+    function setToolsHidden(hidden){
+      phone.classList.toggle('tools-hidden', hidden);
+      if (el.toolToggle) el.toolToggle.textContent = hidden ? '展开工具' : '收起工具';
+    }
     function setFull(mode){
       el.wrap.classList.toggle('full', mode);
       el.exit.classList.toggle('show', mode);
+      if (el.toolToggle) el.toolToggle.classList.toggle('show', mode);
+      setToolsHidden(false);
       el.full.textContent = mode ? '退出全屏' : '全屏';
       nc('immersive', [mode], null);
+      setTimeout(ensure, 30);
     }
     on(el.full, 'click', function(){ setFull(!el.wrap.classList.contains('full')); });
     on(el.exit, 'click', function(){ setFull(false); });
+    if (el.toolToggle) stop(el.toolToggle, 'click', function(e){
+      e.stopPropagation();
+      setToolsHidden(!phone.classList.contains('tools-hidden'));
+    });
     pageEnterHooks[26] = ensure;
     pageLeaveHooks[26] = function(){ if (el.wrap.classList.contains('full')) setFull(false); };
     setTimeout(ensure, 50);
