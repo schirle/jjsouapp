@@ -439,41 +439,52 @@ class WebAppActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun watchAd(cb: String) {
-            // 激励视频：展示 Yandex Ads 奖励广告，看完（onRewarded）才解锁。
-            // 加载失败 / 展示失败直接放行，避免无网络时用户卡死。
+            // 激励视频：优先展示已预加载的广告；没有则现场加载，加载成功即展示，失败才放行。
             this@WebAppActivity.runOnUiThread {
-                val ad = rewardedAd
-                if (ad == null) {
-                    Toast.makeText(ctx, "暂无广告，已直接解锁", Toast.LENGTH_SHORT).show()
-                    call(cb, "true")
-                    preloadRewardedAd()
-                    return@runOnUiThread
-                }
-                var rewarded = false
-                var settled = false
-                ad.setAdEventListener(object : RewardedAdEventListener {
-                    override fun onAdShown() {}
-                    override fun onAdClicked() {}
-                    override fun onAdImpression(data: com.yandex.mobile.ads.common.ImpressionData?) {}
-                    override fun onRewarded(reward: Reward) {
-                        rewarded = true
-                        if (!settled) { settled = true; YandexMetrica.reportEvent("reward_ad_watched"); call(cb, "true") }
-                    }
-                    override fun onAdDismissed() {
-                        if (!settled) {
-                            settled = true
-                            Toast.makeText(ctx, "未看完广告，已直接解锁", Toast.LENGTH_SHORT).show()
+                val ready = rewardedAd
+                if (ready != null) {
+                    showRewarded(ready, cb)
+                } else {
+                    Toast.makeText(ctx, "广告加载中，请稍候", Toast.LENGTH_SHORT).show()
+                    val loader = RewardedAdLoader(this@WebAppActivity)
+                    loader.setAdLoadListener(object : RewardedAdLoadListener {
+                        override fun onAdLoaded(ad: RewardedAd) {
+                            rewardedAd = ad
+                            showRewarded(ad, cb)
+                        }
+                        override fun onAdFailedToLoad(e: AdRequestError) {
+                            Toast.makeText(ctx, "暂无广告，已直接解锁", Toast.LENGTH_SHORT).show()
                             call(cb, "true")
                         }
-                        destroyRewardedAd(); preloadRewardedAd()
-                    }
-                    override fun onAdFailedToShow(adError: AdError) {
-                        if (!settled) { settled = true; Toast.makeText(ctx, "广告展示失败，已直接解锁", Toast.LENGTH_SHORT).show(); call(cb, "true") }
-                        destroyRewardedAd(); preloadRewardedAd()
-                    }
-                })
-                ad.show(this@WebAppActivity)
+                    })
+                    loader.loadAd(AdRequestConfiguration.Builder(REWARD_UNIT_ID).build())
+                }
             }
+        }
+
+        private fun showRewarded(ad: RewardedAd, cb: String) {
+            var settled = false
+            ad.setAdEventListener(object : RewardedAdEventListener {
+                override fun onAdShown() {}
+                override fun onAdClicked() {}
+                override fun onAdImpression(data: com.yandex.mobile.ads.common.ImpressionData?) {}
+                override fun onRewarded(reward: Reward) {
+                    if (!settled) { settled = true; YandexMetrica.reportEvent("reward_ad_watched"); call(cb, "true") }
+                }
+                override fun onAdDismissed() {
+                    if (!settled) { settled = true; call(cb, "true") }
+                    destroyRewardedAd(); preloadRewardedAd()
+                }
+                override fun onAdFailedToShow(adError: AdError) {
+                    if (!settled) {
+                        settled = true
+                        Toast.makeText(ctx, "广告展示失败，已直接解锁", Toast.LENGTH_SHORT).show()
+                        call(cb, "true")
+                    }
+                    destroyRewardedAd(); preloadRewardedAd()
+                }
+            })
+            ad.show(this@WebAppActivity)
         }
 
         @JavascriptInterface
@@ -559,10 +570,16 @@ class WebAppActivity : AppCompatActivity() {
                 val intent: Intent
                 if (!url.isNullOrEmpty()) {
                     intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                    if (!disk.contains("光鸭")) intent.setPackage(pkg)
                     intent.addCategory(Intent.CATEGORY_BROWSABLE)
-                    // 对应 APP 未安装时去掉包名，改由系统浏览器打开分享页
-                    if (intent.resolveActivity(pm) == null) intent.setPackage(null)
+                    // 先尝试唤起对应网盘 APP 的分享页
+                    if (!disk.contains("光鸭")) intent.setPackage(pkg)
+                    if (intent.resolveActivity(pm) != null) {
+                        Toast.makeText(ctx, "正在打开 $disk", Toast.LENGTH_SHORT).show()
+                    } else {
+                        // 未安装：去掉包名改由浏览器打开，并给出提示
+                        intent.setPackage(null)
+                        Toast.makeText(ctx, "未安装 $disk，已用浏览器打开", Toast.LENGTH_SHORT).show()
+                    }
                 } else {
                     intent = launch ?: Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg"))
                 }
