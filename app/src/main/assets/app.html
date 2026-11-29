@@ -20,9 +20,9 @@
   .composer .chips{display:flex;gap:6px;margin-top:34px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
   .composer .chips::-webkit-scrollbar{display:none}
   .scroll-hint{position:relative}
-  .scroll-hint::before,.scroll-hint::after{content:'';position:absolute;top:0;bottom:0;width:28px;opacity:0;pointer-events:none;z-index:4;transition:opacity .18s}
-  .scroll-hint::before{left:0;background:linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,0))}
-  .scroll-hint::after{right:0;background:linear-gradient(270deg,rgba(255,255,255,.96),rgba(255,255,255,0))}
+  .scroll-hint::before,.scroll-hint::after{content:'›';position:absolute;top:50%;width:34px;height:36px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:300;line-height:1;color:rgba(100,116,139,.42);transform:translateY(-50%);opacity:0;pointer-events:none;z-index:5;transition:opacity .18s}
+  .scroll-hint::before{left:0;content:'‹';background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.9) 48%,rgba(255,255,255,0) 100%)}
+  .scroll-hint::after{right:0;content:'›';background:linear-gradient(270deg,#fff 0%,rgba(255,255,255,.9) 48%,rgba(255,255,255,0) 100%)}
   .scroll-hint.hint-left::before,.scroll-hint.hint-right::after{opacity:1}
   .chip{font-size:11px;padding:5px 10px;border-radius:12px;background:#F4F6F9;color:#64748B;flex:none;cursor:pointer;transition:transform .16s,background .2s,color .2s;display:inline-flex;align-items:center;gap:5px}
   .dk-ico{width:14px;height:14px;border-radius:4px;object-fit:contain;flex:none;vertical-align:middle}
@@ -39,9 +39,9 @@
   .ghost i::after{content:"";position:absolute;width:5px;height:3px;border:1.4px solid #64748B;border-top:0;border-left:0;top:2px;left:2px}
 
   /* 结果页专用顶栏：返回 + 简化搜索框 */
-  .res-top{display:flex;align-items:center;gap:8px;height:78px;padding:0 18px;flex:none;box-sizing:border-box}
-  .res-top .back{width:30px;height:30px;border-radius:9px;background:#F4F6F9;display:flex;align-items:center;justify-content:center;color:#475569;font-size:19px;cursor:pointer;flex:none}
-  .res-top .back:active{background:#E2E8F0}
+  .res-top{position:relative;display:flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 52px;flex:none;box-sizing:border-box}
+  .res-top .back{position:absolute;left:12px;top:10px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(15,23,42,.12);border:1px solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;color:#475569;font-size:19px;cursor:pointer;flex:none;z-index:10}
+  .res-top .back:active{background:rgba(226,232,240,.9)}
   .res-top .sbox{flex:1;min-width:0;height:40px;border:1px solid #EEF2F6;border-radius:11px;background:#F8FAFC;display:flex;align-items:center;padding:0 12px}
   .res-top .sbox .txt{flex:1;min-width:0;font-size:13.5px;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .res-top .sbox .clear{width:18px;height:18px;border-radius:50%;background:#E2E8F0;color:#64748B;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-right:8px;flex:none}
@@ -49,7 +49,8 @@
   .res-top .his-entry{flex:none;font-size:11px;color:#2563EB;font-weight:600;cursor:pointer;white-space:nowrap;padding:0 1px}
   /* 平台切换 + 结果计数 */
   .res-tabs-wrap{position:relative;flex:none}
-  .res-tabs{display:flex;gap:0;padding:0 16px 10px;flex:none;border-bottom:1px solid #F1F5F9;overflow-x:auto;white-space:nowrap}
+  .res-tabs{display:flex;gap:0;padding:0 16px 10px;flex:none;border-bottom:1px solid #F1F5F9;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+  .res-tabs::-webkit-scrollbar{display:none}
   .res-tabs .t{font-size:12.5px;color:#64748B;padding:7px 11px;border-radius:8px;cursor:pointer;flex:none;transition:.18s;display:inline-flex;align-items:center;gap:5px}
   .res-tabs .t.on{color:#2563EB;font-weight:700;background:#EFF6FF}
   .res-tabs .cnt{position:sticky;left:0;z-index:2;align-self:center;font-size:10.5px;color:#64748B;flex:none;white-space:nowrap;padding:4px 9px;margin-right:2px;background:#F8FAFC;border-radius:6px}
@@ -156,8 +157,8 @@
   .his-clear{text-align:center;color:#94A3B8;font-size:12px;padding:16px;cursor:pointer}
   /* 历史页 tab */
   .gh-tabs{display:flex;gap:8px;flex:none;background:#fff}
-  .his-top.gh-top .gh-tabs{position:absolute;left:52px;top:9px;padding:0;gap:6px;background:transparent;z-index:10}
-  .his-top.gh-top + *{margin-top:44px}
+  .his-top.gh-top .gh-tabs{position:absolute;left:50%;top:9px;padding:0;gap:6px;background:transparent;z-index:10;transform:translateX(-50%)}
+  .his-top.gh-top ~ .gh-tools,.his-top.gh-top ~ .gh-list,.his-top.gh-top ~ .ghHisWrap{margin-top:52px}
   .gh-tab{font-size:11.5px;color:#64748B;padding:6px 12px;border-radius:999px;background:#F1F5F9;cursor:pointer;flex:none;font-weight:600}
   .gh-tab.on{background:#2563EB;color:#fff}
   /* 获取历史页 */
@@ -386,8 +387,8 @@
   .dby-hero .t{font-size:23px;font-weight:900;letter-spacing:-.3px;position:relative;z-index:1;margin-top:8px;text-shadow:0 4px 14px rgba(30,27,75,.25)}
   .dby-hero .s{font-size:11px;opacity:.88;margin-top:6px;position:relative;z-index:1}
   .dby-years-wrap{position:relative;margin:0 16px 10px;padding:6px;border-radius:16px;background:linear-gradient(90deg,#F4F7FF,#FBFCFF);border:1px solid #EDF1FA}
-  .dby-years-wrap::before{background:linear-gradient(90deg,#F4F7FF,rgba(244,247,255,0))}
-  .dby-years-wrap::after{background:linear-gradient(270deg,#FBFCFF,rgba(251,252,255,0))}
+  .dby-years-wrap::before{background:linear-gradient(90deg,#F4F7FF 0%,rgba(244,247,255,.9) 48%,rgba(244,247,255,0) 100%)}
+  .dby-years-wrap::after{background:linear-gradient(270deg,#FBFCFF 0%,rgba(251,252,255,.9) 48%,rgba(251,252,255,0) 100%)}
   .dby-years{display:flex;gap:7px;overflow-x:auto;white-space:nowrap;flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
   .dby-years::-webkit-scrollbar{display:none}
   .dby-y{flex:none;font-size:12px;font-weight:800;padding:7px 14px;border:1px solid transparent;background:#fff;color:#7A839B;border-radius:999px;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.03);transition:transform .15s,box-shadow .15s}
@@ -683,16 +684,8 @@
   .time-stage.sty-flip .clock-inner{background:rgba(255,255,255,.05);padding:14px 34px;border-radius:18px;border:1px solid rgba(255,255,255,.1)}
   /* 画板 */
   .draw-wrap{flex:1;min-height:0;background:#fff;position:relative}
-  .draw-wrap.full{position:fixed;inset:0;z-index:9999;background:#fff;animation:drawFullIn .22s ease}
-  @keyframes drawFullIn{from{opacity:.55}to{opacity:1}}
-  .draw-exit{position:fixed;top:16px;right:16px;z-index:10000;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid rgba(15,23,42,.08);color:#334155;font-size:12px;font-weight:600;display:none;cursor:pointer;box-shadow:0 6px 18px rgba(15,23,42,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-  .draw-exit.show{display:block}
-  .draw-tool-toggle{position:fixed;top:16px;left:16px;z-index:10001;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid rgba(15,23,42,.08);color:#334155;font-size:12px;font-weight:600;display:none;cursor:pointer;box-shadow:0 6px 18px rgba(15,23,42,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-  .draw-tool-toggle.show{display:block}
   .draw-wrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
   .draw-ctrl{flex:none;background:#fff;border-top:1px solid #EEF2F6;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
-  .draw-wrap.full ~ .draw-ctrl{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10000;border:1px solid rgba(15,23,42,.06);border-radius:18px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(15,23,42,.16);padding:12px 14px calc(10px + env(safe-area-inset-bottom));transition:transform .22s ease,opacity .22s ease}
-  #drawPhone.tools-hidden .draw-wrap.full ~ .draw-ctrl{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
   .draw-colors,.draw-sizes,.draw-acts{display:flex;align-items:center;gap:9px;margin-bottom:10px}
   .draw-colors{flex-wrap:wrap;gap:7px}
   .dr-c,.dr-picker{width:22px;height:22px;border-radius:50%;border:2px solid #E2E8F0;cursor:pointer;flex:none;box-sizing:border-box}
@@ -1375,12 +1368,10 @@ on(document, 'click', function(e){
 <div class="phone" id="drawPhone">
   <div class="his-top top-flush"><div class="back"><img src="icons/back.svg" alt=""></div><h3>画板</h3></div>
   <div class="draw-wrap"><canvas id="drawCanvas"></canvas></div>
-  <div class="draw-exit" id="drawExit">退出全屏</div>
-  <div class="draw-tool-toggle" id="drawToolToggle">收起工具</div>
   <div class="draw-ctrl">
     <div class="draw-colors"><span class="dr-c on" data-c="#000000" style="background:#000000"></span><span class="dr-c" data-c="#FFFFFF" style="background:#FFFFFF"></span><span class="dr-c" data-c="#EF4444" style="background:#EF4444"></span><span class="dr-c" data-c="#F97316" style="background:#F97316"></span><span class="dr-c" data-c="#F59E0B" style="background:#F59E0B"></span><span class="dr-c" data-c="#EAB308" style="background:#EAB308"></span><span class="dr-c" data-c="#84CC16" style="background:#84CC16"></span><span class="dr-c" data-c="#22C55E" style="background:#22C55E"></span><span class="dr-c" data-c="#14B8A6" style="background:#14B8A6"></span><span class="dr-c" data-c="#3B82F6" style="background:#3B82F6"></span><span class="dr-c" data-c="#6366F1" style="background:#6366F1"></span><span class="dr-c" data-c="#A855F7" style="background:#A855F7"></span><span class="dr-c" data-c="#EC4899" style="background:#EC4899"></span><label class="dr-picker" title="自定义颜色"><input type="color" id="drawPicker" value="#000000"></label></div>
     <div class="draw-sizes"><span class="dr-s" data-w="2">细</span><span class="dr-s on" data-w="5">中</span><span class="dr-s" data-w="10">粗</span><span class="dr-s" id="drawEraser">橡皮</span></div>
-    <div class="draw-acts"><span id="drawUndo">上一步</span><span id="drawClear">清空</span><span id="drawSave">保存</span><span id="drawFull">全屏</span></div>
+    <div class="draw-acts"><span id="drawUndo">上一步</span><span id="drawClear">清空</span><span id="drawSave">保存</span></div>
   </div>
   <div class="toast"></div><span class="tag">画板</span>
 </div>
@@ -2481,13 +2472,17 @@ on(document, 'click', function(e){
     });
     box.querySelectorAll('.cs-ad').forEach(function(el){
       el.onclick = function(){
+        var finished = false;
         var done = function(ok){
+          if (finished) return; finished = true;
           if (ok === true || ok === 'true' || ok === 1 || ok === '1') {
             try { localStorage.setItem(ukey, '1'); } catch(e){}
             csOpenSheet(x);
           } else toast('未完成观看，请重试', csPhone);
         };
+        toast('正在加载激励视频...', csPhone);
         if (!nc('watchAd', [], done)) done(true);
+        setTimeout(function(){ if (!finished) done(true); }, 8000);
       };
     });
     csSheet.classList.add('open');
@@ -3563,7 +3558,7 @@ on(document, 'click', function(e){
     ckApply();
     ckShowUi();
   };
-  function ckEnter(){ ckRot = 0; nc('setOrientation', [true], null); nc('startGravity', [], null); nc('immersive', [true], null); ckApply(); tickClock(); ckShowUi(); }
+  function ckEnter(){ ckRot = 0; nc('setOrientation', [true], null); setTimeout(function(){ nc('startGravity', [], null); }, 350); nc('immersive', [true], null); ckApply(); tickClock(); ckShowUi(); }
   function ckLeave(){ clearTimeout(ckHideTimer); nc('stopGravity', [], null); var st = document.getElementById('timeStage'); if (st) st.classList.remove('show-ui'); nc('immersive', [false], null); nc('setOrientation', [false], null); }
   pageEnterHooks[25] = ckEnter;
   pageLeaveHooks[25] = ckLeave;
@@ -3589,8 +3584,7 @@ on(document, 'click', function(e){
       colors: phone.querySelector('.draw-colors'), sizes: phone.querySelector('.draw-sizes'),
       picker: document.getElementById('drawPicker'), eraser: document.getElementById('drawEraser'),
       undo: document.getElementById('drawUndo'), clear: document.getElementById('drawClear'),
-      save: document.getElementById('drawSave'), full: document.getElementById('drawFull'),
-      exit: document.getElementById('drawExit'), toolToggle: document.getElementById('drawToolToggle'), wrap: phone.querySelector('.draw-wrap')
+      save: document.getElementById('drawSave'), wrap: phone.querySelector('.draw-wrap')
     };
     var DPR = 2, MAX_STROKES = 200;
     var st = { color:'#000000', width:5, erase:false, drawing:false, strokes:[], cur:null, w:0, h:0, rect:null };
@@ -3698,27 +3692,7 @@ on(document, 'click', function(e){
         })) toast('当前环境不支持保存图片', phone);
       } catch(e){ toast('保存失败', phone); }
     });
-    function setToolsHidden(hidden){
-      phone.classList.toggle('tools-hidden', hidden);
-      if (el.toolToggle) el.toolToggle.textContent = hidden ? '展开工具' : '收起工具';
-    }
-    function setFull(mode){
-      el.wrap.classList.toggle('full', mode);
-      el.exit.classList.toggle('show', mode);
-      if (el.toolToggle) el.toolToggle.classList.toggle('show', mode);
-      setToolsHidden(false);
-      el.full.textContent = mode ? '退出全屏' : '全屏';
-      nc('immersive', [mode], null);
-      setTimeout(ensure, 30);
-    }
-    on(el.full, 'click', function(){ setFull(!el.wrap.classList.contains('full')); });
-    on(el.exit, 'click', function(){ setFull(false); });
-    if (el.toolToggle) stop(el.toolToggle, 'click', function(e){
-      e.stopPropagation();
-      setToolsHidden(!phone.classList.contains('tools-hidden'));
-    });
     pageEnterHooks[26] = ensure;
-    pageLeaveHooks[26] = function(){ if (el.wrap.classList.contains('full')) setFull(false); };
     setTimeout(ensure, 50);
   })();
 

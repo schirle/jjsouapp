@@ -50,6 +50,7 @@ class WebAppActivity : AppCompatActivity() {
     private var sensorManager: SensorManager? = null
     private var gravitySensor: Sensor? = null
     private var gravityListener: SensorEventListener? = null
+    private var gravityBaseDeg: Int? = null
     private var lastGravityDeg = 0
 
     override fun onNewIntent(intent: Intent) {
@@ -101,6 +102,8 @@ class WebAppActivity : AppCompatActivity() {
     /** 时间屏幕：监听重力方向，按 90 度档位通知前端旋转时钟 */
     private fun startGravityWatch() {
         if (gravityListener != null) return
+        gravityBaseDeg = null
+        lastGravityDeg = 0
         val sm = getSystemService(Context.SENSOR_SERVICE) as? SensorManager ?: return
         val sensor = sm.getDefaultSensor(Sensor.TYPE_GRAVITY)
             ?: sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -114,11 +117,15 @@ class WebAppActivity : AppCompatActivity() {
                 var deg = (Math.round(raw / 90.0) * 90).toInt()
                 if (deg > 180) deg -= 360
                 if (deg < -180) deg += 360
-                if (deg == lastGravityDeg) return
-                lastGravityDeg = deg
+                if (gravityBaseDeg == null) gravityBaseDeg = deg
+                var delta = deg - (gravityBaseDeg ?: deg)
+                if (delta > 180) delta -= 360
+                if (delta < -180) delta += 360
+                if (delta == lastGravityDeg) return
+                lastGravityDeg = delta
                 wv.post {
                     wv.evaluateJavascript(
-                        "javascript:(function(){if(window.gravityChanged)window.gravityChanged($deg)})()",
+                        "javascript:(function(){if(window.gravityChanged)window.gravityChanged($delta)})()",
                         null
                     )
                 }
@@ -135,6 +142,7 @@ class WebAppActivity : AppCompatActivity() {
         gravityListener = null
         gravitySensor = null
         sensorManager = null
+        gravityBaseDeg = null
         lastGravityDeg = 0
     }
 
@@ -506,7 +514,7 @@ class WebAppActivity : AppCompatActivity() {
                     showRewarded(ready, cb)
                 } else {
                     Toast.makeText(ctx, "广告加载中，请稍候", Toast.LENGTH_SHORT).show()
-                    val loader = RewardedAdLoader(this@WebAppActivity)
+                    val loader = RewardedAdLoader(this@WebAppActivity).also { rewardedAdLoader = it }
                     loader.setAdLoadListener(object : RewardedAdLoadListener {
                         override fun onAdLoaded(ad: RewardedAd) {
                             rewardedAd = ad
@@ -621,7 +629,16 @@ class WebAppActivity : AppCompatActivity() {
                 else -> ""
             }
             if (pkg.isEmpty()) {
-                Toast.makeText(ctx, "暂不支持打开该网盘 APP", Toast.LENGTH_SHORT).show()
+                if (!url.isNullOrEmpty()) {
+                    try {
+                        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        Toast.makeText(ctx, "已用浏览器打开保存页", Toast.LENGTH_SHORT).show()
+                    } catch (e: Exception) {
+                        Toast.makeText(ctx, "暂不支持打开该网盘", Toast.LENGTH_SHORT).show()
+                    }
+                } else {
+                    Toast.makeText(ctx, "暂不支持打开该网盘 APP", Toast.LENGTH_SHORT).show()
+                }
                 return
             }
             try {
