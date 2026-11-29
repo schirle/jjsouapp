@@ -20,15 +20,29 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import com.yandex.mobile.ads.common.AdError
+import com.yandex.mobile.ads.common.AdRequestConfiguration
+import com.yandex.mobile.ads.common.AdRequestError
+import com.yandex.mobile.ads.rewarded.Reward
+import com.yandex.mobile.ads.rewarded.RewardedAd
+import com.yandex.mobile.ads.rewarded.RewardedAdEventListener
+import com.yandex.mobile.ads.rewarded.RewardedAdLoadListener
+import com.yandex.mobile.ads.rewarded.RewardedAdLoader
+import com.yandex.metrica.YandexMetrica
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
+// Yandex Ads 激励视频广告单元 ID（后台创建：奖励广告）
+private const val REWARD_UNIT_ID = "R-M-20535370-1"
+
 class WebAppActivity : AppCompatActivity() {
 
     private lateinit var wv: WebView
     private var schemeUri: String? = null
+    private var rewardedAd: RewardedAd? = null
+    private var rewardedAdLoader: RewardedAdLoader? = null
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
@@ -72,12 +86,40 @@ class WebAppActivity : AppCompatActivity() {
         }
         wv.addJavascriptInterface(Bridge(this), "Bridge")
         wv.loadUrl("file:///android_asset/app.html")
+        // 预加载激励视频，首次点击时更流畅
+        preloadRewardedAd()
     }
 
     override fun onBackPressed() {
         wv.evaluateJavascript("javascript:(function(){if(window.appBack){window.appBack();return true}return false})()") { r ->
             if (r != "true") super.onBackPressed()
         }
+    }
+
+    /** 预加载激励视频（主线程调用） */
+    private fun preloadRewardedAd() {
+        if (rewardedAd != null) return
+        if (rewardedAdLoader == null) {
+            rewardedAdLoader = RewardedAdLoader(this).apply {
+                setAdLoadListener(object : RewardedAdLoadListener {
+                    override fun onAdLoaded(ad: RewardedAd) { rewardedAd = ad }
+                    override fun onAdFailedToLoad(e: AdRequestError) { rewardedAd = null }
+                })
+            }
+        }
+        rewardedAdLoader?.loadAd(AdRequestConfiguration.Builder(REWARD_UNIT_ID).build())
+    }
+
+    private fun destroyRewardedAd() {
+        rewardedAd?.setAdEventListener(null)
+        rewardedAd = null
+    }
+
+    override fun onDestroy() {
+        rewardedAdLoader?.setAdLoadListener(null)
+        rewardedAdLoader = null
+        destroyRewardedAd()
+        super.onDestroy()
     }
 
     inner class Bridge(private val ctx: Context) {
@@ -113,6 +155,7 @@ class WebAppActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun search(kw: String, disk: String, cb: String) {
+            YandexMetrica.reportEvent("search", mapOf("kw" to kw, "disk" to disk))
             lifecycleScope.launch {
                 // 始终取全平台数据，由前端按当前平台过滤；避免某平台无结果时整页空白
                 val realDisk = if (disk.isBlank() || disk == "全部") "全部" else disk
@@ -395,16 +438,38 @@ class WebAppActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun watchAd(cb: String) {
-            // 激励视频接入点：接入广告 SDK 后，在奖励回调里调用 call(cb, "true")。
-            // 未接入时直接解锁，避免福利页卡死。
-            val adReady = false
-            if (!adReady) {
-                android.widget.Toast.makeText(ctx, "广告 SDK 未接入，已直接解锁", android.widget.Toast.LENGTH_SHORT).show()
-                call(cb, "true")
-                return
+            // 激励视频：展示 Yandex Ads 奖励广告，看完（onRewarded）才解锁。
+            // 加载失败 / 展示失败直接放行，避免无网络时用户卡死。
+            this@WebAppActivity.runOnUiThread {
+                val ad = rewardedAd
+                if (ad == null) {
+                    Toast.makeText(ctx, "暂无广告，已直接解锁", Toast.LENGTH_SHORT).show()
+                    call(cb, "true")
+                    preloadRewardedAd()
+                    return@runOnUiThread
+                }
+                var rewarded = false
+                var settled = false
+                ad.setAdEventListener(object : RewardedAdEventListener {
+                    override fun onRewarded(reward: Reward) {
+                        rewarded = true
+                        if (!settled) { settled = true; YandexMetrica.reportEvent("reward_ad_watched"); call(cb, "true") }
+                    }
+                    override fun onAdDismissed() {
+                        if (!settled) {
+                            settled = true
+                            if (rewarded) call(cb, "true")
+                            else { Toast.makeText(ctx, "未看完广告，已直接解锁", Toast.LENGTH_SHORT).show(); call(cb, "true") }
+                        }
+                        destroyRewardedAd(); preloadRewardedAd()
+                    }
+                    override fun onAdFailedToShow(adError: AdError) {
+                        if (!settled) { settled = true; Toast.makeText(ctx, "广告展示失败，已直接解锁", Toast.LENGTH_SHORT).show(); call(cb, "true") }
+                        destroyRewardedAd(); preloadRewardedAd()
+                    }
+                })
+                ad.show(this@WebAppActivity)
             }
-            // TODO: 接入激励视频 SDK（穿山甲/AdMob），在 onReward 中调用 call(cb, "true")
-            call(cb, "false")
         }
 
         @JavascriptInterface
@@ -492,15 +557,22 @@ class WebAppActivity : AppCompatActivity() {
                     intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                     if (!disk.contains("光鸭")) intent.setPackage(pkg)
                     intent.addCategory(Intent.CATEGORY_BROWSABLE)
+                    // 对应 APP 未安装时去掉包名，改由系统浏览器打开分享页
+                    if (intent.resolveActivity(pm) == null) intent.setPackage(null)
                 } else {
                     intent = launch ?: Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg"))
                 }
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                ctx.startActivity(
-                    if (intent.resolveActivity(pm) != null) intent else (launch ?: intent)
-                )
+                ctx.startActivity(intent)
             } catch (e: Exception) {
-                Toast.makeText(ctx, "未安装对应网盘 APP", Toast.LENGTH_SHORT).show()
+                // 兜底：浏览器打开分享页，保证一定能看到保存入口
+                if (!url.isNullOrEmpty()) {
+                    try {
+                        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } catch (e2: Exception) {}
+                } else {
+                    Toast.makeText(ctx, "未安装对应网盘 APP", Toast.LENGTH_SHORT).show()
+                }
             }
         }
 
