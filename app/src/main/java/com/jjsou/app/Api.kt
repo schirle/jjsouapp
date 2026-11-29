@@ -11,9 +11,26 @@ import java.net.URL
 import java.net.URLEncoder
 
 data class HotWord(val title: String, val kw: String)
+data class HotCard(val title: String, val desc: String, val action: String)
+data class HotItem(val keyword: String, val cnt: Int)
 data class AppConfig(
     val greeting: String = "找资源，就用勾勾盘搜",
+    val appName: String = "勾勾盘搜",
+    val appIcon: String = "",
+    val cmsCid: String = "oYKybp2",
+    val hdk: String = "61ECF643D43A",
+    val tbPid: String = "mm_117725994_46178519_114488000127",
+    val tbName: String = "邓学松tb",
+    val tbRid: String = "",
+    val jdUnion: String = "1000212725",
+    val pddPid: String = "38955450_276891479",
+    val vipPid: String = "vipshop",
+    val tbSearchPid: String = "mm_117725994_46178519_110927650171",
+    val hdkVip: String = "6F435D0B7DFC",
     val subtitle: String = "聚合全网公开网盘资源，一键搜索直达",
+    val hotTitle: String = "热门资源",
+    val hotCards: List<HotCard> = emptyList(),
+    val hotList: List<HotItem> = emptyList(),
     val hotWords: List<HotWord> = emptyList(),
     val feedbackKey: String = "",
     val downloadUrl: String = "",
@@ -243,6 +260,22 @@ object Api {
                     hot.add(HotWord(o.optString("title", ""), o.optString("kw", "")))
                 }
             }
+            val cardsArr = j.optJSONArray("hotCards")
+            val cards = mutableListOf<HotCard>()
+            if (cardsArr != null) {
+                for (i in 0 until cardsArr.length()) {
+                    val o = cardsArr.getJSONObject(i)
+                    cards.add(HotCard(o.optString("title", ""), o.optString("desc", ""), o.optString("action", "")))
+                }
+            }
+            val hotListArr = j.optJSONArray("hotList")
+            val hotList = mutableListOf<HotItem>()
+            if (hotListArr != null) {
+                for (i in 0 until hotListArr.length()) {
+                    val o = hotListArr.getJSONObject(i)
+                    hotList.add(HotItem(o.optString("keyword", ""), o.optInt("cnt", 0)))
+                }
+            }
             val foodsArr = j.optJSONArray("eatFoods")
             val foods = mutableListOf<String>()
             if (foodsArr != null) {
@@ -261,7 +294,22 @@ object Api {
             }
             AppConfig(
                 greeting = j.optString("greeting", "想搜点什么？"),
+                appName = j.optString("appName", "勾勾盘搜"),
+                appIcon = j.optString("appIcon", ""),
+                cmsCid = j.optString("cmsCid", "oYKybp2"),
+                hdk = j.optString("hdk", "61ECF643D43A"),
+                tbPid = j.optString("tbPid", "mm_117725994_46178519_114488000127"),
+                tbName = j.optString("tbName", "邓学松tb"),
+                tbRid = j.optString("tbRid", ""),
+                jdUnion = j.optString("jdUnion", "1000212725"),
+                pddPid = j.optString("pddPid", "38955450_276891479"),
+                vipPid = j.optString("vipPid", "vipshop"),
+                tbSearchPid = j.optString("tbSearchPid", "mm_117725994_46178519_110927650171"),
+                hdkVip = j.optString("hdkVip", "6F435D0B7DFC"),
                 subtitle = j.optString("subtitle", "聚合全网公开网盘资源，一键搜索直达"),
+                hotTitle = j.optString("hotTitle", "热门资源"),
+                hotCards = cards,
+                hotList = hotList,
                 hotWords = hot,
                 feedbackKey = j.optString("feedbackKey", ""),
                 downloadUrl = j.optString("downloadUrl", ""),

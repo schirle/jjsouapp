@@ -6,10 +6,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -27,6 +23,7 @@ import androidx.lifecycle.lifecycleScope
 import com.yandex.mobile.ads.common.AdError
 import com.yandex.mobile.ads.common.AdRequestConfiguration
 import com.yandex.mobile.ads.common.AdRequestError
+import com.yandex.mobile.ads.common.YandexMobileAds
 import com.yandex.mobile.ads.rewarded.Reward
 import com.yandex.mobile.ads.rewarded.RewardedAd
 import com.yandex.mobile.ads.rewarded.RewardedAdEventListener
@@ -47,11 +44,6 @@ class WebAppActivity : AppCompatActivity() {
     private var schemeUri: String? = null
     private var rewardedAd: RewardedAd? = null
     private var rewardedAdLoader: RewardedAdLoader? = null
-    private var sensorManager: SensorManager? = null
-    private var gravitySensor: Sensor? = null
-    private var gravityListener: SensorEventListener? = null
-    private var gravityBaseDeg: Int? = null
-    private var lastGravityDeg = 0
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -95,55 +87,9 @@ class WebAppActivity : AppCompatActivity() {
         }
         wv.addJavascriptInterface(Bridge(this), "Bridge")
         wv.loadUrl("file:///android_asset/app.html")
+        YandexMobileAds.initialize(this)
         // 预加载激励视频，首次点击时更流畅
         preloadRewardedAd()
-    }
-
-    /** 时间屏幕：监听重力方向，按 90 度档位通知前端旋转时钟 */
-    private fun startGravityWatch() {
-        if (gravityListener != null) return
-        gravityBaseDeg = null
-        lastGravityDeg = 0
-        val sm = getSystemService(Context.SENSOR_SERVICE) as? SensorManager ?: return
-        val sensor = sm.getDefaultSensor(Sensor.TYPE_GRAVITY)
-            ?: sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-            ?: return
-        val listener = object : SensorEventListener {
-            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
-            override fun onSensorChanged(event: SensorEvent) {
-                val x = event.values.getOrNull(0) ?: return
-                val y = event.values.getOrNull(1) ?: return
-                val raw = Math.atan2(x.toDouble(), y.toDouble()) * 180.0 / Math.PI
-                var deg = (Math.round(raw / 90.0) * 90).toInt()
-                if (deg > 180) deg -= 360
-                if (deg < -180) deg += 360
-                if (gravityBaseDeg == null) gravityBaseDeg = deg
-                var delta = deg - (gravityBaseDeg ?: deg)
-                if (delta > 180) delta -= 360
-                if (delta < -180) delta += 360
-                if (delta == lastGravityDeg) return
-                lastGravityDeg = delta
-                wv.post {
-                    wv.evaluateJavascript(
-                        "javascript:(function(){if(window.gravityChanged)window.gravityChanged($delta)})()",
-                        null
-                    )
-                }
-            }
-        }
-        sensorManager = sm
-        gravitySensor = sensor
-        gravityListener = listener
-        sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
-    }
-
-    private fun stopGravityWatch() {
-        gravityListener?.let { sensorManager?.unregisterListener(it) }
-        gravityListener = null
-        gravitySensor = null
-        sensorManager = null
-        gravityBaseDeg = null
-        lastGravityDeg = 0
     }
 
     override fun onBackPressed() {
@@ -176,7 +122,6 @@ class WebAppActivity : AppCompatActivity() {
         rewardedAdLoader?.setAdLoadListener(null)
         rewardedAdLoader = null
         destroyRewardedAd()
-        stopGravityWatch()
         super.onDestroy()
     }
 
@@ -187,6 +132,18 @@ class WebAppActivity : AppCompatActivity() {
                 val c = Api.appConfig()
                 val j = JSONObject().apply {
                     put("slogan", c.subtitle)
+                    put("appName", c.appName)
+                    put("appIcon", c.appIcon)
+                    put("cmsCid", c.cmsCid)
+                    put("hdk", c.hdk)
+                    put("tbPid", c.tbPid)
+                    put("tbName", c.tbName)
+                    put("tbRid", c.tbRid)
+                    put("jdUnion", c.jdUnion)
+                    put("pddPid", c.pddPid)
+                    put("vipPid", c.vipPid)
+                    put("tbSearchPid", c.tbSearchPid)
+                    put("hdkVip", c.hdkVip)
                     put("feedbackKey", c.feedbackKey)
                     put("downloadUrl", c.downloadUrl)
                     put("searchPlaceholder", c.searchPlaceholder)
@@ -196,6 +153,13 @@ class WebAppActivity : AppCompatActivity() {
                     put("updateDesc", c.updateDesc)
                     put("appVersionCode", com.jjsou.app.BuildConfig.VERSION_CODE)
                     put("appVersionName", com.jjsou.app.BuildConfig.VERSION_NAME)
+                    put("hotTitle", c.hotTitle)
+                    val cardsArr = org.json.JSONArray()
+                    c.hotCards.forEach { cardsArr.put(JSONObject().put("title", it.title).put("desc", it.desc).put("action", it.action)) }
+                    put("hotCards", cardsArr)
+                    val hotListArr = org.json.JSONArray()
+                    c.hotList.forEach { hotListArr.put(JSONObject().put("keyword", it.keyword).put("cnt", it.cnt)) }
+                    put("hotList", hotListArr)
                     val arr = org.json.JSONArray()
                     c.hotWords.forEach { arr.put(JSONObject().put("title", it.title).put("kw", it.kw)) }
                     put("hotWords", arr)
@@ -208,6 +172,17 @@ class WebAppActivity : AppCompatActivity() {
                     put("defaultPlatform", c.defaultPlatform)
                 }
                 call(cb, j.toString())
+            }
+        }
+
+        @JavascriptInterface
+        fun searchLog(kw: String) {
+            if (kw.isBlank()) return
+            lifecycleScope.launch {
+                try {
+                    val body = org.json.JSONObject().put("q", kw).put("source", "app").toString()
+                    Api.postRaw("search.log", body)
+                } catch (_: Exception) {}
             }
         }
 
@@ -441,17 +416,6 @@ class WebAppActivity : AppCompatActivity() {
             }
         }
 
-        /** 时间屏幕：开始/停止重力方向监听 */
-        @JavascriptInterface
-        fun startGravity() {
-            (ctx as? android.app.Activity)?.runOnUiThread { startGravityWatch() }
-        }
-
-        @JavascriptInterface
-        fun stopGravity() {
-            (ctx as? android.app.Activity)?.runOnUiThread { stopGravityWatch() }
-        }
-
         @JavascriptInterface
         fun immersive(on: Boolean) {
             (ctx as? android.app.Activity)?.let { act ->
@@ -557,8 +521,12 @@ class WebAppActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun copy(text: String) {
-            val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("链接", text))
+            (ctx as? android.app.Activity)?.runOnUiThread {
+                try {
+                    val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("链接", text))
+                } catch (_: Exception) {}
+            }
         }
 
         /** 保存图片到相册：支持 http(s) URL 与 data:image/...;base64,...（画板保存） */
@@ -614,7 +582,7 @@ class WebAppActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun openApp(disk: String, url: String) {
+        fun openApp(disk: String, url: String): Boolean {
             val d = disk.lowercase()
             val pkg = when {
                 disk.contains("百度") || d.contains("baidu") -> "com.baidu.netdisk"
@@ -626,34 +594,38 @@ class WebAppActivity : AppCompatActivity() {
                 d.contains("123") -> "com.mfcloudcalculate.networkdisk"
                 disk.contains("天翼") || d.contains("ecloud") -> "com.cn21.ecloud"
                 disk.contains("移动") || d.contains("mcloud") -> "com.chinamobile.mcloud"
+                disk.contains("美团") || d.contains("meituan") || d.contains("waimai") -> "com.meituan.waimai"
+                d.contains("taobao") || disk.contains("淘宝") || disk.contains("闪购") -> "com.taobao.taobao"
+                d.contains("jd") || d.contains("jingdong") || disk.contains("京东") -> "com.jingdong.app.mall"
+                d.contains("pdd") || d.contains("pinduoduo") || disk.contains("拼多多") -> "com.xunmeng.pinduoduo"
+                d.contains("vip") || disk.contains("唯品会") -> "com.vipshop.vip"
                 else -> ""
             }
             if (pkg.isEmpty()) {
-                if (!url.isNullOrEmpty()) {
-                    try {
+                if (url.isNotEmpty()) {
+                    return try {
                         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         Toast.makeText(ctx, "已用浏览器打开保存页", Toast.LENGTH_SHORT).show()
+                        true
                     } catch (e: Exception) {
                         Toast.makeText(ctx, "暂不支持打开该网盘", Toast.LENGTH_SHORT).show()
+                        false
                     }
-                } else {
-                    Toast.makeText(ctx, "暂不支持打开该网盘 APP", Toast.LENGTH_SHORT).show()
                 }
-                return
+                Toast.makeText(ctx, "暂不支持打开该网盘 APP", Toast.LENGTH_SHORT).show()
+                return false
             }
-            try {
+            return try {
                 val pm = ctx.packageManager
                 val launch = pm.getLaunchIntentForPackage(pkg)
                 val intent: Intent
-                if (!url.isNullOrEmpty()) {
+                if (url.isNotEmpty()) {
                     intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                     intent.addCategory(Intent.CATEGORY_BROWSABLE)
-                    // 先尝试唤起对应网盘 APP 的分享页
                     if (!disk.contains("光鸭")) intent.setPackage(pkg)
                     if (intent.resolveActivity(pm) != null) {
                         Toast.makeText(ctx, "正在打开 $disk", Toast.LENGTH_SHORT).show()
                     } else {
-                        // 未安装：去掉包名改由浏览器打开，并给出提示
                         intent.setPackage(null)
                         Toast.makeText(ctx, "未安装 $disk，已用浏览器打开", Toast.LENGTH_SHORT).show()
                     }
@@ -662,14 +634,18 @@ class WebAppActivity : AppCompatActivity() {
                 }
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 ctx.startActivity(intent)
+                true
             } catch (e: Exception) {
-                // 兜底：浏览器打开分享页，保证一定能看到保存入口
-                if (!url.isNullOrEmpty()) {
+                if (url.isNotEmpty()) {
                     try {
                         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    } catch (e2: Exception) {}
+                        true
+                    } catch (e2: Exception) {
+                        false
+                    }
                 } else {
                     Toast.makeText(ctx, "未安装对应网盘 APP", Toast.LENGTH_SHORT).show()
+                    false
                 }
             }
         }
