@@ -21,7 +21,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.yandex.mobile.ads.common.AdError
-import com.yandex.mobile.ads.common.AdRequest
+import com.yandex.mobile.ads.common.AdRequestConfiguration
 import com.yandex.mobile.ads.common.AdRequestError
 import com.yandex.mobile.ads.rewarded.Reward
 import com.yandex.mobile.ads.rewarded.RewardedAd
@@ -37,7 +37,7 @@ import org.json.JSONObject
 // Yandex Ads 激励视频广告单元 ID（后台创建：奖励广告）
 private const val REWARD_UNIT_ID = "R-M-20535370-1"
 
-class WebAppActivity : AppCompatActivity(), RewardedAdLoadListener {
+class WebAppActivity : AppCompatActivity() {
 
     private lateinit var wv: WebView
     private var schemeUri: String? = null
@@ -96,16 +96,20 @@ class WebAppActivity : AppCompatActivity(), RewardedAdLoadListener {
         }
     }
 
-    /** 预加载激励视频（主线程调用） */
+    /** 预加载激励视频（主线程调用，SDK 7.18 写法） */
     private fun preloadRewardedAd() {
         if (rewardedAd != null) return
-        if (rewardedAdLoader == null) rewardedAdLoader = RewardedAdLoader(this)
-        val req = AdRequest.Builder(REWARD_UNIT_ID).build()
-        rewardedAdLoader?.loadAd(req, this)
+        if (rewardedAdLoader == null) {
+            rewardedAdLoader = RewardedAdLoader(this).apply {
+                setAdLoadListener(object : RewardedAdLoadListener {
+                    override fun onAdLoaded(ad: RewardedAd) { rewardedAd = ad }
+                    override fun onAdFailedToLoad(e: AdRequestError) { rewardedAd = null }
+                })
+            }
+        }
+        val cfg = AdRequestConfiguration.Builder(REWARD_UNIT_ID).build()
+        rewardedAdLoader?.loadAd(cfg)
     }
-
-    override fun onAdLoaded(ad: RewardedAd) { rewardedAd = ad }
-    override fun onAdFailedToLoad(e: AdRequestError) { rewardedAd = null }
 
     private fun destroyRewardedAd() {
         rewardedAd?.setAdEventListener(null)
@@ -113,7 +117,7 @@ class WebAppActivity : AppCompatActivity(), RewardedAdLoadListener {
     }
 
     override fun onDestroy() {
-        rewardedAdLoader?.cancelLoading()
+        rewardedAdLoader?.setAdLoadListener(null)
         rewardedAdLoader = null
         destroyRewardedAd()
         super.onDestroy()
