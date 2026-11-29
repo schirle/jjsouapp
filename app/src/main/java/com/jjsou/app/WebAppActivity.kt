@@ -23,7 +23,7 @@ import androidx.lifecycle.lifecycleScope
 import com.yandex.mobile.ads.common.AdError
 import com.yandex.mobile.ads.common.AdRequestConfiguration
 import com.yandex.mobile.ads.common.AdRequestError
-import com.yandex.mobile.ads.common.YandexMobileAds
+import com.yandex.mobile.ads.common.MobileAds
 import com.yandex.mobile.ads.rewarded.Reward
 import com.yandex.mobile.ads.rewarded.RewardedAd
 import com.yandex.mobile.ads.rewarded.RewardedAdEventListener
@@ -87,7 +87,7 @@ class WebAppActivity : AppCompatActivity() {
         }
         wv.addJavascriptInterface(Bridge(this), "Bridge")
         wv.loadUrl("file:///android_asset/app.html")
-        YandexMobileAds.initialize(this)
+        MobileAds.initialize(this) {}
         // 预加载激励视频，首次点击时更流畅
         preloadRewardedAd()
     }
@@ -180,7 +180,7 @@ class WebAppActivity : AppCompatActivity() {
             if (kw.isBlank()) return
             lifecycleScope.launch {
                 try {
-                    val body = org.json.JSONObject().put("q", kw).put("source", "app").toString()
+                    val body = org.json.JSONObject().put("q", kw).put("source", "app")
                     Api.postRaw("search.log", body)
                 } catch (_: Exception) {}
             }
