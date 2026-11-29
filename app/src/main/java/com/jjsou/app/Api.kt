@@ -13,6 +13,7 @@ import java.net.URLEncoder
 data class HotWord(val title: String, val kw: String)
 data class HotCard(val title: String, val desc: String, val action: String)
 data class HotItem(val keyword: String, val cnt: Int)
+data class FilmPage(val slug: String, val title: String, val desc: String, val toolDesc: String = "")
 data class AppConfig(
     val greeting: String = "找资源，就用勾勾盘搜",
     val appName: String = "勾勾盘搜",
@@ -41,7 +42,9 @@ data class AppConfig(
     val defaultPlatform: String = "",
     val versionCode: Int = 0,
     val versionName: String = "",
-    val updateDesc: String = ""
+    val updateDesc: String = "",
+    val rewardUnitId: String = "",
+    val filmPages: List<FilmPage> = emptyList()
 )
 
 /**
@@ -276,6 +279,15 @@ object Api {
                     hotList.add(HotItem(o.optString("keyword", ""), o.optInt("cnt", 0)))
                 }
             }
+            val filmArr = j.optJSONArray("filmPages")
+            val filmPages = mutableListOf<FilmPage>()
+            if (filmArr != null) {
+                for (i in 0 until filmArr.length()) {
+                    val o = filmArr.getJSONObject(i)
+                    val slug = o.optString("slug", "").trim()
+                    if (slug.isNotEmpty()) filmPages.add(FilmPage(slug, o.optString("title", ""), o.optString("desc", ""), o.optString("toolDesc", "")))
+                }
+            }
             val foodsArr = j.optJSONArray("eatFoods")
             val foods = mutableListOf<String>()
             if (foodsArr != null) {
@@ -320,7 +332,9 @@ object Api {
                 defaultPlatform = j.optString("defaultPlatform", ""),
                 versionCode = j.optInt("versionCode", 0),
                 versionName = j.optString("versionName", ""),
-                updateDesc = j.optString("updateDesc", "")
+                updateDesc = j.optString("updateDesc", ""),
+                rewardUnitId = j.optString("rewardUnitId", ""),
+                filmPages = filmPages
             )
         } catch (e: Exception) {
             AppConfig()

@@ -1172,16 +1172,7 @@ on(document, 'click', function(e){
   <div class="dby-years-wrap scroll-hint"><i class="hint-l"></i><i class="hint-r"></i><div class="dby-years"><span class="dby-y on">2025</span><span class="dby-y">2024</span><span class="dby-y">2023</span><span class="dby-y">2022</span><span class="dby-y">2021</span><span class="dby-y">2020</span><span class="dby-y">2019</span><span class="dby-y">2018</span><span class="dby-y">2017</span><span class="dby-y">2016</span><span class="dby-y">2015</span><span class="dby-y">2014</span></div></div>
   <div class="dby-cats"><span class="dby-cat on"><img src="icons/huayu.svg" alt="">华语</span><span class="dby-cat"><img src="icons/waiyu.svg" alt="">外语</span><span class="dby-cat"><img src="icons/jiapian.svg" alt="">冷门佳片</span><span class="dby-cat"><img src="icons/dianshiju.svg" alt="">电视剧</span></div>
   <div class="dby-list">
-    <div class="dby-card"><div class="dby-card-h"><span class="pill">年度精选</span><h3>2025年评分最高华语</h3></div><ul>
-      <li class="top1"><span class="rk">1</span><span class="nm">南京照相馆</span><span class="go">搜索 ›</span></li>
-      <li class="top2"><span class="rk">2</span><span class="nm">哪吒之魔童闹海</span><span class="go">搜索 ›</span></li>
-      <li class="top3"><span class="rk">3</span><span class="nm">罗小黑战记2</span><span class="go">搜索 ›</span></li>
-      <li><span class="rk">4</span><span class="nm">浪浪山小妖怪</span><span class="go">搜索 ›</span></li>
-      <li><span class="rk">5</span><span class="nm">捕风追影</span><span class="go">搜索 ›</span></li>
-      <li><span class="rk">6</span><span class="nm">戏台</span><span class="go">搜索 ›</span></li>
-      <li><span class="rk">7</span><span class="nm">长安的荔枝</span><span class="go">搜索 ›</span></li>
-      <li><span class="rk">8</span><span class="nm">诡才之道</span><span class="go">搜索 ›</span></li>
-    </ul></div>
+    <div class="dby-card"><div class="dby-card-h"><h3></h3></div><ul></ul></div>
     <div class="dby-tip">点击片名，一键搜索网盘资源</div>
   </div>
   <div class="toast"></div>
@@ -1196,7 +1187,6 @@ on(document, 'click', function(e){
       <div class="tool-grid">
         <div class="tool-card" data-tool="4"><div class="ti">小说搜索</div><div class="td">搜书名找小说资源</div></div>
         <div class="tool-card" data-tool="6"><div class="ti">短剧搜索</div><div class="td">按剧名找短剧资源</div></div>
-        <div class="tool-card" data-tool="7"><div class="ti">豆瓣榜单</div><div class="td">查看高分影视榜单</div></div>
         <div class="tool-card" data-tool="28"><div class="ti">破解软件</div><div class="td">每日更新的安卓破解应用</div></div>
       </div>
     </div>
@@ -1224,6 +1214,10 @@ on(document, 'click', function(e){
         <div class="tool-card" data-tool="25"><div class="ti">时间屏幕</div><div class="td">把手机变成全屏时钟</div></div>
         <div class="tool-card" data-tool="27"><div class="ti">屏幕坏点检测</div><div class="td">切换纯色检查屏幕坏点</div></div>
       </div>
+    </div>
+    <div class="tool-sec" id="filmToolSec" style="display:none">
+      <div class="tool-sec-t">榜单 <small>自定义榜单页</small></div>
+      <div class="tool-grid" id="filmToolGrid"></div>
     </div>
   </div></div>
   <div class="tabbar">
@@ -1780,19 +1774,24 @@ on(document, 'click', function(e){
   let dbYear = '2025', dbCat = '华语';
   function renderDby(){
     const items = (DB[dbCat] && DB[dbCat][dbYear]) || DB[dbCat]['2025'];
-    hfPhone.querySelector('.dby-card h3').textContent = dbYear + '年评分最高' + dbCat;
+    hfPhone.querySelector('.dby-card h3').textContent = (DB_TITLE_MID ? (dbYear + DB_TITLE_MID) : (dbYear + ' · ')) + dbCat;
     hfPhone.querySelector('.dby-card ul').innerHTML = items.map((t,i) =>
       '<li class="'+(i===0?'top1':(i<3?'top3':''))+'"><span class="s">★</span>'+t+'</li>').join('');
     hfPhone.querySelectorAll('.dby-card li').forEach(li => li.addEventListener('click', () => toast('搜索：'+li.textContent.replace('★','').trim(), hfPhone)));
   }
-  hfPhone.querySelectorAll('.dby-y').forEach(b => b.addEventListener('click', () => {
+  var yearsBox = hfPhone.querySelector('.dby-years'), catsBox = hfPhone.querySelector('.dby-cats');
+  if (yearsBox) yearsBox.addEventListener('click', e => {
+    var b = e.target.closest('.dby-y'); if (!b) return;
     hfPhone.querySelectorAll('.dby-y').forEach(x => x.classList.remove('on')); b.classList.add('on');
-    dbYear = b.textContent; renderDby();
-  }));
-  hfPhone.querySelectorAll('.dby-cat').forEach(b => b.addEventListener('click', () => {
+    dbYear = b.textContent.trim();
+    if (window.renderDbyCats) window.renderDbyCats();
+    (window.renderDby || renderDby)();
+  });
+  if (catsBox) catsBox.addEventListener('click', e => {
+    var b = e.target.closest('.dby-cat'); if (!b) return;
     hfPhone.querySelectorAll('.dby-cat').forEach(x => x.classList.remove('on')); b.classList.add('on');
-    dbCat = b.textContent; renderDby();
-  }));
+    dbCat = b.textContent.trim(); (window.renderDby || renderDby)();
+  });
   on(hfPhone.querySelector('.his-top .back'), 'click', () => toast('返回首页', hfPhone));
 </script>
 <style>
@@ -1877,14 +1876,53 @@ on(document, 'click', function(e){
   var TAB_MAP = { home:0, welfare:5, tool:8, more:2 };
   [0, 2, 5].forEach(function(i){ phones[i].classList.add('has-tabbar'); });
   var pageEnterHooks = {}, pageLeaveHooks = {};
+  /* 顶部为渐变/图片等取不到纯色时，用代表色给状态栏染色；键为顶部元素选择器 */
+  var SB_GRADIENT = [
+    ['.cp-hero', '#F4512F', false],
+    ['.wbr-hero', '#F4512F', false]
+  ];
+  function applyStatusBar(idx){
+    var p = phones[idx]; if (!p) return;
+    var color = '', light = true;
+    // 1) 渐变顶部：用映射代表色
+    for (var i=0;i<SB_GRADIENT.length;i++){
+      var g = SB_GRADIENT[i], el = p.querySelector(g[0]);
+      if (el && el.getBoundingClientRect().height > 0) { color = g[1]; light = g[2]; break; }
+    }
+    // 2) 纯色顶部：取第一个可见非透明背景
+    if (!color) {
+      var kids = p.children;
+      for (var j=0;j<kids.length;j++){
+        var k = kids[j], bg = '';
+        try { bg = getComputedStyle(k).backgroundColor; } catch(e){}
+        if (bg && bg !== 'transparent' && !/rgba\(0,\s*0,\s*0,\s*0\)/.test(bg)) { color = bg; break; }
+        if (k.getBoundingClientRect().top > 120) break;
+      }
+    }
+    if (!color) color = '#FFFFFF';
+    if (!/^#/.test(color)) {
+      var m = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (m) { var r=+m[1],g2=+m[2],b=+m[3]; color = '#' + [r,g2,b].map(function(v){ return ('0'+v.toString(16)).slice(-2); }).join(''); }
+      else color = '#FFFFFF';
+    }
+    // 3) 亮度判断图标深浅（白底->深色图标）
+    if (color === '#F4512F' || color === '#4F46E5') light = false;
+    else if (!SB_GRADIENT.some(function(g){ return p.querySelector(g[0]); })) {
+      var r=parseInt(color.slice(1,3),16),g3=parseInt(color.slice(3,5),16),b2=parseInt(color.slice(5,7),16);
+      light = (r*299+g3*587+b2*114)/1000 > 150;
+    }
+    nc('setStatusBar', [color, !!light]);
+  }
   function go(idx){
     if (idx < 0 || idx >= phones.length) return;
+    if (typeof closeAllOverlays === 'function') closeAllOverlays();
     // 切页时强制收起输入法状态，避免 kb-open 残留导致 tabbar 被永久隐藏
     try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch(e){}
     document.body.classList.remove('kb-open');
     if (pageLeaveHooks[APP_PAGE]) try { pageLeaveHooks[APP_PAGE](); } catch(e){}
     APP_PAGE = idx;
     phones.forEach(function(p, i){ p.classList.toggle('on', i === idx); });
+    applyStatusBar(idx);
     document.querySelectorAll('.tabbar .tab').forEach(function(t){
       t.classList.toggle('on', t.dataset.go === (Object.keys(TAB_MAP).filter(function(k){ return TAB_MAP[k] === idx; })[0] || ''));
     });
@@ -1921,19 +1959,56 @@ on(document, 'click', function(e){
     el.textContent = msg; el.classList.add('show');
     clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('show'); }, 1800);
   };
-  window.appBack = function(){
-    var reader = document.getElementById('ndReader');
-    if (reader && reader.classList.contains('show')) { reader.classList.remove('show'); return; }
-    if (APP_PAGE === 4) {
-      var nd = document.getElementById('ndDetail');
-      if (nd && nd.classList.contains('show')) {
-        nd.classList.remove('show');
-        document.getElementById('nvListPage').classList.remove('hide');
-        return;
-      }
+  /* 统一关闭所有弹窗/浮层：切页与返回键共用，避免口令等状态残留 */
+  function closeAllOverlays(){
+    ['.nd-reader.show','.nd-modal.show','.okmodal.show','.sd-modal.show','.upd-modal.show',
+     '.muyu-modal.show','.img-preview.show','.cs-sheet.open'].forEach(function(s){
+      var els = document.querySelectorAll(s);
+      for (var i=0;i<els.length;i++) els[i].classList.remove('show','open');
+    });
+    var nd = document.getElementById('ndDetail');
+    if (nd && nd.classList.contains('show')) {
+      nd.classList.remove('show');
+      var lp = document.getElementById('nvListPage'); if (lp) lp.classList.remove('hide');
     }
-    if (document.querySelector('.okmodal.show')) { document.querySelector('.okmodal.show').classList.remove('show'); return; }
-    if (document.querySelector('.sd-modal.show')) { document.querySelector('.sd-modal.show').classList.remove('show'); return; }
+    var fulls = document.querySelectorAll('.dan-stage.full, .pixel-stage.full');
+    for (var j=0;j<fulls.length;j++) fulls[j].classList.remove('full');
+    var dex = document.querySelector('.dan-exit.show'), pex = document.querySelector('.px-exit.show');
+    if (dex) dex.classList.remove('show'); if (pex) pex.classList.remove('show');
+    if (typeof currentPcode !== 'undefined') { currentPcode = ''; }
+  }
+  /* 返回键：最上层弹窗优先关闭；命中则只关弹窗不切页 */
+  function closeTopOverlay(){
+    var reader = document.getElementById('ndReader');
+    if (reader && reader.classList.contains('show')) { reader.classList.remove('show'); return true; }
+    var nd = document.getElementById('ndDetail');
+    if (nd && nd.classList.contains('show')) {
+      nd.classList.remove('show');
+      var lp = document.getElementById('nvListPage'); if (lp) lp.classList.remove('hide');
+      return true;
+    }
+    var npc = document.querySelector('.nd-modal.show');
+    if (npc) { npc.classList.remove('show'); if (typeof currentPcode !== 'undefined') currentPcode = ''; return true; }
+    var okm = document.querySelector('.okmodal.show');
+    if (okm) { okm.classList.remove('show'); return true; }
+    var sdm = document.querySelector('.sd-modal.show');
+    if (sdm) { sdm.classList.remove('show'); return true; }
+    var upm = document.querySelector('.upd-modal.show');
+    if (upm) { upm.classList.remove('show'); return true; }
+    var cpm = document.querySelector('.img-preview.show');
+    if (cpm) { cpm.classList.remove('show'); return true; }
+    var mum = document.querySelector('.muyu-modal.show');
+    if (mum) { mum.classList.remove('show'); return true; }
+    var css = document.querySelector('.cs-sheet.open');
+    if (css) { css.classList.remove('open'); return true; }
+    var dan = document.querySelector('.dan-stage.full');
+    if (dan) { dan.classList.remove('full'); var de=document.querySelector('.dan-exit.show'); if(de)de.classList.remove('show'); return true; }
+    var pix = document.querySelector('.pixel-stage.full');
+    if (pix) { pix.classList.remove('full'); var pe=document.querySelector('.px-exit.show'); if(pe)pe.classList.remove('show'); return true; }
+    return false;
+  }
+  window.appBack = function(){
+    if (closeTopOverlay()) return;
     if (window._muyuAutoStop) window._muyuAutoStop();
     if (APP_PAGE !== 0) goBack();
   };
@@ -2292,6 +2367,7 @@ on(document, 'click', function(e){
       try { eatRender(); } catch(e){}
     }
     if (Array.isArray(c.hotCards)) renderHotCards(c.hotTitle, c.hotCards);
+    if (Array.isArray(c.filmPages)) renderFilmTools(c.filmPages);
     renderHotWords(c.hotWords, c.hotList);
     if (Array.isArray(c.platforms)) applyPlatforms(c.platforms, c.defaultPlatform || c.platforms[0]);
     // 版本更新检查（单一版本号：1.2 这种）
@@ -2690,11 +2766,40 @@ on(document, 'click', function(e){
 
   stop(hfPhone.querySelector('.his-top .back'), 'click', function(){ goBack(); });
   var APP_DB = JSON.parse(JSON.stringify(typeof DB !== 'undefined' ? DB : {}));
+  var DB_TITLE = '影视榜单', DB_DESC = '精选高分佳作，点击片名直达网盘搜索', DB_TITLE_MID = '';
+  function applyDoubanText(title, desc, eyebrow, tip){
+    if (title) DB_TITLE = title;
+    if (desc) DB_DESC = desc;
+    var hero = hfPhone && hfPhone.querySelector('.dby-hero');
+    if (hero) {
+      var t = hero.querySelector('.t'), s = hero.querySelector('.s'), eb = hero.querySelector('.eyebrow');
+      if (t) t.textContent = DB_TITLE;
+      if (s) s.textContent = DB_DESC;
+      if (eb && eyebrow != null) eb.textContent = eyebrow || '榜单';
+    }
+    var tipEl = hfPhone && hfPhone.querySelector('.dby-tip');
+    if (tipEl && tip != null) tipEl.textContent = tip || '';
+  }
+  /* 分类按钮随年份切换：每个年份有自己的小分类及图标 */
+  window.renderDbyCats = function(){
+    var cbox = hfPhone.querySelector('.dby-cats');
+    if (!cbox) return;
+    var yearObj = APP_DB[dbYear] || {};
+    var names = Object.keys(yearObj);
+    if (!names.length) { cbox.innerHTML = ''; return; }
+    if (names.indexOf(dbCat) < 0) dbCat = names[0];
+    cbox.innerHTML = names.map(function(name){
+      var ico = (yearObj[name] && yearObj[name].icon) || '';
+      var img = /^(https?:)?\/\//i.test(ico) ? '<img src="'+escHtml(ico)+'" alt="" />' : '';
+      return '<span class="dby-cat'+(name===dbCat?' on':'')+'">'+img+escHtml(name)+'</span>';
+    }).join('');
+  };
   window.renderDby = function(){
-    var items = (APP_DB[dbCat] && (APP_DB[dbCat][dbYear] || APP_DB[dbCat]['2025'])) || [];
+    var catObj = (APP_DB[dbYear] || {})[dbCat] || { items: [] };
+    var items = catObj.items || [];
     var card = hfPhone.querySelector('.dby-card');
     var h3 = card.querySelector('h3');
-    if (h3) h3.textContent = dbYear + '年评分最高' + dbCat;
+    if (h3) h3.textContent = DB_TITLE_MID ? (dbYear + DB_TITLE_MID + dbCat) : (dbYear + ' · ' + dbCat);
     card.querySelector('ul').innerHTML = items.map(function(t, i){
       var cls = i === 0 ? 'top1' : (i === 1 ? 'top2' : (i === 2 ? 'top3' : ''));
       return '<li class="' + cls + '"><span class="rk">' + (i + 1) + '</span><span class="nm">' + escHtml(t) + '</span><span class="go">搜索 ›</span></li>';
@@ -2706,22 +2811,60 @@ on(document, 'click', function(e){
     var nm = li.querySelector('.nm');
     doSearch(nm ? nm.textContent.trim() : li.textContent.replace('★', '').trim(), curPlatform);
   });
-  nc('douban', [], function(r){
+  /* 把后端扁平数据灌进影视榜模板：按「年份 → 分类 → {items,icon}」组织，各年份的分类互不共享 */
+  function applyFilmData(r){
+    if (!r) return;
+    if (r.title || r.desc || r.eyebrow != null || r.tip != null) applyDoubanText(r.title, r.desc, r.eyebrow, r.tip);
+    if (r.titleMid != null) DB_TITLE_MID = r.titleMid || '';
     var arr = (r && r.data) || [];
-    if (!Array.isArray(arr) || !arr.length) return;
-    var next = {};
-    arr.forEach(function(cat){
-      var name = cat.category || '';
-      next[name] = next[name] || {};
-      (cat.items || []).forEach(function(it){
-        var y = String(it.year || '');
-        if (!y) return;
-        (next[name][y] = next[name][y] || []).push(it.title || '');
+    var byYear = {}, years = [];
+    arr.forEach(function(c){
+      var name = c.category || '';
+      if (!name) return;
+      var y = String(c.year || ((c.items && c.items[0] && c.items[0].year) || ''));
+      if (!y) return;
+      if (years.indexOf(y) < 0) years.push(y);
+      byYear[y] = byYear[y] || {};
+      var obj = byYear[y][name] = byYear[y][name] || { items: [], icon: '' };
+      if (c.icon) obj.icon = c.icon;
+      (c.items || []).forEach(function(it){
+        var t = (it && (it.title || it.kw)) || '';
+        if (t && obj.items.indexOf(t) < 0) obj.items.push(t);
       });
     });
-    APP_DB = next;
+    APP_DB = byYear;
+    var ybox = hfPhone.querySelector('.dby-years');
+    if (ybox && years.length) {
+      ybox.innerHTML = years.map(function(y,i){ return '<span class="dby-y'+(i===0?' on':'')+'">'+escHtml(y)+'</span>'; }).join('');
+      dbYear = years[0];
+    }
+    dbCat = '';
+    window.renderDbyCats();
     window.renderDby();
-  });
+  }
+
+  /* APP 工具页：按后台配置动态生成榜单入口 */
+  function renderFilmTools(pages){
+    var sec = document.getElementById('filmToolSec'), grid = document.getElementById('filmToolGrid');
+    if (!sec || !grid) return;
+    if (!Array.isArray(pages) || !pages.length) { sec.style.display = 'none'; return; }
+    sec.style.display = '';
+    grid.innerHTML = pages.map(function(p){
+      var slug = String(p.slug || '').replace(/"/g, '&quot;');
+      var title = escHtml(p.title || p.slug || '榜单');
+      var desc = escHtml(p.toolDesc || p.desc || '查看榜单');
+      return '<div class="tool-card" data-film-slug="'+slug+'"><div class="ti">'+title+'</div><div class="td">'+desc+'</div></div>';
+    }).join('');
+  }
+  /* 打开指定 slug 的榜单页（影视榜单页作为通用模板） */
+  function openFilmPage(slug){
+    if (!slug) return;
+    nc('film', [slug], function(r){
+      if (r && r.ok === false) { toast('榜单不存在或已被删除', toolPhone || hfPhone); return; }
+      applyFilmData(r);
+      openPage(7);
+    });
+  }
 
   var toolPhone = phones[8], fbPhone = phones[9];
   stop(document.getElementById('toolBack'), 'click', function(){ go(0); });
@@ -2729,6 +2872,8 @@ on(document, 'click', function(e){
     on(g, 'click', function(e){
       var c = e.target.closest('.tool-card');
       if (!c) return;
+      var slug = c.getAttribute('data-film-slug');
+      if (slug) { openFilmPage(slug); return; }
       var t = +c.dataset.tool || 0;
       if (t === 10) ghRender();
       if (t === 28) csLoad();
@@ -3413,7 +3558,6 @@ on(document, 'click', function(e){
           + '商品链接：' + (buyLink || link) + '\n'
           + '打开' + APP_NAME + 'APP，搜标题领券下单更划算！\n'
           + 'APP下载地址：' + (APP_DOWNLOAD_URL || '暂未配置');
-        if (APP_ICON) text += '\nAPP图标：' + APP_ICON;
         var ok = copyText(text);
         toast(ok ? '分享内容已复制，快去发给好友吧' : '复制失败，请重试', cpdPhone);
       }

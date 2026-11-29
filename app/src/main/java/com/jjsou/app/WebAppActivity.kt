@@ -35,8 +35,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-// Yandex Ads 激励视频广告单元 ID（后台创建：奖励广告）
-private const val REWARD_UNIT_ID = "R-M-20535370-1"
+// Yandex Ads 激励视频广告单元 ID（后台「APP 设置」可覆盖）
+private const val DEFAULT_REWARD_UNIT_ID = "R-M-20535370-1"
+private var rewardUnitId: String = DEFAULT_REWARD_UNIT_ID
 
 class WebAppActivity : AppCompatActivity() {
 
@@ -44,6 +45,21 @@ class WebAppActivity : AppCompatActivity() {
     private var schemeUri: String? = null
     private var rewardedAd: RewardedAd? = null
     private var rewardedAdLoader: RewardedAdLoader? = null
+    private lateinit var bridge: Bridge
+    private var pendingSave: Pair<String, String>? = null
+    private val reqStorage = 2001
+    private var sbColor: Int = android.graphics.Color.WHITE
+    private var sbLightIcons: Boolean = true
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == reqStorage) {
+            val p = pendingSave
+            pendingSave = null
+            val granted = grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (p != null) bridge.doSave(p.first, p.second, granted)
+        }
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -85,11 +101,11 @@ class WebAppActivity : AppCompatActivity() {
                 schemeUri = null
             }
         }
-        wv.addJavascriptInterface(Bridge(this), "Bridge")
+        bridge = Bridge(this)
+        wv.addJavascriptInterface(bridge, "Bridge")
         wv.loadUrl("file:///android_asset/app.html")
-        MobileAds.initialize(this) {}
-        // 预加载激励视频，首次点击时更流畅
-        preloadRewardedAd()
+        // SDK 7.x：初始化完成后再预加载激励视频，避免未初始化导致加载失败
+        MobileAds.initialize(this) { preloadRewardedAd() }
     }
 
     override fun onBackPressed() {
@@ -105,11 +121,14 @@ class WebAppActivity : AppCompatActivity() {
             rewardedAdLoader = RewardedAdLoader(this).apply {
                 setAdLoadListener(object : RewardedAdLoadListener {
                     override fun onAdLoaded(ad: RewardedAd) { rewardedAd = ad }
-                    override fun onAdFailedToLoad(e: AdRequestError) { rewardedAd = null }
+                    override fun onAdFailedToLoad(e: AdRequestError) {
+                        android.util.Log.w("JJSouAd", "预加载失败 ${e} unit=$rewardUnitId")
+                        rewardedAd = null
+                    }
                 })
             }
         }
-        val cfg = AdRequestConfiguration.Builder(REWARD_UNIT_ID).build()
+        val cfg = AdRequestConfiguration.Builder(rewardUnitId).build()
         rewardedAdLoader?.loadAd(cfg)
     }
 
@@ -130,6 +149,11 @@ class WebAppActivity : AppCompatActivity() {
         fun config(cb: String) {
             lifecycleScope.launch {
                 val c = Api.appConfig()
+                if (c.rewardUnitId.isNotBlank() && c.rewardUnitId != rewardUnitId) {
+                    rewardUnitId = c.rewardUnitId.trim()
+                    destroyRewardedAd()
+                    preloadRewardedAd()
+                }
                 val j = JSONObject().apply {
                     put("slogan", c.subtitle)
                     put("appName", c.appName)
@@ -170,6 +194,9 @@ class WebAppActivity : AppCompatActivity() {
                     c.platforms.forEach { platforms.put(it) }
                     put("platforms", platforms)
                     put("defaultPlatform", c.defaultPlatform)
+                    val filmArr = org.json.JSONArray()
+                    c.filmPages.forEach { filmArr.put(JSONObject().put("slug", it.slug).put("title", it.title).put("desc", it.desc).put("toolDesc", it.toolDesc)) }
+                    put("filmPages", filmArr)
                 }
                 call(cb, j.toString())
             }
@@ -416,6 +443,23 @@ class WebAppActivity : AppCompatActivity() {
             }
         }
 
+        /** 让状态栏配色跟随当前页面顶部背景色：color 为 #RRGGBB，lightIcons=true 表示深色图标 */
+        @JavascriptInterface
+        fun setStatusBar(color: String, lightIcons: Boolean) {
+            (ctx as? android.app.Activity)?.let { act ->
+                act.runOnUiThread {
+                    try {
+                        val c = android.graphics.Color.parseColor(color)
+                        sbColor = c
+                        sbLightIcons = lightIcons
+                        act.window.statusBarColor = c
+                        val ctrl = WindowInsetsControllerCompat(act.window, act.window.decorView)
+                        ctrl.isAppearanceLightStatusBars = lightIcons
+                    } catch (_: Exception) {}
+                }
+            }
+        }
+
         @JavascriptInterface
         fun immersive(on: Boolean) {
             (ctx as? android.app.Activity)?.let { act ->
@@ -434,8 +478,8 @@ class WebAppActivity : AppCompatActivity() {
                         act.window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
                         WindowCompat.setDecorFitsSystemWindows(act.window, true)
                         act.window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
-                        act.window.statusBarColor = android.graphics.Color.WHITE
-                        c.isAppearanceLightStatusBars = true
+                        act.window.statusBarColor = sbColor
+                        c.isAppearanceLightStatusBars = sbLightIcons
                         c.show(WindowInsetsCompat.Type.systemBars())
                     }
                 }
@@ -452,10 +496,12 @@ class WebAppActivity : AppCompatActivity() {
             }
         }
 
+        /** 按 slug 取指定榜单页数据（APP 工具页入口 → 通用影视榜单模板页） */
         @JavascriptInterface
-        fun douban(cb: String) {
+        fun film(slug: String, cb: String) {
             lifecycleScope.launch {
-                val j = Api.getRaw("https://www.jjsou.com/assets/json/douban.json") ?: "{}"
+                val enc = java.net.URLEncoder.encode(slug, "UTF-8")
+                val j = Api.getRaw("${Api.BASE_URL}/api/index.php?action=app.film&slug=$enc") ?: "{\"ok\":false}"
                 call(cb, j)
             }
         }
@@ -485,11 +531,12 @@ class WebAppActivity : AppCompatActivity() {
                             showRewarded(ad, cb)
                         }
                         override fun onAdFailedToLoad(e: AdRequestError) {
+                            android.util.Log.w("JJSouAd", "现场加载失败 ${e} unit=$rewardUnitId")
                             Toast.makeText(ctx, "暂无广告，已直接解锁", Toast.LENGTH_SHORT).show()
                             call(cb, "true")
                         }
                     })
-                    loader.loadAd(AdRequestConfiguration.Builder(REWARD_UNIT_ID).build())
+                    loader.loadAd(AdRequestConfiguration.Builder(rewardUnitId).build())
                 }
             }
         }
@@ -529,13 +576,33 @@ class WebAppActivity : AppCompatActivity() {
             }
         }
 
-        /** 保存图片到相册：支持 http(s) URL 与 data:image/...;base64,...（画板保存） */
-        @Suppress("DEPRECATION")
+        /** 保存图片到相册：先申请存储权限（Android 9 及以下），授权后再保存并提示结果 */
         @JavascriptInterface
         fun saveImage(url: String, cb: String) {
+            val needPerm = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q &&
+                androidx.core.content.ContextCompat.checkSelfPermission(
+                    ctx, android.Manifest.permission.WRITE_EXTERNAL_STORAGE
+                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (needPerm) {
+                pendingSave = Pair(url, cb)
+                androidx.core.app.ActivityCompat.requestPermissions(
+                    this@WebAppActivity,
+                    arrayOf(android.Manifest.permission.WRITE_EXTERNAL_STORAGE), reqStorage
+                )
+                return
+            }
+            doSave(url, cb, true)
+        }
+
+        /** 实际执行保存；granted=false 表示用户拒绝了存储权限 */
+        @Suppress("DEPRECATION")
+        fun doSave(url: String, cb: String, granted: Boolean) {
             lifecycleScope.launch(Dispatchers.IO) {
                 var ok = false
                 try {
+                    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q && !granted) {
+                        throw SecurityException("storage permission denied")
+                    }
                     val bytes = if (url.startsWith("data:image/", ignoreCase = true)) {
                         val comma = url.indexOf(',')
                         if (comma < 0) throw IllegalArgumentException("bad dataURL")
@@ -601,52 +668,50 @@ class WebAppActivity : AppCompatActivity() {
                 d.contains("vip") || disk.contains("唯品会") -> "com.vipshop.vip"
                 else -> ""
             }
+            val pm = ctx.packageManager
             if (pkg.isEmpty()) {
-                if (url.isNotEmpty()) {
+                if (url.isNotEmpty() && url.startsWith("http", ignoreCase = true)) {
                     return try {
                         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        Toast.makeText(ctx, "已用浏览器打开保存页", Toast.LENGTH_SHORT).show()
                         true
-                    } catch (e: Exception) {
-                        Toast.makeText(ctx, "暂不支持打开该网盘", Toast.LENGTH_SHORT).show()
-                        false
-                    }
+                    } catch (_: Exception) { false }
                 }
-                Toast.makeText(ctx, "暂不支持打开该网盘 APP", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, "暂不支持打开该应用", Toast.LENGTH_SHORT).show()
                 return false
             }
-            return try {
-                val pm = ctx.packageManager
-                val launch = pm.getLaunchIntentForPackage(pkg)
-                val intent: Intent
-                if (url.isNotEmpty()) {
-                    intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                    intent.addCategory(Intent.CATEGORY_BROWSABLE)
-                    if (!disk.contains("光鸭")) intent.setPackage(pkg)
-                    if (intent.resolveActivity(pm) != null) {
-                        Toast.makeText(ctx, "正在打开 $disk", Toast.LENGTH_SHORT).show()
-                    } else {
-                        intent.setPackage(null)
-                        Toast.makeText(ctx, "未安装 $disk，已用浏览器打开", Toast.LENGTH_SHORT).show()
+            val launch = try { pm.getLaunchIntentForPackage(pkg) } catch (_: Exception) { null }
+            // 1) 目标 APP 能解析该链接时，用深度链接直达对应页面
+            if (url.isNotEmpty()) {
+                try {
+                    val deep = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                        .addCategory(Intent.CATEGORY_BROWSABLE)
+                        .setPackage(pkg)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    if (deep.resolveActivity(pm) != null) {
+                        ctx.startActivity(deep)
+                        return true
                     }
-                } else {
-                    intent = launch ?: Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg"))
-                }
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                ctx.startActivity(intent)
+                } catch (_: Exception) {}
+            }
+            // 2) 兜底：直接拉起 APP 主界面，保证「打开 APP」一定成功
+            if (launch != null) {
+                return try {
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    ctx.startActivity(launch)
+                    true
+                } catch (_: Exception) { false }
+            }
+            // 3) 未安装：跳应用市场
+            return try {
+                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 true
-            } catch (e: Exception) {
-                if (url.isNotEmpty()) {
+            } catch (_: Exception) {
+                if (url.startsWith("http", ignoreCase = true)) {
                     try {
                         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         true
-                    } catch (e2: Exception) {
-                        false
-                    }
-                } else {
-                    Toast.makeText(ctx, "未安装对应网盘 APP", Toast.LENGTH_SHORT).show()
-                    false
-                }
+                    } catch (_: Exception) { false }
+                } else false
             }
         }
 
