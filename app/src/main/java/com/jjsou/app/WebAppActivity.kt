@@ -50,6 +50,8 @@ class WebAppActivity : AppCompatActivity() {
     private val reqStorage = 2001
     private var sbColor: Int = android.graphics.Color.WHITE
     private var sbLightIcons: Boolean = true
+    private var cachedConfigJson: String = ""
+    private val configPrefs by lazy { getSharedPreferences("jjsou_config_cache", Context.MODE_PRIVATE) }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
@@ -102,10 +104,14 @@ class WebAppActivity : AppCompatActivity() {
             }
         }
         bridge = Bridge(this)
+        cachedConfigJson = try { configPrefs.getString("json", "") ?: "" } catch (_: Exception) { "" }
         wv.addJavascriptInterface(bridge, "Bridge")
         wv.loadUrl("file:///android_asset/app.html")
         // SDK 7.x：初始化完成后再预加载激励视频，避免未初始化导致加载失败
-        MobileAds.initialize(this) { preloadRewardedAd() }
+        MobileAds.initialize(this) {
+            preloadRewardedAd()
+            bridge.preloadConfig()
+        }
     }
 
     override fun onBackPressed() {
@@ -146,61 +152,88 @@ class WebAppActivity : AppCompatActivity() {
 
     inner class Bridge(private val ctx: Context) {
         @JavascriptInterface
+        fun configCached(): String = cachedConfigJson
+
+        fun preloadConfig() {
+            lifecycleScope.launch {
+                try {
+                    val c = Api.appConfig()
+                    applyRewardConfig(c)
+                    saveConfigJson(buildConfigJson(c).toString())
+                } catch (e: Exception) {
+                    android.util.Log.w("JJSouConfig", "预加载失败 ${e.message}")
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun config(cb: String) {
             lifecycleScope.launch {
                 val c = Api.appConfig()
-                if (c.rewardUnitId.isNotBlank() && c.rewardUnitId != rewardUnitId) {
-                    rewardUnitId = c.rewardUnitId.trim()
-                    destroyRewardedAd()
-                    preloadRewardedAd()
-                }
-                val j = JSONObject().apply {
-                    put("slogan", c.subtitle)
-                    put("appName", c.appName)
-                    put("appIcon", c.appIcon)
-                    put("cmsCid", c.cmsCid)
-                    put("hdk", c.hdk)
-                    put("tbPid", c.tbPid)
-                    put("tbName", c.tbName)
-                    put("jdUnion", c.jdUnion)
-                    put("pddPid", c.pddPid)
-                    put("vipPid", c.vipPid)
-                    put("tbSearchPid", c.tbSearchPid)
-                    put("feedbackKey", c.feedbackKey)
-                    put("downloadUrl", c.downloadUrl)
-                    put("searchPlaceholder", c.searchPlaceholder)
-                    put("resultPlaceholder", c.searchPlaceholder)
-                    put("serverVersionCode", c.versionCode)
-                    put("serverVersionName", c.versionName)
-                    put("updateDesc", c.updateDesc)
-                    put("appVersionCode", com.jjsou.app.BuildConfig.VERSION_CODE)
-                    put("appVersionName", com.jjsou.app.BuildConfig.VERSION_NAME)
-                    put("hotTitle", c.hotTitle)
-                    val tabsArr = org.json.JSONArray()
-                    c.tabs.forEach { tabsArr.put(JSONObject().put("name", it.name).put("icon", it.icon)) }
-                    put("tabs", tabsArr)
-                    val cardsArr = org.json.JSONArray()
-                    c.hotCards.forEach { cardsArr.put(JSONObject().put("title", it.title).put("desc", it.desc).put("action", it.action)) }
-                    put("hotCards", cardsArr)
-                    val hotListArr = org.json.JSONArray()
-                    c.hotList.forEach { hotListArr.put(JSONObject().put("keyword", it.keyword).put("cnt", it.cnt)) }
-                    put("hotList", hotListArr)
-                    val arr = org.json.JSONArray()
-                    c.hotWords.forEach { arr.put(JSONObject().put("title", it.title).put("kw", it.kw)) }
-                    put("hotWords", arr)
-                    val foods = org.json.JSONArray()
-                    c.eatFoods.forEach { foods.put(it) }
-                    put("eatFoods", foods)
-                    val platforms = org.json.JSONArray()
-                    c.platforms.forEach { platforms.put(it) }
-                    put("platforms", platforms)
-                    put("defaultPlatform", c.defaultPlatform)
-                    val filmArr = org.json.JSONArray()
-                    c.filmPages.forEach { filmArr.put(JSONObject().put("slug", it.slug).put("title", it.title).put("desc", it.desc).put("toolDesc", it.toolDesc)) }
-                    put("filmPages", filmArr)
-                }
-                call(cb, j.toString())
+                applyRewardConfig(c)
+                val json = buildConfigJson(c).toString()
+                saveConfigJson(json)
+                call(cb, json)
             }
+        }
+
+        private fun applyRewardConfig(c: AppConfig) {
+            if (c.rewardUnitId.isNotBlank() && c.rewardUnitId != rewardUnitId) {
+                rewardUnitId = c.rewardUnitId.trim()
+                destroyRewardedAd()
+                preloadRewardedAd()
+            }
+        }
+
+        private fun saveConfigJson(json: String) {
+            cachedConfigJson = json
+            try { configPrefs.edit().putString("json", json).apply() } catch (_: Exception) {}
+        }
+
+        private fun buildConfigJson(c: AppConfig): JSONObject = JSONObject().apply {
+            put("slogan", c.subtitle)
+            put("appName", c.appName)
+            put("appIcon", c.appIcon)
+            put("cmsCid", c.cmsCid)
+            put("hdk", c.hdk)
+            put("tbPid", c.tbPid)
+            put("tbName", c.tbName)
+            put("jdUnion", c.jdUnion)
+            put("pddPid", c.pddPid)
+            put("vipPid", c.vipPid)
+            put("tbSearchPid", c.tbSearchPid)
+            put("feedbackKey", c.feedbackKey)
+            put("downloadUrl", c.downloadUrl)
+            put("searchPlaceholder", c.searchPlaceholder)
+            put("resultPlaceholder", c.searchPlaceholder)
+            put("serverVersionCode", c.versionCode)
+            put("serverVersionName", c.versionName)
+            put("updateDesc", c.updateDesc)
+            put("appVersionCode", com.jjsou.app.BuildConfig.VERSION_CODE)
+            put("appVersionName", com.jjsou.app.BuildConfig.VERSION_NAME)
+            put("hotTitle", c.hotTitle)
+            val tabsArr = org.json.JSONArray()
+            c.tabs.forEach { tabsArr.put(JSONObject().put("name", it.name).put("icon", it.icon)) }
+            put("tabs", tabsArr)
+            val cardsArr = org.json.JSONArray()
+            c.hotCards.forEach { cardsArr.put(JSONObject().put("title", it.title).put("desc", it.desc).put("action", it.action)) }
+            put("hotCards", cardsArr)
+            val hotListArr = org.json.JSONArray()
+            c.hotList.forEach { hotListArr.put(JSONObject().put("keyword", it.keyword).put("cnt", it.cnt)) }
+            put("hotList", hotListArr)
+            val arr = org.json.JSONArray()
+            c.hotWords.forEach { arr.put(JSONObject().put("title", it.title).put("kw", it.kw)) }
+            put("hotWords", arr)
+            val foods = org.json.JSONArray()
+            c.eatFoods.forEach { foods.put(it) }
+            put("eatFoods", foods)
+            val platforms = org.json.JSONArray()
+            c.platforms.forEach { platforms.put(it) }
+            put("platforms", platforms)
+            put("defaultPlatform", c.defaultPlatform)
+            val filmArr = org.json.JSONArray()
+            c.filmPages.forEach { filmArr.put(JSONObject().put("slug", it.slug).put("title", it.title).put("desc", it.desc).put("toolDesc", it.toolDesc)) }
+            put("filmPages", filmArr)
         }
 
         @JavascriptInterface
@@ -665,57 +698,90 @@ class WebAppActivity : AppCompatActivity() {
             }
         }
 
+        /**
+         * 唤起 APP。全部在 UI 线程执行，结果通过 cb 同步给 H5（true=已唤起，false=失败需 H5 回退浏览器）。
+         * - 电商/外卖：url 是 scheme（taobao:// / openapp.jdmobile:// / pinduoduo:// / vipshop://），
+         *   先按 scheme 匹配；匹配不到再用已知包名显式拉起对应 APP 主页。
+         * - 网盘：url 是 https 分享链接，先用网盘 APP 的深链 scheme 唤起并带上链接；
+         *   拉不起 APP 则回退浏览器打开分享页。
+         */
         @JavascriptInterface
-        fun openApp(disk: String, url: String): Boolean {
-            val d = disk.lowercase()
-            // 电商/外卖类：传进来的是 APP scheme（taobao:// / openapp.jdmobile:// / pinduoduo:// 等），
-            // 必须原样 ACTION_VIEW，不能用 setPackage 强塞，否则 resolveActivity 常为 null。
-            val isEcom = d.contains("taobao") || disk.contains("淘宝") || disk.contains("闪购") ||
-                d.contains("jd") || d.contains("jingdong") || disk.contains("京东") ||
-                d.contains("pdd") || d.contains("pinduoduo") || disk.contains("拼多多") ||
-                d.contains("vip") || disk.contains("唯品会") ||
-                disk.contains("美团") || d.contains("meituan") || d.contains("waimai")
-            if (isEcom && url.isNotEmpty()) {
-                // 自定义 scheme 交给系统匹配对应 APP（ncr 同步调用，必须在此线程同步返回）
-                return try {
-                    val i = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        .addCategory(Intent.CATEGORY_BROWSABLE)
-                    ctx.startActivity(i)
-                    true
-                } catch (_: Exception) { false }
-            }
-            // 网盘类：url 是 https 网页分享链接，网盘 APP 不声明处理这类链接，
-            // 直接浏览器打开最可靠（分享页本身会引导"打开 APP 保存"）。
-            if (url.isNotEmpty() && url.startsWith("http", ignoreCase = true)) {
-                return try {
-                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    true
-                } catch (_: Exception) { false }
-            }
-            // 其它（无链接）：尝试拉起 APP 主界面
-            val pkg = when {
-                disk.contains("百度") || d.contains("baidu") -> "com.baidu.netdisk"
-                disk.contains("夸克") || d.contains("quark") -> "com.quark.browser"
-                d.contains("uc") -> "com.UCMobile"
-                disk.contains("迅雷") || d.contains("xunlei") -> "com.xunlei.downloadprovider"
-                disk.contains("光鸭") || d.contains("guangya") -> "com.guangshanyun.pan"
-                d.contains("115") -> "com.yyw.wangpan"
-                d.contains("123") -> "com.mfcloudcalculate.networkdisk"
-                disk.contains("天翼") || d.contains("ecloud") -> "com.cn21.ecloud"
-                disk.contains("移动") || d.contains("mcloud") -> "com.chinamobile.mcloud"
-                else -> ""
-            }
-            if (pkg.isEmpty()) return false
-            return try {
-                val launch = ctx.packageManager.getLaunchIntentForPackage(pkg)
-                if (launch != null) {
-                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    ctx.startActivity(launch)
-                } else {
-                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        fun openApp(disk: String, url: String, cb: String) {
+            val act = ctx as? android.app.Activity
+            if (act == null) { call(cb, "false"); return }
+            act.runOnUiThread {
+                var done = false
+                fun finish(ok: Boolean) { if (!done) { done = true; call(cb, if (ok) "true" else "false") } }
+                val d = disk.lowercase()
+                // 平台 → 包名 / 唤起 scheme
+                val (pkg, homeScheme) = when {
+                    disk.contains("淘宝") || disk.contains("闪购") || d.contains("taobao") ->
+                        Pair("com.taobao.taobao", "taobao://")
+                    disk.contains("京东") || d.contains("jd") || d.contains("jingdong") ->
+                        Pair("com.jingdong.app.mall", "openapp.jdmobile://")
+                    disk.contains("拼多多") || d.contains("pdd") || d.contains("pinduoduo") ->
+                        Pair("com.xunmeng.pinduoduo", "pinduoduo://")
+                    disk.contains("唯品会") || d.contains("vip") ->
+                        Pair("com.vipshop.vip", "vipshop://")
+                    disk.contains("美团") || d.contains("meituan") || d.contains("waimai") ->
+                        Pair("com.meituan.waimai", "openapp.jdmobile://")
+                    disk.contains("百度") || d.contains("baidu") ->
+                        Pair("com.baidu.netdisk", "baiduboxapp://")
+                    disk.contains("夸克") || d.contains("quark") ->
+                        Pair("com.quark.browser", "quark://")
+                    d.contains("uc") -> Pair("com.UCMobile", "uc://")
+                    disk.contains("迅雷") || d.contains("xunlei") ->
+                        Pair("com.xunlei.downloadprovider", "xunlei://")
+                    else -> Pair("", "")
                 }
-                true
-            } catch (_: Exception) { false }
+                val pm = act.packageManager
+                val installed = pkg.isNotEmpty() && try {
+                    pm.getPackageInfo(pkg, 0); true
+                } catch (_: Exception) { false }
+
+                fun tryStart(intent: Intent): Boolean = try {
+                    if (intent.resolveActivity(pm) != null) { act.startActivity(intent); true } else false
+                } catch (_: Exception) { false }
+
+                // 1) 已有 scheme（电商转链生成的深链）：原样打开
+                if (url.isNotEmpty() && !url.startsWith("http", ignoreCase = true)) {
+                    val i = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                        .addCategory(Intent.CATEGORY_BROWSABLE)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    if (tryStart(i)) { finish(true); return@runOnUiThread }
+                }
+                // 2) 已安装：显式 setPackage 拉起该 APP（最稳，避开 scheme 匹配歧义）
+                if (installed && url.isNotEmpty()) {
+                    val i = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                        .addCategory(Intent.CATEGORY_BROWSABLE)
+                        .setPackage(pkg)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    if (tryStart(i)) { finish(true); return@runOnUiThread }
+                    // scheme 打不开就拉 APP 主页
+                    pm.getLaunchIntentForPackage(pkg)?.let {
+                        it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        if (tryStart(it)) { finish(true); return@runOnUiThread }
+                    }
+                }
+                // 3) 未安装但有主页 scheme：试用 scheme 唤起
+                if (!installed && homeScheme.isNotEmpty()) {
+                    val i = Intent(Intent.ACTION_VIEW, Uri.parse(homeScheme))
+                        .addCategory(Intent.CATEGORY_BROWSABLE)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    if (tryStart(i)) { finish(true); return@runOnUiThread }
+                }
+                // 4) 都没有：回退浏览器打开网页链接；无网页链接则跳应用市场
+                if (url.startsWith("http", ignoreCase = true)) {
+                    val i = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                        .addCategory(Intent.CATEGORY_BROWSABLE)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    finish(tryStart(i))
+                } else if (pkg.isNotEmpty()) {
+                    val i = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg"))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    finish(tryStart(i))
+                } else finish(false)
+            }
         }
 
         private fun esc(s: String) = s.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n")
