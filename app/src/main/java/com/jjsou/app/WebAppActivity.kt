@@ -162,12 +162,10 @@ class WebAppActivity : AppCompatActivity() {
                     put("hdk", c.hdk)
                     put("tbPid", c.tbPid)
                     put("tbName", c.tbName)
-                    put("tbRid", c.tbRid)
                     put("jdUnion", c.jdUnion)
                     put("pddPid", c.pddPid)
                     put("vipPid", c.vipPid)
                     put("tbSearchPid", c.tbSearchPid)
-                    put("hdkVip", c.hdkVip)
                     put("feedbackKey", c.feedbackKey)
                     put("downloadUrl", c.downloadUrl)
                     put("searchPlaceholder", c.searchPlaceholder)
@@ -178,6 +176,9 @@ class WebAppActivity : AppCompatActivity() {
                     put("appVersionCode", com.jjsou.app.BuildConfig.VERSION_CODE)
                     put("appVersionName", com.jjsou.app.BuildConfig.VERSION_NAME)
                     put("hotTitle", c.hotTitle)
+                    val tabsArr = org.json.JSONArray()
+                    c.tabs.forEach { tabsArr.put(JSONObject().put("name", it.name).put("icon", it.icon)) }
+                    put("tabs", tabsArr)
                     val cardsArr = org.json.JSONArray()
                     c.hotCards.forEach { cardsArr.put(JSONObject().put("title", it.title).put("desc", it.desc).put("action", it.action)) }
                     put("hotCards", cardsArr)
@@ -517,26 +518,42 @@ class WebAppActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun watchAd(cb: String) {
-            // 激励视频：优先展示已预加载的广告；没有则现场加载，加载成功即展示，失败才放行。
+            val unit = rewardUnitId
+            if (unit.isBlank()) {
+                runOnUiThread { Toast.makeText(ctx, "未配置广告单元，已解锁", Toast.LENGTH_SHORT).show() }
+                call(cb, "true")
+                return
+            }
+            // 激励视频：优先展示已预加载的广告；没有则现场加载，成功即展示，失败/超时放行。
             this@WebAppActivity.runOnUiThread {
                 val ready = rewardedAd
                 if (ready != null) {
                     showRewarded(ready, cb)
                 } else {
                     Toast.makeText(ctx, "广告加载中，请稍候", Toast.LENGTH_SHORT).show()
+                    var settled = false
+                    val finish: (String) -> Unit = { msg ->
+                        if (!settled) {
+                            settled = true
+                            if (msg.isNotEmpty()) Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                            call(cb, "true")
+                        }
+                    }
+                    // 超时兜底：SDK 既不成功也不回调时，保证点击后一定有反馈
+                    wv.postDelayed({ finish("广告加载超时，已直接解锁") }, 7000)
                     val loader = RewardedAdLoader(this@WebAppActivity).also { rewardedAdLoader = it }
                     loader.setAdLoadListener(object : RewardedAdLoadListener {
                         override fun onAdLoaded(ad: RewardedAd) {
                             rewardedAd = ad
-                            showRewarded(ad, cb)
+                            if (!settled) { settled = true; showRewarded(ad, cb) }
                         }
                         override fun onAdFailedToLoad(e: AdRequestError) {
-                            android.util.Log.w("JJSouAd", "现场加载失败 ${e} unit=$rewardUnitId")
-                            Toast.makeText(ctx, "暂无广告，已直接解锁", Toast.LENGTH_SHORT).show()
-                            call(cb, "true")
+                            android.util.Log.w("JJSouAd", "现场加载失败 ${e} unit=$unit")
+                            finish("暂无广告，已直接解锁")
                         }
                     })
-                    loader.loadAd(AdRequestConfiguration.Builder(rewardUnitId).build())
+                    try { loader.loadAd(AdRequestConfiguration.Builder(unit).build()) }
+                    catch (e: Exception) { finish("广告加载失败，已直接解锁") }
                 }
             }
         }
@@ -651,6 +668,31 @@ class WebAppActivity : AppCompatActivity() {
         @JavascriptInterface
         fun openApp(disk: String, url: String): Boolean {
             val d = disk.lowercase()
+            // 电商/外卖类：传进来的是 APP scheme（taobao:// / openapp.jdmobile:// / pinduoduo:// 等），
+            // 必须原样 ACTION_VIEW，不能用 setPackage 强塞，否则 resolveActivity 常为 null。
+            val isEcom = d.contains("taobao") || disk.contains("淘宝") || disk.contains("闪购") ||
+                d.contains("jd") || d.contains("jingdong") || disk.contains("京东") ||
+                d.contains("pdd") || d.contains("pinduoduo") || disk.contains("拼多多") ||
+                d.contains("vip") || disk.contains("唯品会") ||
+                disk.contains("美团") || d.contains("meituan") || d.contains("waimai")
+            if (isEcom && url.isNotEmpty()) {
+                // 自定义 scheme 交给系统匹配对应 APP（ncr 同步调用，必须在此线程同步返回）
+                return try {
+                    val i = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        .addCategory(Intent.CATEGORY_BROWSABLE)
+                    ctx.startActivity(i)
+                    true
+                } catch (_: Exception) { false }
+            }
+            // 网盘类：url 是 https 网页分享链接，网盘 APP 不声明处理这类链接，
+            // 直接浏览器打开最可靠（分享页本身会引导"打开 APP 保存"）。
+            if (url.isNotEmpty() && url.startsWith("http", ignoreCase = true)) {
+                return try {
+                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    true
+                } catch (_: Exception) { false }
+            }
+            // 其它（无链接）：尝试拉起 APP 主界面
             val pkg = when {
                 disk.contains("百度") || d.contains("baidu") -> "com.baidu.netdisk"
                 disk.contains("夸克") || d.contains("quark") -> "com.quark.browser"
@@ -661,58 +703,19 @@ class WebAppActivity : AppCompatActivity() {
                 d.contains("123") -> "com.mfcloudcalculate.networkdisk"
                 disk.contains("天翼") || d.contains("ecloud") -> "com.cn21.ecloud"
                 disk.contains("移动") || d.contains("mcloud") -> "com.chinamobile.mcloud"
-                disk.contains("美团") || d.contains("meituan") || d.contains("waimai") -> "com.meituan.waimai"
-                d.contains("taobao") || disk.contains("淘宝") || disk.contains("闪购") -> "com.taobao.taobao"
-                d.contains("jd") || d.contains("jingdong") || disk.contains("京东") -> "com.jingdong.app.mall"
-                d.contains("pdd") || d.contains("pinduoduo") || disk.contains("拼多多") -> "com.xunmeng.pinduoduo"
-                d.contains("vip") || disk.contains("唯品会") -> "com.vipshop.vip"
                 else -> ""
             }
-            val pm = ctx.packageManager
-            if (pkg.isEmpty()) {
-                if (url.isNotEmpty() && url.startsWith("http", ignoreCase = true)) {
-                    return try {
-                        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        true
-                    } catch (_: Exception) { false }
-                }
-                Toast.makeText(ctx, "暂不支持打开该应用", Toast.LENGTH_SHORT).show()
-                return false
-            }
-            val launch = try { pm.getLaunchIntentForPackage(pkg) } catch (_: Exception) { null }
-            // 1) 目标 APP 能解析该链接时，用深度链接直达对应页面
-            if (url.isNotEmpty()) {
-                try {
-                    val deep = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                        .addCategory(Intent.CATEGORY_BROWSABLE)
-                        .setPackage(pkg)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    if (deep.resolveActivity(pm) != null) {
-                        ctx.startActivity(deep)
-                        return true
-                    }
-                } catch (_: Exception) {}
-            }
-            // 2) 兜底：直接拉起 APP 主界面，保证「打开 APP」一定成功
-            if (launch != null) {
-                return try {
+            if (pkg.isEmpty()) return false
+            return try {
+                val launch = ctx.packageManager.getLaunchIntentForPackage(pkg)
+                if (launch != null) {
                     launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     ctx.startActivity(launch)
-                    true
-                } catch (_: Exception) { false }
-            }
-            // 3) 未安装：跳应用市场
-            return try {
-                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } else {
+                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
                 true
-            } catch (_: Exception) {
-                if (url.startsWith("http", ignoreCase = true)) {
-                    try {
-                        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        true
-                    } catch (_: Exception) { false }
-                } else false
-            }
+            } catch (_: Exception) { false }
         }
 
         private fun esc(s: String) = s.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n")

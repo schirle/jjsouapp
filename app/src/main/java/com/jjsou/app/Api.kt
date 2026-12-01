@@ -14,6 +14,7 @@ data class HotWord(val title: String, val kw: String)
 data class HotCard(val title: String, val desc: String, val action: String)
 data class HotItem(val keyword: String, val cnt: Int)
 data class FilmPage(val slug: String, val title: String, val desc: String, val toolDesc: String = "")
+data class TabItem(val name: String = "", val icon: String = "")
 data class AppConfig(
     val greeting: String = "找资源，就用勾勾盘搜",
     val appName: String = "勾勾盘搜",
@@ -22,12 +23,11 @@ data class AppConfig(
     val hdk: String = "61ECF643D43A",
     val tbPid: String = "mm_117725994_46178519_114488000127",
     val tbName: String = "邓学松tb",
-    val tbRid: String = "",
     val jdUnion: String = "1000212725",
     val pddPid: String = "38955450_276891479",
     val vipPid: String = "vipshop",
     val tbSearchPid: String = "mm_117725994_46178519_110927650171",
-    val hdkVip: String = "6F435D0B7DFC",
+    val tabs: List<TabItem> = emptyList(),
     val subtitle: String = "聚合全网公开网盘资源，一键搜索直达",
     val hotTitle: String = "热门资源",
     val hotCards: List<HotCard> = emptyList(),
@@ -296,6 +296,14 @@ object Api {
                     if (v.isNotEmpty()) foods.add(v)
                 }
             }
+            val tabsArr = j.optJSONArray("tabs")
+            val tabs = mutableListOf<TabItem>()
+            if (tabsArr != null) {
+                for (i in 0 until tabsArr.length()) {
+                    val o = tabsArr.optJSONObject(i) ?: continue
+                    tabs.add(TabItem(o.optString("name", ""), o.optString("icon", "")))
+                }
+            }
             val platformsArr = j.optJSONArray("platforms")
             val platforms = mutableListOf<String>()
             if (platformsArr != null) {
@@ -312,12 +320,11 @@ object Api {
                 hdk = j.optString("hdk", "61ECF643D43A"),
                 tbPid = j.optString("tbPid", "mm_117725994_46178519_114488000127"),
                 tbName = j.optString("tbName", "邓学松tb"),
-                tbRid = j.optString("tbRid", ""),
                 jdUnion = j.optString("jdUnion", "1000212725"),
                 pddPid = j.optString("pddPid", "38955450_276891479"),
                 vipPid = j.optString("vipPid", "vipshop"),
                 tbSearchPid = j.optString("tbSearchPid", "mm_117725994_46178519_110927650171"),
-                hdkVip = j.optString("hdkVip", "6F435D0B7DFC"),
+                tabs = tabs,
                 subtitle = j.optString("subtitle", "聚合全网公开网盘资源，一键搜索直达"),
                 hotTitle = j.optString("hotTitle", "热门资源"),
                 hotCards = cards,
