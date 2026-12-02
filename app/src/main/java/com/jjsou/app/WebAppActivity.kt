@@ -154,12 +154,21 @@ class WebAppActivity : AppCompatActivity() {
             val seconds = (sp?.optInt("seconds", 3) ?: 3).coerceIn(1, 10)
             val root = window.decorView as ViewGroup
             val box = FrameLayout(this).apply { setBackgroundColor(android.graphics.Color.WHITE) }
-            val iv = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
-            iv.setImageResource(R.mipmap.ic_launcher)
-            box.addView(iv, FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             val sid = resources.getIdentifier("status_bar_height", "dimen", "android")
             val statusH = if (sid > 0) resources.getDimensionPixelSize(sid) else 0
+            val hasImage = image.startsWith("http", ignoreCase = true)
+            val iconSize = (130 * resources.displayMetrics.density).toInt()
+            val iv = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
+            iv.setImageResource(R.mipmap.ic_launcher)
+            val ivLp = if (hasImage) {
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+                ).apply { setMargins(0, statusH, 0, 0) }
+            } else {
+                FrameLayout.LayoutParams(iconSize, iconSize, android.view.Gravity.CENTER)
+                    .apply { setMargins(0, statusH, 0, 0) }
+            }
+            box.addView(iv, ivLp)
             val skip = android.widget.TextView(this).apply {
                 text = "跳过"
                 setTextColor(android.graphics.Color.WHITE)
@@ -176,7 +185,7 @@ class WebAppActivity : AppCompatActivity() {
             root.addView(box, FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             splashView = box
-            if (image.startsWith("http", ignoreCase = true)) {
+            if (hasImage) {
                 lifecycleScope.launch(Dispatchers.IO) {
                     try {
                         val bmp = java.net.URL(image).openStream().use { android.graphics.BitmapFactory.decodeStream(it) }
@@ -227,10 +236,9 @@ class WebAppActivity : AppCompatActivity() {
             val root = window.decorView as ViewGroup
             val sid = resources.getIdentifier("status_bar_height", "dimen", "android")
             val statusH = if (sid > 0) resources.getDimensionPixelSize(sid) else 0
-            val tabH = (56 * resources.displayMetrics.density).toInt()
             val lp = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-            ).apply { setMargins(0, statusH, 0, tabH) }
+            ).apply { setMargins(0, statusH, 0, 0) }
             root.addView(web, lp)
             inAppWeb = web
             web.loadUrl(url)

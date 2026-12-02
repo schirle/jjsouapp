@@ -419,6 +419,8 @@
   .cpse-load-bar.err{color:#F4512F;cursor:pointer}
   .cpse-load-bar.done{color:#B5B9C2}
   @keyframes cpseSpin{to{transform:rotate(360deg)}}
+  .cpse-list.cpse-swap{animation:cpseSwap .22s ease-out}
+  @keyframes cpseSwap{from{opacity:.35;transform:translateX(var(--cpse-dir,16px))}to{opacity:1;transform:translateX(0)}}
   /* 商品信息页 */
   #cpdPhone{--cpd:#FF5000;background:#F6F7F9}
   #cpdPhone .cpd-wrap{flex:1;overflow-y:auto;background:#F6F7F9;padding:0 10px 12px}
@@ -534,44 +536,40 @@
   .db-info .star{color:#F59E0B;font-size:10px;margin-top:5px}
   .db-info .score{color:#05A15E;font-size:12px;font-weight:800;margin-top:auto}
   .db-info .score small{color:#94A3B8;font-size:9.5px;font-weight:400;margin-left:4px}
-  /* 豆瓣年度榜单 */
-  .dby-tip{text-align:center;font-size:10.5px;color:#94A3B8;line-height:1.5;padding:14px 8px 22px}
-  .dby-tip::before{content:'✦';color:#8B5CF6;margin-right:5px}
-  .dby-hero{margin:0 16px 12px;padding:26px 18px 22px;text-align:center;border-radius:22px;background:#fff;color:#0F172A;position:relative;overflow:hidden;flex:none}
-  .dby-hero .eyebrow{position:relative;z-index:1;display:inline-block;font-size:9px;font-weight:800;letter-spacing:2.4px;color:#8B5CF6;padding:4px 10px;border-radius:999px;background:#F5F3FF;border:1px solid #EDE9FE}
-  .dby-hero .t{font-size:23px;font-weight:900;letter-spacing:-.3px;position:relative;z-index:1;margin-top:8px;background:linear-gradient(100deg,#4F46E5,#8B5CF6,#EC4899);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .dby-hero .s{font-size:11px;color:#94A3B8;margin-top:6px;position:relative;z-index:1}
-  .dby-years-wrap{position:relative;margin:0 16px 8px;padding:0;background:none;border:0;border-radius:0}
+  /* 自定义榜单 */
+  .dby-tip{text-align:center;font-size:10px;color:#B0B0B0;padding:12px 0 20px}
+  .dby-hero{margin:0 16px 10px;padding:18px 16px 16px;text-align:center;color:#1E3A8A;background:transparent;border:0;border-radius:0;flex:none}
+  .dby-hero .eyebrow{display:inline-block;font-size:9px;font-weight:700;letter-spacing:2px;color:#2563EB;background:#DBEAFE;border-radius:999px;padding:4px 11px;margin-bottom:9px}
+  .dby-hero .t{font-size:20px;font-weight:800;letter-spacing:.3px;color:#1E3A8A}
+  .dby-hero .s{font-size:11.5px;color:#64748B;margin-top:5px}
+  .dby-years-wrap{margin:0 16px;padding:8px 14px;background:#F7F8FA;border:1px solid #ECEEF1;border-radius:12px 12px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
   .dby-years-wrap.hidden{display:none}
-  .dby-years{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+  .dby-years{display:flex;gap:24px;overflow-x:auto;white-space:nowrap;flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
   .dby-years::-webkit-scrollbar{display:none}
-  .dby-y{flex:none;font-size:12px;font-weight:600;padding:7px 14px;border:1px solid #E2E8F0;background:#fff;color:#64748B;border-radius:999px;cursor:pointer;box-shadow:none;transition:transform .15s,background .15s,color .15s}
-  .dby-y:active{transform:scale(.96)}
-  .dby-y.on{background:#0F172A;border-color:#0F172A;color:#fff;box-shadow:none}
-  .dby-cats{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px;flex:none}
-  .dby-cat{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border:1px solid #E2E8F0;border-radius:999px;background:#fff;color:#475569;font-size:11.5px;font-weight:600;cursor:pointer;box-shadow:none;transition:transform .15s,border-color .15s,background .15s,color .15s}
-  .dby-cat:active{transform:scale(.96)}
-  .dby-cat img{width:16px;height:16px;display:block;padding:0;box-sizing:content-box;border-radius:0;background:none;object-fit:contain}
-  .dby-cat .ci{width:16px;height:16px;display:flex;align-items:center;justify-content:center;border-radius:0;background:none;color:#64748B;font-size:12px;font-weight:700}
-  .dby-cat:nth-child(n) img{background:none}
-  .dby-cat.on{border-color:#0F172A;background:#0F172A;color:#fff;box-shadow:none}
-  .dby-cat.on img{filter:brightness(0) invert(1)}
-  .dby-cat.on .ci{color:#fff}
-  .dby-list{flex:1;overflow-y:auto;padding:2px 16px 20px;background:linear-gradient(180deg,#F8FAFE,#fff)}
-  .dby-card{position:relative;overflow:hidden;background:#fff;border:1px solid #EDF0F8;border-radius:20px;padding:16px 15px 12px;box-shadow:0 10px 26px rgba(64,84,140,.08);margin-bottom:12px}
-  .dby-card-h{display:flex;align-items:center;gap:8px;margin:3px 0 12px}
-  .dby-card-h h3{font-size:14.5px;font-weight:900;color:#1E293B;margin:0;flex:1}
-  .dby-card-h .pill{font-size:9.5px;font-weight:800;color:#6D28D9;background:#F3E8FF;padding:4px 9px;border-radius:999px;white-space:nowrap}
-  .dby-card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
-  .dby-card li{display:flex;align-items:center;gap:10px;min-height:42px;padding:7px 9px;font-size:13px;color:#475569;cursor:pointer;border:1px solid #F3F5FA;border-radius:12px;background:#FCFDFF;transition:background .16s,transform .16s}
-  .dby-card li:active{transform:scale(.99);background:#F1F5FF}
-  .dby-card li .rk{flex:none;width:24px;height:24px;border-radius:8px;background:#EEF2FF;color:#64748B;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
-  .dby-card li.top1 .rk{background:linear-gradient(135deg,#FFB700,#F08C00);color:#fff;box-shadow:0 3px 9px rgba(240,140,0,.3)}
-  .dby-card li.top2 .rk{background:linear-gradient(135deg,#D6DEEA,#9AA9BE);color:#fff}
-  .dby-card li.top3 .rk{background:linear-gradient(135deg,#EAA87A,#C97B4A);color:#fff}
-  .dby-card li .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
-  .dby-card li.top1 .nm,.dby-card li.top2 .nm,.dby-card li.top3 .nm{color:#0F172A}
-  .dby-card li .go{font-size:10px;color:#4C6EF5;font-weight:800;flex:none;padding:5px 9px;border-radius:999px;background:#EEF2FF}
+  .dby-y{flex:none;font-size:12.5px;padding:7px 0;border:0;background:none;color:#8792A2;letter-spacing:.2px;cursor:pointer;transition:color .18s,border-color .18s}
+  .dby-y.on{background:none;color:#2563EB;font-weight:700;border-bottom:2px solid #2563EB;border-radius:2px}
+  .dby-cats{display:flex;flex-wrap:nowrap;justify-content:space-around;gap:20px;margin:0 16px;padding:8px 14px 10px;background:#F7F8FA;border:1px solid #ECEEF1;border-top:1px solid #E8EAED;border-radius:0 0 12px 12px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;flex:none}
+  .dby-cats::-webkit-scrollbar{display:none}
+  .dby-cat{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:0;padding:7px 0;border:0;background:none;color:#8792A2;font-size:12px;letter-spacing:.2px;cursor:pointer;transition:color .18s,border-color .18s}
+  .dby-cat img{width:16px;height:16px;display:block;padding:2px;border-radius:5px;background:#DBEAFE;object-fit:contain}
+  .dby-cat .ci{width:16px;height:16px;display:flex;align-items:center;justify-content:center;border-radius:5px;background:#DBEAFE;color:#2563EB;font-size:10px;font-weight:700}
+  .dby-cat.on{background:none;color:#2563EB;font-weight:700;border-bottom:2px solid #2563EB;border-radius:2px}
+  .dby-cat.on img,.dby-cat.on .ci{background:rgba(37,99,235,.10)}
+  .dby-years.few,.dby-cats.few{justify-content:space-around}
+  .dby-years.few .dby-y,.dby-cats.few .dby-cat{font-size:13px}
+  .dby-list{flex:1;overflow-y:auto;padding:14px 16px 20px;background:#fff}
+  .dby-card{border:0;border-radius:0;padding:0;margin:0}
+  .dby-card-h{display:flex;align-items:center;margin:0 0 8px}
+  .dby-card-h h3{font-size:14px;font-weight:700;color:#111;margin:0;flex:1}
+  .dby-card-h .cnt{font-size:11px;color:#999}
+  .dby-card-h .pill{display:none}
+  .dby-card ul{list-style:none;margin:0;padding:0}
+  .dby-card li{display:flex;align-items:center;gap:10px;min-height:46px;padding:11px 0;font-size:13px;color:#333;cursor:pointer;border:0;border-bottom:1px solid #F2F2F2;background:none}
+  .dby-card li .rk{flex:none;width:20px;background:none;color:#999;font-size:12px;font-weight:400}
+  .dby-card li.top1 .rk,.dby-card li.top2 .rk,.dby-card li.top3 .rk{background:none;color:#999}
+  .dby-card li .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+  .dby-card li .go{font-size:11px;color:#999;font-weight:400;flex:none;padding:0;background:none}
+  .dby-card li.dby-empty{justify-content:center;color:#B0B0B0;border-bottom:0;cursor:default}
   .sheet{position:absolute;inset:0;background:rgba(15,23,42,0);display:flex;align-items:flex-end;z-index:6;pointer-events:none;transition:background .28s}
   .sheet.open{background:rgba(15,23,42,.32);pointer-events:auto}
   .sheet .pn{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:20px 20px 26px;transform:translateY(100%);transition:transform .34s cubic-bezier(.22,1,.36,1)}
@@ -1278,11 +1276,11 @@ on(document, 'click', function(e){
 <!-- 豆瓣年度榜单 -->
 <div class="phone">
   <div class="his-top top-hero"><div class="back"><img src="icons/back.svg" alt=""></div><h3>豆瓣影视</h3></div>
-  <div class="dby-hero"><div class="eyebrow">DOUBAN PICKS</div><div class="t">豆瓣影视榜</div><div class="s">年度高分佳作 · 一键搜索网盘资源</div></div>
-  <div class="dby-years-wrap scroll-hint"><i class="hint-l"></i><i class="hint-r"></i><div class="dby-years"><span class="dby-y on">2025</span><span class="dby-y">2024</span><span class="dby-y">2023</span><span class="dby-y">2022</span><span class="dby-y">2021</span><span class="dby-y">2020</span><span class="dby-y">2019</span><span class="dby-y">2018</span><span class="dby-y">2017</span><span class="dby-y">2016</span><span class="dby-y">2015</span><span class="dby-y">2014</span></div></div>
-  <div class="dby-cats"><span class="dby-cat on"><img src="icons/huayu.svg" alt="">华语</span><span class="dby-cat"><img src="icons/waiyu.svg" alt="">外语</span><span class="dby-cat"><img src="icons/jiapian.svg" alt="">冷门佳片</span><span class="dby-cat"><img src="icons/dianshiju.svg" alt="">电视剧</span></div>
+  <div class="dby-hero"><div class="eyebrow">DOUBAN LIST</div><div class="t">豆瓣影视榜</div><div class="s">年度高分佳作 · 一键搜索网盘资源</div></div>
+  <div class="dby-years-wrap scroll-hint"><i class="hint-l"></i><i class="hint-r"></i><div class="dby-years"><span class="dby-y on">2025</span><span class="dby-y">2024</span><span class="dby-y">2023</span><span class="dby-y">2022</span><span class="dby-y">2021</span><span class="dby-y">2020</span></div></div>
+  <div class="dby-cats"><span class="dby-cat on"><img src="icons/huayu.svg" alt="">华语</span><span class="dby-cat"><img src="icons/waiyu.svg" alt="">外语</span><span class="dby-cat"><img src="icons/jiapian.svg" alt="">冷门佳片</span></div>
   <div class="dby-list">
-    <div class="dby-card"><div class="dby-card-h"><h3></h3></div><ul></ul></div>
+    <div class="dby-card"><div class="dby-card-h"><h3></h3><span class="cnt"></span></div><ul></ul></div>
     <div class="dby-tip">点击片名，一键搜索网盘资源</div>
   </div>
   <div class="toast"></div>
@@ -1591,6 +1589,12 @@ on(document, 'click', function(e){
       <div class="muyu-btn" id="muyuReset"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></i><span>重置</span></div>
     </div>
   </div>
+  <div class="muyu-modal" id="unlockModal"><div class="mm-box">
+    <div class="mm-title">此福利需要解锁</div>
+    <div style="text-align:center;font-size:12.5px;color:#64748B;line-height:1.7;margin-bottom:18px">点击「去解锁」后会打开一个页面，请浏览后返回本 APP，再点一次该福利即可完成解锁。</div>
+    <div class="mm-start" id="unlockModalGo">去解锁</div>
+    <div class="mm-cancel" id="unlockModalCancel">取消</div>
+  </div></div>
   <div class="muyu-modal" id="continueModal"><div class="mm-box">
     <div class="mm-title">是否继续上次的敲击？</div>
     <div class="mm-start" id="continueYes">继续敲</div>
@@ -1933,11 +1937,6 @@ on(document, 'click', function(e){
   }
   var yearsBox = hfPhone.querySelector('.dby-years'), catsBox = hfPhone.querySelector('.dby-cats');
   if (yearsBox) yearsBox.addEventListener('click', e => {
-    var ic = e.target.closest('.dby-cat.inline');
-    if (ic) {
-      hfPhone.querySelectorAll('.dby-cat').forEach(x => x.classList.remove('on')); ic.classList.add('on');
-      dbCat = ic.getAttribute('data-name') || ic.textContent.trim(); (window.renderDby || renderDby)(); return;
-    }
     var b = e.target.closest('.dby-y'); if (!b) return;
     hfPhone.querySelectorAll('.dby-y').forEach(x => x.classList.remove('on')); b.classList.add('on');
     dbYear = b.textContent.trim();
@@ -2407,7 +2406,7 @@ on(document, 'click', function(e){
     setTimeout(function(){ centerResultTab(); updateResHints(); }, 50);
   }
   pageEnterHooks[1] = function(){ syncTabs(); setTimeout(function(){ centerResultTab(); updateResHints(); }, 80); };
-  pageEnterHooks[7] = function(){ setTimeout(updateYearHints, 60); };
+  pageEnterHooks[7] = function(){ setTimeout(updateYearLayout, 60); };
   pageEnterHooks[4] = function(){ setTimeout(updateNovelHints, 60); };
   var RES_PAGE = 20, resShown = 0, resRows = [];
   function resAppend(){
@@ -2612,7 +2611,33 @@ on(document, 'click', function(e){
       };
     });
   }
-  var EAT_CUSTOM = [], APP_RESULT_PH = '';
+  var EAT_CUSTOM = [], EAT_KEY = 'jjsou_eat_list', EAT_SIG_KEY = 'jjsou_eat_sig', EAT_REMOTE_SIG_KEY = 'jjsou_eat_remote_sig', APP_RESULT_PH = '';
+  function eatHash(s){
+    var h = 0;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    return String(h);
+  }
+  function applyEatFoodsConfig(c){
+    if (!c) return;
+    var foods = Array.isArray(c.eatFoods) ? c.eatFoods.slice() : [];
+    var remoteSig = eatHash(JSON.stringify(foods));
+    var lastSig = null;
+    try { lastSig = localStorage.getItem(EAT_REMOTE_SIG_KEY); } catch(e){}
+    EAT_CUSTOM = foods;
+    if (lastSig !== remoteSig) {
+      try {
+        if (foods.length) {
+          localStorage.setItem(EAT_KEY, JSON.stringify(foods));
+          localStorage.setItem(EAT_SIG_KEY, remoteSig);
+        } else {
+          localStorage.removeItem(EAT_KEY);
+          localStorage.removeItem(EAT_SIG_KEY);
+        }
+        localStorage.setItem(EAT_REMOTE_SIG_KEY, remoteSig);
+      } catch(e){}
+    }
+    try { eatRender(); } catch(e){}
+  }
   var PLATFORMS = [], DEFAULT_PLATFORM = '';
   var PLAT_SHORT = { '夸克网盘':'夸克','百度网盘':'百度','光鸭网盘':'光鸭','迅雷网盘':'迅雷','UC网盘':'UC','阿里云盘':'阿里','123网盘':'123','115网盘':'115','天翼云盘':'天翼','移动云盘':'移动','BT':'BT' };
   var DISK_ICON = { '夸克网盘':'quark','百度网盘':'baidu','UC网盘':'uc','阿里云盘':'aliyun','123网盘':'123','115网盘':'115','迅雷网盘':'xunlei','天翼云盘':'tianyi','移动云盘':'yidong','BT':'bt','光鸭网盘':'guangya' };
@@ -2680,7 +2705,9 @@ on(document, 'click', function(e){
     if (bootBridge && typeof bootBridge.configCached === 'function') {
       var cachedRaw = bootBridge.configCached();
       if (cachedRaw) {
-        applyHomeConfig(JSON.parse(cachedRaw));
+        var cachedCfg = JSON.parse(cachedRaw);
+        applyEatFoodsConfig(cachedCfg);
+        applyHomeConfig(cachedCfg);
         HOME_HAS_CACHED_CONFIG = true;
       }
     }
@@ -2709,16 +2736,7 @@ on(document, 'click', function(e){
         if (rt.textContent.trim() === '电影' || !rt.textContent.trim()) rt.textContent = APP_RESULT_PH;
       }
     }
-    if (Array.isArray(c.eatFoods) && c.eatFoods.length) {
-      EAT_CUSTOM = c.eatFoods.slice();
-      var sig = 'jjsou_eat_sig', h = 0, s = JSON.stringify(EAT_CUSTOM);
-      for (var i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
-      var sigVal = String(h);
-      if (localStorage.getItem(sig) !== sigVal) {
-        try { localStorage.setItem('jjsou_eat_list', JSON.stringify(EAT_CUSTOM.slice())); localStorage.setItem(sig, sigVal); } catch(e){}
-      }
-      try { eatRender(); } catch(e){}
-    }
+    applyEatFoodsConfig(c);
     applyHomeConfig(c);
     if (Array.isArray(c.filmPages)) renderFilmTools(c.filmPages);
     // 版本更新检查（单一版本号：1.2 这种）
@@ -3116,7 +3134,7 @@ on(document, 'click', function(e){
   });
 
   stop(hfPhone.querySelector('.his-top .back'), 'click', function(){ goBack(); });
-  var APP_DB = JSON.parse(JSON.stringify(typeof DB !== 'undefined' ? DB : {}));
+  var APP_DB = {};
   var DB_TITLE = '影视榜单', DB_DESC = '精选高分佳作，点击片名直达网盘搜索', DB_TITLE_MID = '';
   function applyDoubanText(title, desc, eyebrow, tip){
     if (title) DB_TITLE = title;
@@ -3131,41 +3149,57 @@ on(document, 'click', function(e){
     var tipEl = hfPhone && hfPhone.querySelector('.dby-tip');
     if (tipEl && tip != null) { tipEl.textContent = tip || ''; tipEl.style.display = tip ? '' : 'none'; }
   }
+  function dbyItems(v){ return Array.isArray(v) ? v : ((v && v.items) || []); }
+  function updateYearLayout(){
+    var box = hfPhone && hfPhone.querySelector('.dby-years');
+    var wrap = hfPhone && hfPhone.querySelector('.dby-years-wrap');
+    if (!box || !wrap) return;
+    var overflow = (box.scrollWidth - box.clientWidth) > 2;
+    box.classList.toggle('few', !overflow);
+    wrap.classList.toggle('scroll-hint', overflow);
+    if (typeof updateYearHints === 'function') updateYearHints();
+  }
   /* 分类按钮随年份切换：每个年份有自己的小分类及图标 */
   window.renderDbyCats = function(){
-    var cbox = hfPhone.querySelector('.dby-cats'), ybox = hfPhone.querySelector('.dby-years');
+    var cbox = hfPhone.querySelector('.dby-cats');
     if (!cbox) return;
     var yearObj = APP_DB[dbYear] || {};
     var names = Object.keys(yearObj);
-    if (ybox) Array.prototype.forEach.call(ybox.querySelectorAll('.dby-cat.inline'), function(x){ x.remove(); });
-    if (!names.length) { cbox.innerHTML = ''; cbox.style.display = ''; return; }
-    if (names.indexOf(dbCat) < 0) dbCat = names[0];
-    var html = names.map(function(name){
+    if (!names.length) return;
+    cbox.classList.toggle('few', names.length <= 2);
+    var hasItems = function(n){ return dbyItems(yearObj[n]).length > 0; };
+    if (names.indexOf(dbCat) < 0 || !hasItems(dbCat)) dbCat = names.filter(hasItems)[0] || names[0];
+    cbox.innerHTML = names.map(function(name){
       var ico = (yearObj[name] && yearObj[name].icon) || '';
-      var mark = /^(https?:)?\/\//i.test(ico) ? '<img src="'+escHtml(ico)+'" alt="" onerror="this.style.display=\'none\'" />' : '<span class="ci">'+escHtml(String(name).slice(0,1))+'</span>';
+      var isIcon = /^(https?:)?\/\//i.test(ico) || /^data:image/i.test(ico) || /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(ico);
+      var mark = isIcon ? '<img src="'+escHtml(ico)+'" alt="" onerror="this.style.display=\'none\'" />' : '<span class="ci">'+escHtml(String(name).slice(0,1))+'</span>';
       return '<span class="dby-cat'+(name===dbCat?' on':'')+'" data-name="'+escHtml(name)+'">'+mark+escHtml(name)+'</span>';
     }).join('');
-    if (names.length <= 2 && ybox) {
-      cbox.style.display = 'none'; cbox.innerHTML = '';
-      ybox.insertAdjacentHTML('beforeend', html.replace(/class="dby-cat/g, 'class="dby-cat inline'));
-    } else {
-      cbox.style.display = ''; cbox.innerHTML = html;
-    }
   };
   window.renderDby = function(){
-    var catObj = (APP_DB[dbYear] || {})[dbCat] || { items: [] };
-    var items = catObj.items || [];
+    var catObj = (APP_DB[dbYear] || {})[dbCat];
+    var items = dbyItems(catObj);
     var card = hfPhone.querySelector('.dby-card');
+    if (!card) return;
     var h3 = card.querySelector('h3');
     if (h3) h3.textContent = DB_TITLE_MID ? (DB_TITLE_MID + ' · ' + dbCat) : dbCat;
-    card.querySelector('ul').innerHTML = items.map(function(t, i){
+    var cnt = card.querySelector('.cnt');
+    if (cnt) cnt.textContent = items.length ? ('共 ' + items.length + ' 条') : '';
+    var ul = card.querySelector('ul');
+    if (!items.length) { ul.innerHTML = ''; if (cnt) cnt.textContent = ''; return; }
+    ul.innerHTML = items.map(function(t, i){
+      var label = typeof t === 'string' ? t : ((t && (t.kw || t.title)) || '');
       var cls = i === 0 ? 'top1' : (i === 1 ? 'top2' : (i === 2 ? 'top3' : ''));
-      return '<li class="' + cls + '"><span class="rk">' + (i + 1) + '</span><span class="nm">' + escHtml(t) + '</span><span class="go">搜索 ›</span></li>';
+      return '<li class="' + cls + '"><span class="rk">' + (i + 1) + '</span><span class="nm">' + escHtml(label) + '</span><span class="go">搜索 ›</span></li>';
     }).join('');
   };
+  window.renderDbyCats();
+  window.renderDby();
+  updateYearLayout();
+  window.addEventListener('resize', updateYearLayout);
   stop(hfPhone.querySelector('.dby-list'), 'click', function(e){
     var li = e.target.closest('.dby-card li');
-    if (!li) return;
+    if (!li || li.classList.contains('dby-empty')) return;
     var nm = li.querySelector('.nm');
     doSearch(nm ? nm.textContent.trim() : li.textContent.replace('★', '').trim(), curPlatform);
   });
@@ -3192,11 +3226,12 @@ on(document, 'click', function(e){
     });
     APP_DB = byYear;
     var ybox = hfPhone.querySelector('.dby-years'), ywrap = hfPhone.querySelector('.dby-years-wrap');
-    if (ywrap) ywrap.classList.toggle('hidden', years.length <= 1);
+    if (ywrap) ywrap.classList.remove('hidden');
     if (ybox && years.length) {
       ybox.innerHTML = years.map(function(y,i){ return '<span class="dby-y'+(i===0?' on':'')+'">'+escHtml(y)+'</span>'; }).join('');
       dbYear = years[0];
     }
+    setTimeout(updateYearLayout, 0);
     dbCat = '';
     window.renderDbyCats();
     window.renderDby();
@@ -3609,6 +3644,20 @@ on(document, 'click', function(e){
     if (/xunlei/i.test(url)) return '迅雷网盘';
     return '';
   }
+  var unlockModal = document.getElementById('unlockModal'), unlockModalCb = null;
+  function showUnlockModal(cb){
+    unlockModalCb = cb || null;
+    if (unlockModal) unlockModal.classList.add('show');
+    else if (unlockModalCb) { var f = unlockModalCb; unlockModalCb = null; f(); }
+  }
+  if (unlockModal) {
+    document.getElementById('unlockModalGo').onclick = function(){
+      unlockModal.classList.remove('show');
+      var f = unlockModalCb; unlockModalCb = null; if (f) f();
+    };
+    document.getElementById('unlockModalCancel').onclick = function(){ unlockModal.classList.remove('show'); unlockModalCb = null; };
+    unlockModal.addEventListener('click', function(e){ if (e.target === unlockModal) { unlockModal.classList.remove('show'); unlockModalCb = null; } });
+  }
   function wfOpenModule(it){
     if (it.lock) {
       var id = it._uid || ('discover:' + (it.title || '') + ':' + (it.target || ''));
@@ -3619,8 +3668,7 @@ on(document, 'click', function(e){
           wfRenderModules();
           return;
         }
-        unlockStart(id, wfPhone, false);
-        wfRenderModules();
+        showUnlockModal(function(){ unlockStart(id, wfPhone, false); wfRenderModules(); });
         return;
       }
     }
@@ -4034,6 +4082,8 @@ on(document, 'click', function(e){
         cpsePlat = plats[next];
         document.querySelectorAll('#cpseTabs span').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-p') === cpsePlat); });
         cpseRenderFilters(); cpseRender(); cpseListBox.scrollTop = 0;
+        cpseListBox.style.setProperty('--cpse-dir', dx < 0 ? '16px' : '-16px');
+        cpseListBox.classList.remove('cpse-swap'); void cpseListBox.offsetWidth; cpseListBox.classList.add('cpse-swap');
       }, { passive:true });
     }
     stop(cpseListBox, 'click', function(e){
@@ -4570,7 +4620,7 @@ on(document, 'click', function(e){
   }
 
   /* ===== 今天吃什么 ===== */
-  var eatPhone = phones[17], EAT_KEY = 'jjsou_eat_list';
+  var eatPhone = phones[17];
   var EAT_DEFAULT = ['米饭','面条','火锅','烧烤','外卖','麻辣烫','饺子','汉堡','沙拉','炒饭','披萨','螺蛳粉','炸鸡','粥','寿司','土豆粉'];
   function eatLoad(){
     try {
@@ -4581,7 +4631,10 @@ on(document, 'click', function(e){
     try { localStorage.setItem(EAT_KEY, JSON.stringify(init)); } catch(e){}
     return init;
   }
-  function eatSave(a){ try { localStorage.setItem(EAT_KEY, JSON.stringify(a)); } catch(e){} }
+  function eatSave(a){
+    try { localStorage.setItem(EAT_KEY, JSON.stringify(a)); } catch(e){}
+    try { localStorage.setItem(EAT_SIG_KEY, eatHash(JSON.stringify(a))); } catch(e){}
+  }
   var EAT_COLORS = ['#FDE68A','#FBBF24','#F59E0B','#FDBA74','#FCA5A5','#F9A8D4','#C4B5FD','#93C5FD'];
   function eatBuildWheel(){
     var wheel = document.getElementById('eatWheel'); if (!wheel) return;
