@@ -11,11 +11,14 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -34,6 +37,7 @@ import org.json.JSONObject
 class WebAppActivity : AppCompatActivity() {
 
     private lateinit var wv: WebView
+    private var inAppWeb: WebView? = null
     private var schemeUri: String? = null
     private lateinit var bridge: Bridge
     private var pendingSave: Pair<String, String>? = null
@@ -135,7 +139,45 @@ class WebAppActivity : AppCompatActivity() {
         bridge.preloadConfig()
     }
 
+    private fun openInAppWeb(url: String) {
+        if (url.isBlank()) return
+        try {
+            closeInAppWeb()
+            val web = WebView(this)
+            web.settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                loadWithOverviewMode = true
+                useWideViewPort = true
+                mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                userAgentString = "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36 JJSouApp"
+            }
+            web.webViewClient = WebViewClient()
+            web.webChromeClient = WebChromeClient()
+            val root = window.decorView as ViewGroup
+            root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            inAppWeb = web
+            web.loadUrl(url)
+        } catch (e: Exception) {
+            inAppWeb = null
+            Toast.makeText(this, "APP 内打开失败，已改用浏览器", Toast.LENGTH_SHORT).show()
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun closeInAppWeb() {
+        inAppWeb?.let { web ->
+            (web.parent as? ViewGroup)?.removeView(web)
+            web.stopLoading()
+            web.destroy()
+        }
+        inAppWeb = null
+    }
+
     override fun onBackPressed() {
+        if (inAppWeb != null) { closeInAppWeb(); return }
         wv.evaluateJavascript("javascript:(function(){if(window.appBack){window.appBack();return true}return false})()") { r ->
             if (r != "true") super.onBackPressed()
         }
@@ -153,6 +195,7 @@ class WebAppActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        closeInAppWeb()
         resetBrightness()
         super.onDestroy()
     }
@@ -240,6 +283,7 @@ class WebAppActivity : AppCompatActivity() {
                 .put("type", c.crackUnlock.type)
                 .put("url", c.crackUnlock.url)
                 .put("label", c.crackUnlock.label)
+                .put("openMode", c.crackUnlock.openMode)
                 .put("plat", c.crackUnlock.plat)
                 .put("id", c.crackUnlock.id)
                 .put("title", c.crackUnlock.title)
@@ -248,6 +292,9 @@ class WebAppActivity : AppCompatActivity() {
                 .put("page", c.crackUnlock.page)
                 .put("kw", c.crackUnlock.kw)
             put("crackUnlock", crackUnlock)
+            val discoverArr = org.json.JSONArray()
+            c.discoverContent.forEach { discoverArr.put(JSONObject().put("type", it.type).put("title", it.title).put("desc", it.desc).put("target", it.target).put("icon", it.icon)) }
+            put("discoverContent", discoverArr)
             val filmArr = org.json.JSONArray()
             c.filmPages.forEach { filmArr.put(JSONObject().put("slug", it.slug).put("title", it.title).put("desc", it.desc).put("toolDesc", it.toolDesc)) }
             put("filmPages", filmArr)
@@ -478,6 +525,11 @@ class WebAppActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun openInApp(url: String) {
+            this@WebAppActivity.runOnUiThread { openInAppWeb(url) }
+        }
+
+        @JavascriptInterface
         fun openUrl(url: String) {
             try {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
@@ -619,17 +671,25 @@ class WebAppActivity : AppCompatActivity() {
                         try {
                             conn.connectTimeout = 15000
                             conn.readTimeout = 15000
-                            conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
+                            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36 JJSouApp")
+                            conn.setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
                             conn.inputStream.use { it.readBytes() }
                         } finally {
                             conn.disconnect()
                         }
                     }
-                    val name = "jjsou_${System.currentTimeMillis()}.png"
+                    val isPng = bytes.size > 8 && bytes[0] == 0x89.toByte() && bytes[1] == 0x50.toByte() && bytes[2] == 0x4E.toByte() && bytes[3] == 0x47.toByte()
+                    val isJpg = bytes.size > 3 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte() && bytes[2] == 0xFF.toByte()
+                    val isGif = bytes.size > 6 && bytes[0] == 0x47.toByte() && bytes[1] == 0x49.toByte() && bytes[2] == 0x46.toByte()
+                    val isWebp = bytes.size > 12 && bytes[0] == 0x52.toByte() && bytes[1] == 0x49.toByte() && bytes[2] == 0x46.toByte() && bytes[8] == 0x57.toByte() && bytes[9] == 0x45.toByte() && bytes[10] == 0x42.toByte() && bytes[11] == 0x50.toByte()
+                    if (!(isPng || isJpg || isGif || isWebp)) throw IllegalArgumentException("downloaded content is not an image")
+                    val ext = when { isJpg -> "jpg"; isGif -> "gif"; isWebp -> "webp"; else -> "png" }
+                    val mime = when { isJpg -> "image/jpeg"; isGif -> "image/gif"; isWebp -> "image/webp"; else -> "image/png" }
+                    val name = "jjsou_${System.currentTimeMillis()}.$ext"
                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
                         val values = android.content.ContentValues().apply {
                             put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name)
-                            put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
+                            put(android.provider.MediaStore.Images.Media.MIME_TYPE, mime)
                             put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/JJ搜")
                         }
                         val uri = ctx.contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
@@ -644,7 +704,7 @@ class WebAppActivity : AppCompatActivity() {
                         dir.mkdirs()
                         val f = java.io.File(dir, name)
                         f.writeBytes(bytes)
-                        android.media.MediaScannerConnection.scanFile(ctx, arrayOf(f.absolutePath), arrayOf("image/png"), null)
+                        android.media.MediaScannerConnection.scanFile(ctx, arrayOf(f.absolutePath), arrayOf(mime), null)
                         ok = true
                     }
                 } catch (e: Exception) { ok = false }

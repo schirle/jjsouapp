@@ -19,6 +19,7 @@ data class CrackUnlockConfig(
     val type: String = "",
     val url: String = "",
     val label: String = "",
+    val openMode: String = "browser",
     val plat: String = "",
     val id: String = "",
     val title: String = "",
@@ -27,6 +28,7 @@ data class CrackUnlockConfig(
     val page: Int = 0,
     val kw: String = ""
 )
+data class DiscoverContent(val type: String = "", val title: String = "", val desc: String = "", val target: String = "", val icon: String = "")
 data class AppConfig(
     val greeting: String = "找资源，就用勾勾盘搜",
     val appName: String = "勾勾盘搜",
@@ -56,6 +58,7 @@ data class AppConfig(
     val versionName: String = "",
     val updateDesc: String = "",
     val crackUnlock: CrackUnlockConfig = CrackUnlockConfig(),
+    val discoverContent: List<DiscoverContent> = emptyList(),
     val filmPages: List<FilmPage> = emptyList(),
     val loaded: Boolean = true
 )
@@ -336,6 +339,7 @@ object Api {
                 type = crackObj.optString("type", ""),
                 url = crackObj.optString("url", ""),
                 label = crackObj.optString("label", ""),
+                openMode = crackObj.optString("openMode", "browser"),
                 plat = crackObj.optString("plat", ""),
                 id = crackObj.optString("id", ""),
                 title = crackObj.optString("title", ""),
@@ -344,6 +348,17 @@ object Api {
                 page = crackObj.optInt("page", 0),
                 kw = crackObj.optString("kw", "")
             ) else CrackUnlockConfig()
+            val discoverArr = j.optJSONArray("discoverContent")
+            val discoverContentList = mutableListOf<DiscoverContent>()
+            if (discoverArr != null) {
+                for (i in 0 until discoverArr.length()) {
+                    val o = discoverArr.optJSONObject(i) ?: continue
+                    discoverContentList.add(DiscoverContent(
+                        type = o.optString("type", ""), title = o.optString("title", ""),
+                        desc = o.optString("desc", ""), target = o.optString("target", ""), icon = o.optString("icon", "")
+                    ))
+                }
+            }
             AppConfig(
                 greeting = j.optString("greeting", "想搜点什么？"),
                 appName = j.optString("appName", "勾勾盘搜"),
@@ -373,6 +388,7 @@ object Api {
                 versionName = j.optString("versionName", ""),
                 updateDesc = j.optString("updateDesc", ""),
                 crackUnlock = crackUnlock,
+                discoverContent = discoverContentList,
                 filmPages = filmPages
             )
         } catch (e: Exception) {

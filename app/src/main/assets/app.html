@@ -307,7 +307,7 @@
   .nd-reader .ft div.full{background:linear-gradient(135deg,#F59E0B,#EA580C);color:#fff;flex:none}
   .nd-reader .ft span{font-size:11px;color:#A79E8B}
 
-  /* 领券中心（发现页） */
+  /* 全网优惠券搜索（发现页） */
   .cp-page{background:#F4F5F9}
   .wf-list{flex:1;overflow-y:auto;padding:0 0 20px;background:#F4F5F9}
   .cp-hero{background:#FF6451;padding:calc(env(safe-area-inset-top) + 12px) 16px 16px;flex:none;color:#fff;border-radius:0 0 22px 22px}
@@ -356,6 +356,21 @@
   .cp-sec b{display:block;font-size:17px;font-weight:900}
   .cp-sec span{display:block;font-size:9px;opacity:.78;margin-top:4px}
   .cp-sec i{display:block;font-style:normal;background:#fff;color:#6D3A70;font-size:10px;font-weight:800;border-radius:12px;padding:6px 0;margin-top:9px;cursor:pointer}
+  .wf-sec-title{display:flex;align-items:center;justify-content:space-between;margin:6px 16px 10px}
+  .wf-sec-title span{font-size:14px;font-weight:900;color:#0F172A}
+  .wf-sec-title small{font-size:10px;color:#94A3B8}
+  .wf-modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 14px 6px}
+  .wf-module{position:relative;overflow:hidden;min-height:112px;padding:14px;border-radius:16px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 6px 18px rgba(30,64,175,.06);cursor:pointer;transition:transform .15s}
+  .wf-module:active{transform:scale(.98)}
+  .wf-module[data-type="soft"]{background:linear-gradient(135deg,#EEF2FF,#DBEAFE);border-color:#C7D2FE}
+  .wf-module[data-type="link"]{background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border-color:#BBF7D0}
+  .wf-module[data-type="page"]{background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border-color:#FED7AA}
+  .wf-module[data-type="search"]{background:linear-gradient(135deg,#FDF2F8,#FCE7F3);border-color:#FBCFE8}
+  .wf-module .mi{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.82);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .wf-module .mi img{width:22px;height:22px;object-fit:contain}
+  .wf-module .mt{font-size:12.5px;font-weight:800;color:#0F172A;line-height:1.35}
+  .wf-module .md{font-size:10.5px;color:#64748B;margin-top:5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .wf-module:after{content:'›';position:absolute;right:12px;top:11px;color:#CBD5E1;font-size:16px}
   /* 优惠券搜索页 */
   .cpse-head{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;background:#fff;border-bottom:1px solid #F5F6F8;flex:none}
   .cpse-back{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;background:#F4F5F9}
@@ -396,6 +411,11 @@
   .cpse-item .pr del{font-size:10px;color:#B5B9C2}
   .cpse-item .meta{margin-top:5px;font-size:10px;color:#9AA0AB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cpse-empty{text-align:center;color:#94A3B8;font-size:12px;padding:50px 0}
+  .cpse-load-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 10px 20px;color:#94A3B8;font-size:11px;min-height:44px}
+  .cpse-load-bar .spin{width:15px;height:15px;border:2px solid #E2E8F0;border-top-color:#FF7A6B;border-radius:50%;animation:cpseSpin .7s linear infinite;flex:none}
+  .cpse-load-bar.err{color:#F4512F;cursor:pointer}
+  .cpse-load-bar.done{color:#B5B9C2}
+  @keyframes cpseSpin{to{transform:rotate(360deg)}}
   /* 商品信息页 */
   #cpdPhone{--cpd:#FF5000;background:#F6F7F9}
   #cpdPhone .cpd-wrap{flex:1;overflow-y:auto;background:#F6F7F9;padding:0 10px 12px}
@@ -519,15 +539,17 @@
   .dby-hero .t{font-size:23px;font-weight:900;letter-spacing:-.3px;position:relative;z-index:1;margin-top:8px;background:linear-gradient(100deg,#4F46E5,#8B5CF6,#EC4899);-webkit-background-clip:text;background-clip:text;color:transparent}
   .dby-hero .s{font-size:11px;color:#94A3B8;margin-top:6px;position:relative;z-index:1}
   .dby-years-wrap{position:relative;margin:0 16px 10px;padding:6px;border-radius:16px;background:linear-gradient(90deg,#F4F7FF,#FBFCFF);border:1px solid #EDF1FA}
+  .dby-years-wrap.hidden{display:none}
   .dby-years{display:flex;gap:7px;overflow-x:auto;white-space:nowrap;flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
   .dby-years::-webkit-scrollbar{display:none}
   .dby-y{flex:none;font-size:12px;font-weight:800;padding:7px 14px;border:1px solid transparent;background:#fff;color:#7A839B;border-radius:999px;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.03);transition:transform .15s,box-shadow .15s}
   .dby-y:active{transform:scale(.95)}
   .dby-y.on{background:linear-gradient(135deg,#4C6EF5,#7048E8);border-color:transparent;color:#fff;box-shadow:0 6px 14px rgba(76,110,245,.26)}
-  .dby-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 16px 12px;flex:none}
-  .dby-cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:68px;border:1px solid #EEF0F7;border-radius:16px;background:linear-gradient(180deg,#fff,#FCFDFF);color:#7A839B;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(64,84,140,.05);transition:transform .15s,border-color .2s,box-shadow .2s}
+  .dby-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;padding:0 16px 12px;flex:none}
+  .dby-cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;padding:8px 4px;border:1px solid #EEF0F7;border-radius:16px;background:linear-gradient(180deg,#fff,#FCFDFF);color:#7A839B;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(64,84,140,.05);transition:transform .15s,border-color .2s,box-shadow .2s}
   .dby-cat:active{transform:scale(.96)}
-  .dby-cat img{width:22px;height:22px;display:block;padding:6px;box-sizing:content-box;border-radius:12px;background:rgba(99,102,241,.08)}
+  .dby-cat img{width:22px;height:22px;display:block;padding:6px;box-sizing:content-box;border-radius:12px;background:rgba(99,102,241,.08);object-fit:contain}
+  .dby-cat .ci{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(99,102,241,.10);color:#4F46E5;font-size:14px;font-weight:900}
   .dby-cat:nth-child(2) img{background:rgba(14,165,233,.09)}
   .dby-cat:nth-child(3) img{background:rgba(245,158,11,.10)}
   .dby-cat:nth-child(4) img{background:rgba(236,72,153,.09)}
@@ -605,6 +627,11 @@
   .dk-1{background:linear-gradient(135deg,#818CF8,#4F46E5)}.dk-5{background:linear-gradient(135deg,#F472B6,#DB2777)}
   .dk-t{background:linear-gradient(135deg,#22D3EE,#0891B2)}.dk-m{background:linear-gradient(135deg,#A78BFA,#7C3AED)}
   /* 二维码 */
+  .qr-tabs{display:flex;gap:6px;margin-bottom:14px;padding:4px;border-radius:14px;background:#F1F5F9}
+  .qr-tabs span{flex:1;text-align:center;padding:9px 0;border-radius:10px;font-size:12px;font-weight:800;color:#64748B;cursor:pointer;transition:.18s}
+  .qr-tabs span.on{color:#fff;background:linear-gradient(100deg,#4F46E5,#2563EB);box-shadow:0 4px 12px rgba(37,99,235,.22)}
+  .qr-panel{display:none}
+  .qr-panel.on{display:block}
   .qr-input{width:100%;min-height:100px;border:1px solid #E2E8F0;border-radius:10px;padding:11px 12px;font-size:12.5px;font-family:inherit;color:#0F172A;outline:0;background:#fff;resize:vertical;line-height:1.6}
   .qr-box{margin-top:16px;background:#fff;border:1px solid #EEF2F6;border-radius:14px;padding:22px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 10px rgba(15,23,42,.03)}
   .qr-empty{font-size:12px;color:#94A3B8;padding:40px 0}
@@ -665,26 +692,30 @@
   .eat-add input{flex:1;min-width:0;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;font-size:12px;font-family:inherit;outline:0;background:#fff}
   .eat-add span{background:linear-gradient(135deg,#F59E0B,#EA580C);color:#fff;font-size:11.5px;font-weight:700;padding:0 18px;border-radius:10px;display:flex;align-items:center;cursor:pointer}
   /* 亲戚计算器 */
-  .kin-page{padding-bottom:28px}
-  .kin-hero{padding:24px 18px 12px;text-align:center;background:linear-gradient(180deg,#EEF2FF 0%,#F8FAFC 100%);border-radius:0 0 28px 28px}
-  .kin-badge{display:inline-flex;align-items:center;height:24px;padding:0 12px;border-radius:12px;background:#E0E7FF;color:#4338CA;font-size:10.5px;font-weight:800;letter-spacing:.5px}
-  .kin-hero h2{font-size:18px;font-weight:800;color:#0F172A;margin:12px 0 6px}
-  .kin-hero p{font-size:11px;color:#64748B;line-height:1.6}
-  .kin-card{margin:16px 14px 0;padding:18px;border-radius:18px;background:#fff;border:1px solid #E0E7FF;box-shadow:0 8px 24px rgba(30,64,175,.08)}
-  .kin-label{font-size:12px;font-weight:800;color:#334155;margin-bottom:10px;padding-left:9px;border-left:3px solid #6366F1}
-  .kin-label-gap{margin-top:18px}
-  .kin-input{width:100%;height:46px;border:1px solid #CBD5E1;border-radius:13px;padding:0 14px;font-size:13px;font-family:inherit;outline:0;background:#F8FAFC;transition:.2s}
-  .kin-input:focus{border-color:#6366F1;box-shadow:0 0 0 3px rgba(99,102,241,.12);background:#fff}
-  .kin-quick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
-  .kin-quick span{font-size:10.5px;color:#475569;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:6px 11px;cursor:pointer;transition:.15s}
-  .kin-quick span:active{transform:scale(.96);background:#EEF2FF;border-color:#C7D2FE;color:#4338CA}
-  .kin-card .submit{height:46px;border-radius:13px;background:linear-gradient(100deg,#4F46E5,#2563EB);color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:16px;cursor:pointer;box-shadow:0 8px 18px rgba(79,70,229,.24)}
-  .kin-result{margin:16px 14px 0;padding:26px 18px;border-radius:20px;background:linear-gradient(135deg,#EEF2FF,#F5F3FF 55%,#FDF2F8);border:1px solid #DBEAFE;box-shadow:0 8px 22px rgba(99,102,241,.08);position:relative;overflow:hidden;text-align:center}
-  .kin-result:before{content:'亲';position:absolute;right:-6px;top:-20px;font-size:96px;font-weight:900;color:rgba(99,102,241,.07);line-height:1}
-  .kin-result .lb{font-size:11px;color:#64748B;position:relative}
-  .kin-result .v{font-size:34px;font-weight:800;color:#4F46E5;margin-top:14px;min-height:42px;position:relative}
-  .kin-result .d{font-size:11px;color:#94A3B8;margin-top:10px;min-height:16px;position:relative}
-  .kin-tip{font-size:10.5px;color:#94A3B8;text-align:center;margin-top:18px;line-height:1.6}
+  .kin-page{padding-bottom:24px;background:#F7F8FA}
+  .kin-hero{padding:16px 16px 4px;background:#fff}
+  .kin-hero:after,.kin-hero-mark{display:none}
+  .kin-badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:4px;background:#F1F5F9;color:#64748B;font-size:10px;font-weight:600}
+  .kin-hero h2{font-size:16px;font-weight:700;color:#1E293B;margin:10px 0 4px}
+  .kin-hero p{font-size:11px;color:#94A3B8;line-height:1.6}
+  .kin-hero-tags{display:none}
+  .kin-card{margin:12px 14px 0;padding:14px;border-radius:10px;background:#fff;border:1px solid #EEF2F6}
+  .kin-card-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .kin-no{width:20px;height:20px;border-radius:5px;background:#F1F5F9;color:#64748B;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .kin-label{font-size:12px;font-weight:600;color:#334155;margin:0}
+  .kin-label-gap{margin-top:14px}
+  .kin-input{width:100%;height:42px;border:1px solid #E2E8F0;border-radius:8px;padding:0 12px;font-size:13px;font-family:inherit;outline:0;background:#fff;transition:.2s;color:#1E293B}
+  .kin-input:focus{border-color:#94A3B8;box-shadow:none}
+  .kin-quick{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 2px}
+  .kin-quick span{font-size:10.5px;color:#475569;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:6px 10px;cursor:pointer;transition:.15s}
+  .kin-quick span:active{background:#F1F5F9}
+  .kin-card .submit{height:42px;border-radius:8px;background:#1E293B;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:14px;cursor:pointer}
+  .kin-result{margin:12px 14px 0;padding:18px 16px;border-radius:10px;background:#fff;border:1px solid #EEF2F6;text-align:center;color:#1E293B}
+  .kin-result:before,.kin-result-icon{display:none}
+  .kin-result .lb{font-size:10.5px;color:#94A3B8}
+  .kin-result .v{font-size:26px;font-weight:700;color:#0F172A;margin-top:8px;min-height:34px}
+  .kin-result .d{font-size:11px;color:#64748B;margin-top:6px;min-height:16px}
+  .kin-tip{font-size:10.5px;color:#94A3B8;text-align:center;margin-top:14px;line-height:1.6}
   /* 手电筒 */
   .torch-stage{flex:1;min-height:0;background:#000;display:flex;align-items:center;justify-content:center}
   .torch-core{text-align:center;color:#fff;transition:.3s}
@@ -848,6 +879,16 @@
   .draw-fab{position:absolute;left:16px;top:120px;width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#6366F1,#2563EB);color:#fff;display:none;align-items:center;justify-content:center;z-index:40;box-shadow:0 10px 26px rgba(37,99,235,.34),inset 0 1px 1px rgba(255,255,255,.4);border:0;touch-action:none;user-select:none;cursor:pointer;transition:opacity .15s ease,transform .15s ease}
   .draw-fab svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .draw-fab:active{transform:scale(.93);opacity:.85}
+  .draw-restore{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.48);backdrop-filter:blur(3px)}
+  .draw-restore.show{display:flex}
+  .dr-box{width:min(320px,100%);padding:24px 20px 20px;border-radius:22px;background:#fff;text-align:center;box-shadow:0 18px 50px rgba(15,23,42,.24)}
+  .dr-ico{width:48px;height:48px;margin:0 auto 12px;border-radius:15px;background:linear-gradient(135deg,#EEF2FF,#DBEAFE);color:#4F46E5;display:flex;align-items:center;justify-content:center;font-size:24px}
+  .dr-t{font-size:16px;font-weight:900;color:#0F172A}
+  .dr-d{font-size:11.5px;color:#64748B;margin-top:7px}
+  .dr-acts{display:flex;gap:10px;margin-top:20px}
+  .dr-acts span{flex:1;padding:11px 0;border-radius:12px;font-size:12px;font-weight:800;cursor:pointer}
+  .dr-acts #drawContinue{color:#fff;background:linear-gradient(100deg,#4F46E5,#2563EB)}
+  .dr-acts #drawRestart{color:#475569;background:#F1F5F9}
   #drawPhone.draw-hidden .draw-top{opacity:0;pointer-events:none}
   #drawPhone.draw-hidden .draw-panel{opacity:0;transform:translateX(-50%) translateY(24px);pointer-events:none}
   #drawPhone.draw-hidden .draw-fab{display:flex}
@@ -905,6 +946,58 @@
   .cs-task.done .p{color:#059669}
   .cs-task .btn{font-size:11px;font-weight:800;color:#fff;flex:none;padding:7px 12px;border-radius:9px;background:linear-gradient(100deg,#6366F1,#2563EB)}
   .cs-task.done .btn{background:linear-gradient(100deg,#10B981,#059669)}
+  /* 破解软件页 */
+  .cs-page{background:#F7F8FA}
+  .cs-hero{padding:56px 16px 10px;background:#fff}
+  .cs-hero:before,.cs-hero:after{display:none}
+  .cs-hero-line{display:flex;align-items:center;gap:8px}
+  .cs-kicker{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:4px;background:#F1F5F9;color:#64748B;font-size:10px;font-weight:600}
+  .cs-update{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#94A3B8}
+  .cs-update:before{content:'';width:5px;height:5px;border-radius:50%;background:#94A3B8}
+  .cs-hero h2{margin-top:8px;font-size:17px;font-weight:700;color:#1E293B}
+  .cs-hero h2 em{font-style:normal;font-size:12px;font-weight:500;color:#94A3B8;background:none;-webkit-background-clip:border-box;background-clip:border-box}
+  .cs-hero p{margin-top:4px;font-size:11px;color:#94A3B8}
+  .cs-search{display:flex;align-items:center;gap:8px;margin:10px 16px 0;padding:0 12px;height:40px;border-radius:8px;background:#fff;border:1px solid #E2E8F0;flex:none}
+  .cs-search:before{content:'⌕';font-size:17px;color:#94A3B8}
+  .cs-q{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:12.5px;color:#1E293B;font-family:inherit}
+  .cs-clear{width:18px;height:18px;border-radius:50%;background:#E2E8F0;color:#64748B;font-size:12px;display:none;align-items:center;justify-content:center;cursor:pointer;flex:none}
+  .cs-clear.show{display:flex}
+  .cs-section{display:flex;align-items:center;justify-content:space-between;margin:14px 16px 8px}
+  .cs-section span{font-size:13px;font-weight:600;color:#334155}
+  .cs-section small{font-size:10px;color:#94A3B8}
+  .cs-list{flex:1;overflow-y:auto;padding:0 0 20px}
+  .cs-list .gh-empty{margin:20px 16px;padding:30px 14px;background:#fff;border:1px dashed #E2E8F0;border-radius:10px}
+  .cs-item{display:flex;align-items:center;gap:11px;margin:0 14px 9px;padding:10px;border:1px solid #EDF0F3;border-radius:10px;background:#fff;cursor:pointer;transition:background .15s}
+  .cs-item:active{background:#F8FAFC}
+  .cs-cover{width:56px;height:56px;border-radius:8px;overflow:hidden;position:relative;background:#F1F5F9;flex:none}
+  .cs-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;max-width:none;display:block;transform:scale(1.9);transform-origin:45% 48%}
+  .cs-cover.big img{transform:scale(1.9)}
+  .cs-item .cx{flex:1;min-width:0}
+  .cs-item .t{font-size:13px;font-weight:600;color:#1E293B;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .cs-item .d{margin-top:4px;color:#94A3B8;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cs-item .m{display:inline-block;margin-top:6px;color:#94A3B8;font-size:10px}
+  .cs-item .arw{color:#CBD5E1;font-size:15px;flex:none}
+  .cs-sheet.open{background:rgba(15,23,42,.42)}
+  .cs-box{border-radius:14px 14px 0 0;padding:8px 18px calc(20px + env(safe-area-inset-bottom));background:#fff}
+  .cs-bar{background:#E2E8F0}
+  .cs-cover.big{width:88px;height:88px;border-radius:10px;margin:4px auto 8px}
+  .cs-box .cs-ti{font-size:15px;text-align:center;margin-top:6px}
+  .cs-box .cs-in{background:#F8FAFC;border:1px solid #EDF0F3;color:#475569;border-radius:8px;padding:11px 12px;font-size:11.5px;line-height:1.7}
+  .cs-box .cs-lb{margin:16px 0 8px;color:#334155}
+  .cs-dl{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:9px;margin-bottom:8px;cursor:pointer;border:1px solid #EDF0F3;background:#fff}
+  .cs-dl.kk,.cs-dl.bd{background:#fff;border-color:#EDF0F3}
+  .cs-dl .ic{width:36px;height:36px;border-radius:8px;object-fit:contain;background:#F8FAFC;flex:none}
+  .cs-dl .tx,.cs-task .tx{flex:1;min-width:0}
+  .cs-dl .n,.cs-task .n{font-size:13px}
+  .cs-dl .p,.cs-task .p{font-size:10.5px;color:#94A3B8;margin-top:2px}
+  .cs-dl .btn,.cs-task .btn{padding:7px 11px;border-radius:7px}
+  .cs-task{display:flex;align-items:center;gap:10px;padding:12px;border-radius:9px;margin-bottom:8px;cursor:pointer;border:1px solid #EDF0F3;background:#fff}
+  .cs-task.done{border-color:#D1FAE5;background:#F0FDF4}
+  .cs-task .ic{width:36px;height:36px;border-radius:8px;object-fit:contain;background:#F8FAFC;flex:none}
+  .cs-task .n{color:#334155}
+  .cs-task.done .n{color:#065F46}
+  .cs-task .p{color:#94A3B8}
+  .cs-task.done .p{color:#059669}
   /* 屏幕坏点检测 */
   .pixel-stage{flex:1;min-height:0;background:#000;cursor:pointer}
   .pixel-stage.full{position:fixed;inset:0;z-index:9999;background:#000}
@@ -1115,12 +1208,12 @@ on(document, 'click', function(e){
   <span class="tag">小说搜索</span>
 </div>
 
-<!-- 发现页（领券中心） -->
+<!-- 发现页（全网优惠券搜索 + 综合福利） -->
 <div class="phone cp-page">
   <div class="wf-list">
     <div class="cp-hero">
       <div class="cp-top">
-        <div class="cp-title">领券中心</div>
+        <div class="cp-title">全网优惠券搜索</div>
       </div>
       <div class="cp-search">
         <span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg></span>
@@ -1145,12 +1238,14 @@ on(document, 'click', function(e){
       <div class="cp-sh"><span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>整点秒杀</span><span class="cp-timer">距结束 <b id="cpTimer">01:58:54</b></span></div>
       <div class="cp-secs" id="cpSecs"></div>
     </div>
+    <div class="wf-sec-title" id="wfMoreTitle"><span>更多福利</span><small>软件下载 · 官网 · 任意内容</small></div>
+    <div class="wf-modules" id="wfModules"></div>
   </div>
   <div class="tabbar">
     <div class="tab" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab on" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab" data-go="tool"><img src="icons/gongju.svg" alt=""><span>工具</span></div><div class="tab" data-go="more"><img src="icons/shezhi.svg" alt=""><span>设置</span></div>
   </div>
   <div class="toast"></div>
-  <span class="tag">福利页</span>
+  <span class="tag">综合福利</span>
 </div>
 
 <!-- 短剧搜索 -->
@@ -1206,8 +1301,7 @@ on(document, 'click', function(e){
       <div class="tool-sec-t">链接工具 <small>短链 · 二维码 · 提取</small></div>
       <div class="tool-grid">
         <div class="tool-card" data-tool="22"><div class="ti">短链生成</div><div class="td">把长链接缩短，方便分享</div></div>
-        <div class="tool-card" data-tool="14"><div class="ti">二维码生成</div><div class="td">把链接或文字做成二维码</div></div>
-        <div class="tool-card" data-tool="36"><div class="ti">二维码扫码</div><div class="td">打开相机扫描并显示内容</div></div>
+        <div class="tool-card" data-tool="14"><div class="ti">二维码工具</div><div class="td">生成二维码 / 扫码识别</div></div>
       </div>
     </div>
     <div class="tool-sec">
@@ -1320,21 +1414,34 @@ on(document, 'click', function(e){
 <!-- 13 批量提取链接已删除：保留空占位，避免后续 phones 索引错位 -->
 <div class="phone" style="display:none"></div>
 
-<!-- 二维码生成 -->
+<!-- 二维码工具（生成 + 扫码） -->
 <div class="phone">
-  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>二维码生成</h3></div>
+  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>二维码工具</h3></div>
   <div class="body"><div class="tool-page qr-page">
-    <div class="qr-hero"><div class="qr-hero-ico">▦</div><div><div class="qr-hero-t">二维码生成</div><div class="qr-hero-s">把链接或文字做成可扫描的图片</div></div></div>
-    <div class="form-card">
-      <textarea class="qr-input" placeholder="输入链接或文字，生成二维码"></textarea>
-      <div class="submit qr-go">生成二维码</div>
+    <div class="qr-tabs"><span class="on" data-qrtab="gen">生成二维码</span><span data-qrtab="scan">扫码识别</span></div>
+    <div class="qr-panel on" data-qrpanel="gen">
+      <div class="qr-hero"><div class="qr-hero-ico">▦</div><div><div class="qr-hero-t">二维码生成</div><div class="qr-hero-s">把链接或文字做成可扫描的图片</div></div></div>
+      <div class="form-card">
+        <textarea class="qr-input" placeholder="输入链接或文字，生成二维码"></textarea>
+        <div class="submit qr-go">生成二维码</div>
+      </div>
+      <div class="qr-box"><div class="qr-empty">输入内容后点击生成</div><img class="qr-img" alt=""><div class="qr-url"></div><div class="qr-acts" style="display:none"><div class="qr-save">保存图片</div><div class="qr-copy-inline">复制内容</div></div></div>
+      <div class="qr-his-title">生成历史</div>
+      <div class="qr-his"></div>
     </div>
-    <div class="qr-box"><div class="qr-empty">输入内容后点击生成</div><img class="qr-img" alt=""><div class="qr-url"></div><div class="qr-acts" style="display:none"><div class="qr-save">保存图片</div><div class="qr-copy-inline">复制内容</div></div></div>
-    <div class="qr-his-title">生成历史</div>
-    <div class="qr-his"></div>
+    <div class="qr-panel" data-qrpanel="scan">
+      <div class="qs-hero"><div class="qs-hero-ico">⌗</div><div><div class="qs-hero-t">扫一扫</div><div class="qs-hero-s">打开相机扫描二维码，内容直接显示</div></div></div>
+      <div class="form-card"><div class="submit qs-go">打开相机扫码</div></div>
+      <div class="qs-card" id="qsCard" style="display:none">
+        <div class="qs-label">扫描结果</div>
+        <div class="qs-text" id="qsText"></div>
+        <div class="qs-actions"><div class="qs-btn" id="qsCopy">复制内容</div><div class="qs-btn primary" id="qsOpen">打开链接</div></div>
+      </div>
+      <div class="jk-note">首次使用会请求相机权限，扫描结果仅在本机显示</div>
+    </div>
   </div></div>
   <div class="toast"></div>
-  <span class="tag">二维码生成</span>
+  <span class="tag">二维码工具</span>
 </div>
 
 <!-- 提取码生成 -->
@@ -1392,12 +1499,14 @@ on(document, 'click', function(e){
   <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>亲戚计算器</h3></div>
   <div class="body"><div class="tool-page kin-page">
     <div class="kin-hero">
+      <span class="kin-hero-mark">亲</span>
       <span class="kin-badge">家庭称呼速查</span>
       <h2>再复杂的亲戚关系，也能一步算清</h2>
       <p>输入关系链，自动换算你该称呼 TA 什么</p>
+      <div class="kin-hero-tags"><span>多级推算</span><span>常见称呼</span><span>本地计算</span></div>
     </div>
     <div class="kin-card">
-      <div class="kin-label">输入关系链</div>
+      <div class="kin-card-head"><span class="kin-no">01</span><div class="kin-label">输入关系链</div></div>
       <input class="kin-input" id="kinInput" placeholder="例如：爸爸的妈妈的儿子" />
       <div class="kin-label kin-label-gap">常用关系</div>
       <div class="kin-quick">
@@ -1405,7 +1514,7 @@ on(document, 'click', function(e){
       </div>
       <div class="submit" id="kinGo">计算称呼</div>
     </div>
-    <div class="kin-result"><div class="lb">你应该称呼 TA</div><div class="v" id="kinResult">—</div><div class="d" id="kinDesc"></div></div>
+    <div class="kin-result"><div class="kin-result-icon">称</div><div class="lb">你应该称呼 TA</div><div class="v" id="kinResult">—</div><div class="d" id="kinDesc"></div></div>
     <div class="kin-tip">支持多级关系推算，例如「爸爸的爸爸的爸爸」</div>
   </div></div>
   <div class="toast"></div>
@@ -1541,6 +1650,14 @@ on(document, 'click', function(e){
     <div class="draw-acts"><span id="drawUndo">撤销</span><span id="drawClear">清空</span><span id="drawSave">保存</span></div>
   </div>
   <div class="draw-fab" id="drawFab"><svg viewBox="0 0 24 24"><path d="M15.5 4.5 19.5 8.5 8 20H4v-4L15.5 4.5z"/><path d="M13.5 6.5 17.5 10.5"/></svg></div>
+  <div class="draw-restore" id="drawRestore">
+    <div class="dr-box">
+      <div class="dr-ico">✎</div>
+      <div class="dr-t">发现未完成的画作</div>
+      <div class="dr-d">要继续上次的画作，还是重新开始？</div>
+      <div class="dr-acts"><span id="drawContinue">继续作画</span><span id="drawRestart">重新作画</span></div>
+    </div>
+  </div>
   <div class="toast"></div><span class="tag">画板</span>
 </div>
 
@@ -1558,10 +1675,15 @@ on(document, 'click', function(e){
 </div>
 
 <!-- 破解软件 -->
-<div class="phone">
-  <div class="his-top top-hero"><div class="back"><img src="icons/back.svg" alt=""></div><h3>破解软件</h3></div>
-  <div class="cs-hero"><h2>破解软件 <em>· 每日更新</em></h2><p>精选安卓应用 · 一键保存到网盘</p></div>
+<div class="phone cs-page">
+  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>破解软件</h3></div>
+  <div class="cs-hero">
+    <div class="cs-hero-line"><span class="cs-kicker">APP 精选</span><span class="cs-update">每日更新</span></div>
+    <h2>破解软件 <em>· 资源库</em></h2>
+    <p>精选安卓应用 · 一键保存到网盘</p>
+  </div>
   <div class="cs-search"><input class="cs-q" placeholder="搜索软件名称" /><span class="cs-clear">×</span></div>
+  <div class="cs-section"><span>应用列表</span><small>按更新时间排序</small></div>
   <div class="cs-list" id="csList"><div class="gh-empty">正在加载软件列表...</div></div>
   <div class="cs-sheet" id="csSheet"><div class="cs-box">
     <div class="cs-bar"></div>
@@ -1645,21 +1767,8 @@ on(document, 'click', function(e){
   <div class="toast"></div><span class="tag">今日运势</span>
 </div>
 
-<!-- 二维码扫码 -->
-<div class="phone">
-  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>二维码扫码</h3></div>
-  <div class="body"><div class="tool-page qs-page">
-    <div class="qs-hero"><div class="qs-hero-ico">⌗</div><div><div class="qs-hero-t">扫一扫</div><div class="qs-hero-s">打开相机扫描二维码，内容直接显示</div></div></div>
-    <div class="form-card"><div class="submit qs-go">打开相机扫码</div></div>
-    <div class="qs-card" id="qsCard" style="display:none">
-      <div class="qs-label">扫描结果</div>
-      <div class="qs-text" id="qsText"></div>
-      <div class="qs-actions"><div class="qs-btn" id="qsCopy">复制内容</div><div class="qs-btn primary" id="qsOpen">打开链接</div></div>
-    </div>
-    <div class="jk-note">首次使用会请求相机权限，扫描结果仅在本机显示</div>
-  </div></div>
-  <div class="toast"></div><span class="tag">二维码扫码</span>
-</div>
+<!-- 36 二维码扫码已合并到 14：保留空占位，避免 phones 索引错位 -->
+<div class="phone" style="display:none"></div>
 
 <script>
   const $ = s => document.querySelector(s);
@@ -2205,7 +2314,8 @@ on(document, 'click', function(e){
 
   var currentKw = '电影', APP_RESULTS = [], APP_SEQ = 0, currentShare = { url:'', code:'', disk:'' };
   var APP_FEEDBACK_KEY = '', APP_DOWNLOAD_URL = '', APP_NAME = '勾勾盘搜', APP_ICON = '';
-  var APP_CRACK_UNLOCK = { type:'', url:'', label:'', plat:'', id:'', title:'', price:'', pic:'', page:0, kw:'' };
+  var APP_CRACK_UNLOCK = { type:'', url:'', label:'', openMode:'browser', plat:'', id:'', title:'', price:'', pic:'', page:0, kw:'' };
+  var APP_DISCOVER = [];
   var AFF = {
     cmsCid:'oYKybp2', hdk:'61ECF643D43A', tbPid:'mm_117725994_46178519_114488000127', tbName:'邓学松tb',
     jdUnion:'1000212725', pddPid:'38955450_276891479', vipPid:'vipshop', tbSearchPid:'mm_117725994_46178519_110927650171'
@@ -2221,9 +2331,15 @@ on(document, 'click', function(e){
     var u = c.crackUnlock;
     if (!u.type) return;
     APP_CRACK_UNLOCK = {
-      type:u.type || 'link', url:u.url || '', label:u.label || '', plat:u.plat || '', id:u.id || '',
+      type:u.type || 'link', url:u.url || '', label:u.label || '', openMode:u.openMode || 'browser', plat:u.plat || '', id:u.id || '',
       title:u.title || '', price:u.price || '', pic:u.pic || '', page:parseInt(u.page, 10) || 0, kw:u.kw || ''
     };
+  }
+  function applyDiscoverConfig(c){
+    if (!c) return;
+    var list = c.discoverContent || [];
+    APP_DISCOVER = Array.isArray(list) ? list : [];
+    wfRenderModules();
   }
   /* 底部菜单：后台配置的名称/图标覆盖所有 tabbar 对应位置 */
   function applyTabConfig(tabs){
@@ -2532,6 +2648,7 @@ on(document, 'click', function(e){
   function applyHomeConfig(c){
     c = c || {};
     applyCrackUnlock(c);
+    applyDiscoverConfig(c);
     var sloganEl = document.querySelector('.head .slogan');
     if (sloganEl) { sloganEl.classList.remove('sk'); sloganEl.textContent = c.slogan || HOME_DEFAULT_SLOGAN; }
     var hp = document.querySelector('.composer .ph');
@@ -3006,7 +3123,7 @@ on(document, 'click', function(e){
       if (eb && eyebrow != null) eb.textContent = eyebrow || '榜单';
     }
     var tipEl = hfPhone && hfPhone.querySelector('.dby-tip');
-    if (tipEl && tip != null) tipEl.textContent = tip || '';
+    if (tipEl && tip != null) { tipEl.textContent = tip || ''; tipEl.style.display = tip ? '' : 'none'; }
   }
   /* 分类按钮随年份切换：每个年份有自己的小分类及图标 */
   window.renderDbyCats = function(){
@@ -3018,8 +3135,8 @@ on(document, 'click', function(e){
     if (names.indexOf(dbCat) < 0) dbCat = names[0];
     cbox.innerHTML = names.map(function(name){
       var ico = (yearObj[name] && yearObj[name].icon) || '';
-      var img = /^(https?:)?\/\//i.test(ico) ? '<img src="'+escHtml(ico)+'" alt="" />' : '';
-      return '<span class="dby-cat'+(name===dbCat?' on':'')+'">'+img+escHtml(name)+'</span>';
+      var mark = /^(https?:)?\/\//i.test(ico) ? '<img src="'+escHtml(ico)+'" alt="" onerror="this.style.display=\'none\'" />' : '<span class="ci">'+escHtml(String(name).slice(0,1))+'</span>';
+      return '<span class="dby-cat'+(name===dbCat?' on':'')+'">'+mark+escHtml(name)+'</span>';
     }).join('');
   };
   window.renderDby = function(){
@@ -3027,7 +3144,7 @@ on(document, 'click', function(e){
     var items = catObj.items || [];
     var card = hfPhone.querySelector('.dby-card');
     var h3 = card.querySelector('h3');
-    if (h3) h3.textContent = DB_TITLE_MID ? (dbYear + DB_TITLE_MID + dbCat) : (dbYear + ' · ' + dbCat);
+    if (h3) h3.textContent = DB_TITLE_MID ? (DB_TITLE_MID + ' · ' + dbCat) : dbCat;
     card.querySelector('ul').innerHTML = items.map(function(t, i){
       var cls = i === 0 ? 'top1' : (i === 1 ? 'top2' : (i === 2 ? 'top3' : ''));
       return '<li class="' + cls + '"><span class="rk">' + (i + 1) + '</span><span class="nm">' + escHtml(t) + '</span><span class="go">搜索 ›</span></li>';
@@ -3061,7 +3178,8 @@ on(document, 'click', function(e){
       });
     });
     APP_DB = byYear;
-    var ybox = hfPhone.querySelector('.dby-years');
+    var ybox = hfPhone.querySelector('.dby-years'), ywrap = hfPhone.querySelector('.dby-years-wrap');
+    if (ywrap) ywrap.classList.toggle('hidden', years.length <= 1);
     if (ybox && years.length) {
       ybox.innerHTML = years.map(function(y,i){ return '<span class="dby-y'+(i===0?' on':'')+'">'+escHtml(y)+'</span>'; }).join('');
       dbYear = years[0];
@@ -3173,8 +3291,15 @@ on(document, 'click', function(e){
     if (!u.url) { toast('后台未配置解锁链接', csPhone); return; }
     csTaskFlag(key, '_pending', true);
     if (csSheet) csSheet.classList.remove('open');
-    nc('openUrl', [u.url], null);
-    toast('已打开访问页面，返回后点「我已访问」', csPhone);
+    var openedInApp = false;
+    if ((u.openMode || 'browser') === 'app') {
+      openedInApp = !!nc('openInApp', [u.url], null);
+      if (openedInApp) toast('已在 APP 内打开访问页面，返回后点「我已访问」', csPhone);
+    }
+    if (!openedInApp) {
+      nc('openUrl', [u.url], null);
+      toast('已打开访问页面，返回后点「我已访问」', csPhone);
+    }
   }
   function csOpenSheet(x){
     if (!csSheet) return;
@@ -3462,7 +3587,58 @@ on(document, 'click', function(e){
     cpSearch();
   });
 
-  /* ===== 领券中心 ===== */
+  /* ===== 全网优惠券搜索 + 发现页综合内容 ===== */
+  function wfDefaultIcon(t){
+    if (t === 'soft') return 'icons/gongju.svg';
+    if (t === 'page') return 'icons/dianzan.svg';
+    if (t === 'search') return 'icons/shouye.svg';
+    return 'icons/liulan.svg';
+  }
+  function wfDisk(url){
+    if (/quark/i.test(url)) return '夸克网盘';
+    if (/baidu/i.test(url)) return '百度网盘';
+    if (/uc\.cn/i.test(url)) return 'UC网盘';
+    if (/115\.com/i.test(url)) return '115网盘';
+    if (/aliyundrive|alipan/i.test(url)) return '阿里云盘';
+    if (/xunlei/i.test(url)) return '迅雷网盘';
+    return '';
+  }
+  function wfOpenModule(it){
+    var t = it.type || 'link', target = it.target || '';
+    if (t === 'soft') {
+      if (!target) { toast('后台未配置网盘链接', wfPhone); return; }
+      openAppSmart(wfDisk(target), target, target);
+      toast('正在打开软件下载链接...', wfPhone);
+      return;
+    }
+    if (t === 'page') {
+      var p = parseInt(target, 10);
+      if (p > 0 && p < phones.length) openPage(p);
+      else toast('后台页面编号无效', wfPhone);
+      return;
+    }
+    if (t === 'search') {
+      var inp = document.getElementById('cpseInput'); if (inp) inp.value = target;
+      cpseKw = target; cpseRender(); doSearch(target);
+      return;
+    }
+    if (!target) { toast('后台未配置链接', wfPhone); return; }
+    nc('openUrl', [target], null);
+  }
+  function wfRenderModules(){
+    var box = document.getElementById('wfModules'), title = document.getElementById('wfMoreTitle');
+    if (!box) return;
+    if (!APP_DISCOVER.length) { box.innerHTML = ''; if (title) title.style.display = 'none'; return; }
+    if (title) title.style.display = 'flex';
+    box.innerHTML = APP_DISCOVER.map(function(it, i){
+      var icon = it.icon || wfDefaultIcon(it.type);
+      var src = /^https?:\/\//i.test(icon) ? icon : ('icons/' + String(icon).replace(/^icons\//, ''));
+      return '<div class="wf-module" data-i="' + i + '" data-type="' + escHtml(it.type || 'link') + '"><span class="mi"><img src="' + escHtml(src) + '" alt=""></span><div class="mt">' + escHtml(it.title || '未命名') + '</div><div class="md">' + escHtml(it.desc || '') + '</div></div>';
+    }).join('');
+    box.querySelectorAll('.wf-module').forEach(function(el){
+      el.onclick = function(){ var it = APP_DISCOVER[+el.dataset.i]; if (it) wfOpenModule(it); };
+    });
+  }
   var WF_TAKEOUT = [
     { b:'¥20', s:'满25可用', text:'外卖红包 ¥20（满25可用）：打开外卖APP搜索「红包」领取' },
     { b:'¥18', s:'无门槛', text:'外卖红包 ¥18（无门槛）：打开外卖APP搜索「红包」领取' },
@@ -3632,7 +3808,7 @@ on(document, 'click', function(e){
     if (plat === '唯品会') return link ? 'vipshop://showWebview?url=' + encodeURIComponent(link) : '';
     return link || '';
   }
-  var cpseMinId = 1, cpseNextMinId = 0, cpseLoading = false, cpsePriceDir = 'asc';
+  var cpseMinId = 1, cpseNextMinId = 0, cpseLoading = false, cpseLoadErr = false, cpsePriceDir = 'asc';
   function cpsePick(){ for (var i = 0; i < arguments.length; i++){ var v = arguments[i]; if (v !== undefined && v !== null && v !== '') return v; } return ''; }
   function cpsePics(raw, main){
     var out = main ? [main] : [];
@@ -3680,8 +3856,19 @@ on(document, 'click', function(e){
       + '</div></div>';
   }
   function cpsePaint(box){
-    if (!cpseItems.length) { box.innerHTML = '<div class="cpse-empty">没有找到相关商品，换个关键词试试吧~</div>'; return; }
-    box.innerHTML = cpseItems.map(cpseCardHtml).join('');
+    if (!box) return;
+    if (cpseLoadErr) { box.innerHTML = '<div class="cpse-load-bar err" id="cpseLoadBar">加载失败，点击重试</div>'; return; }
+    if (!cpseItems.length) {
+      box.innerHTML = cpseLoading
+        ? '<div class="cpse-load-bar"><span class="spin"></span>正在搜索优惠商品…</div>'
+        : '<div class="cpse-empty">没有找到相关商品，换个关键词试试吧~</div>';
+      return;
+    }
+    var html = cpseItems.map(cpseCardHtml).join('');
+    if (cpseLoading) html += '<div class="cpse-load-bar"><span class="spin"></span>正在加载更多优惠…</div>';
+    else if (cpseNextMinId) html += '<div class="cpse-load-bar">上滑加载更多</div>';
+    else html += '<div class="cpse-load-bar done">已经到底啦，共 ' + cpseItems.length + ' 件商品</div>';
+    box.innerHTML = html;
   }
   function cpseRenderLocal(box){
     var c = CPSE[cpsePlat] || CPSE['淘宝'], items = [], grads = [c.color,'#F59E0B','#8B5CF6','#0EA5E9','#EC4899','#10B981'];
@@ -3698,12 +3885,13 @@ on(document, 'click', function(e){
     cpseItems = items.filter(cpseMatchFilter);
     if (cpseSort === 'sales') cpseItems.sort(function(a, b){ return b.sales - a.sales; });
     else if (cpseSort === 'price') cpseItems.sort(function(a, b){ return a.price - b.price; });
-    cpseNextMinId = 0; cpsePaint(box);
+    cpseNextMinId = 0; cpseLoadErr = false; cpsePaint(box);
   }
   function cpseLoad(box, minId){
     if (cpseLoading) return;
-    cpseLoading = true;
-    if (minId === 1) { cpseItems = []; cpseNextMinId = 0; box.innerHTML = '<div class="cpse-empty">正在搜索...</div>'; }
+    cpseLoading = true; cpseLoadErr = false;
+    if (minId === 1) { cpseItems = []; cpseNextMinId = 0; }
+    cpsePaint(box);
     var api = CPSE_API[cpsePlat], s = api.sort;
     var sv = cpseSort === 'sales' ? s.sales : cpseSort === 'price' ? (cpsePriceDir === 'asc' ? s.up : s.down) : s.zh;
     var q;
@@ -3716,17 +3904,22 @@ on(document, 'click', function(e){
       if (cpsePlat === '淘宝' && AFF.tbSearchPid) q += '&pid=' + encodeURIComponent(AFF.tbSearchPid);
     }
     if (minId > 1) q += '&min_id=' + minId;
-    fetch(api.url + q).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(d){
-      if (Number(d.code) !== 200 && Number(d.code) !== 1) throw new Error(d.msg || '接口错误');
-      var arr = Array.isArray(d.data) ? d.data : ((d.data && d.data.list) || []);
-      cpseItems = cpseItems.concat(arr.map(function(raw){ return cpseNormalize(raw, cpsePlat); }).filter(cpseMatchFilter));
-      cpseNextMinId = Number(d.min_id) || 0; cpsePaint(box);
-    }).catch(function(e){ box.innerHTML = '<div class="cpse-empty">搜索失败：' + escHtml(e.message || '网络错误') + '</div>'; })
-      .finally(function(){ cpseLoading = false; });
+    var run = function(){
+      fetch(api.url + q).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(d){
+        if (Number(d.code) !== 200 && Number(d.code) !== 1) throw new Error(d.msg || '接口错误');
+        var arr = Array.isArray(d.data) ? d.data : ((d.data && d.data.list) || []);
+        var next = Number(d.min_id) || 0;
+        if (!arr.length) next = 0;
+        cpseItems = cpseItems.concat(arr.map(function(raw){ return cpseNormalize(raw, cpsePlat); }).filter(cpseMatchFilter));
+        cpseNextMinId = next;
+      }).catch(function(e){ cpseLoadErr = true; })
+        .finally(function(){ cpseLoading = false; cpsePaint(box); });
+    };
+    if (minId > 1) setTimeout(run, 260); else run();
   }
   function cpseRender(){
     var box = document.getElementById('cpseList'); if (!box) return;
-    if (!cpseKw) { cpseItems = []; cpseNextMinId = 0; box.innerHTML = '<div class="cpse-empty">输入关键词，搜索各平台优惠商品</div>'; return; }
+    if (!cpseKw) { cpseItems = []; cpseNextMinId = 0; cpseLoading = false; cpseLoadErr = false; box.innerHTML = '<div class="cpse-empty">输入关键词，搜索各平台优惠商品</div>'; return; }
     if (!CPSE_API[cpsePlat]) { cpseRenderLocal(box); return; }
     cpseLoad(box, 1);
   }
@@ -3773,10 +3966,11 @@ on(document, 'click', function(e){
     });
     var cpseListBox = document.getElementById('cpseList');
     if (cpseListBox) cpseListBox.addEventListener('scroll', function(){
-      if (!cpseNextMinId || cpseLoading) return;
+      if (!cpseNextMinId || cpseLoading || cpseLoadErr) return;
       if (cpseListBox.scrollTop + cpseListBox.clientHeight >= cpseListBox.scrollHeight - 120) cpseLoad(cpseListBox, cpseNextMinId);
     });
     stop(cpseListBox, 'click', function(e){
+      if (cpseLoadErr && e.target.closest('#cpseLoadBar')) { cpseLoad(cpseListBox, cpseNextMinId || 1); return; }
       var it = e.target.closest('.cpse-item'); if (!it) return;
       var item = cpseItems[+it.dataset.i]; if (!item) return;
       cpdShow(item);
@@ -4090,9 +4284,10 @@ on(document, 'click', function(e){
       empty.style.display = 'block';
       empty.textContent = '二维码生成中...';
       qrPhone.querySelector('.qr-url').textContent = v;
-      var idx = 0;
+      var idx = 0, cors = true;
       function tryNext(){
         if (idx >= QR_APIS.length) {
+          if (cors) { cors = false; idx = 0; tryNext(); return; }
           empty.textContent = '二维码生成失败，请检查网络后重试';
           return;
         }
@@ -4104,6 +4299,7 @@ on(document, 'click', function(e){
           if (acts) acts.style.display = 'flex';
           toast('二维码已生成', qrPhone);
         };
+        img.crossOrigin = cors ? 'anonymous' : null;
         img.src = QR_APIS[idx++](v);
       }
       tryNext();
@@ -4133,12 +4329,30 @@ on(document, 'click', function(e){
       a.unshift({ v:v, at:Date.now() });
       qrHisSave(a); qrHisRender();
     });
+    stop(qrPhone.querySelector('.qr-tabs'), 'click', function(e){
+      var b = e.target.closest('[data-qrtab]'); if (!b) return;
+      qrPhone.querySelectorAll('.qr-tabs span').forEach(function(x){ x.classList.toggle('on', x === b); });
+      qrPhone.querySelectorAll('.qr-panel').forEach(function(p){ p.classList.toggle('on', p.dataset.qrpanel === b.dataset.qrtab); });
+    });
     stop(qrPhone.querySelector('.qr-save'), 'click', function(){
       var img = qrPhone.querySelector('.qr-img');
       if (!img.src || img.style.display !== 'block') { toast('请先生成二维码', qrPhone); return; }
-      if (!nc('saveImage', [img.src], function(ok){
-        toast(ok === 'true' ? '二维码已保存到相册' : '保存失败，请重试', qrPhone);
-      })) toast('当前环境不支持保存图片', qrPhone);
+      toast('正在保存二维码...', qrPhone);
+      function done(ok){
+        var good = ok === true || ok === 'true' || ok === 1 || ok === '1';
+        toast(good ? '二维码已保存到相册 Pictures/JJ搜' : '保存失败，请重试', qrPhone);
+      }
+      try {
+        var c = document.createElement('canvas');
+        var w = img.naturalWidth || 400, h = img.naturalHeight || 400;
+        c.width = w; c.height = h;
+        var cx = c.getContext('2d');
+        cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
+        cx.drawImage(img, 0, 0, w, h);
+        if (!nc('saveImage', [c.toDataURL('image/png')], done)) toast('当前环境不支持保存图片', qrPhone);
+      } catch(e) {
+        if (!nc('saveImage', [img.src], done)) toast('当前环境不支持保存图片', qrPhone);
+      }
     });
     stop(qrPhone.querySelector('.qr-copy-inline'), 'click', function(){
       var v = qrPhone.querySelector('.qr-url').textContent || '';
@@ -4792,11 +5006,44 @@ on(document, 'click', function(e){
       undo: document.getElementById('drawUndo'), clear: document.getElementById('drawClear'),
       save: document.getElementById('drawSave'),
       wrap: phone.querySelector('.draw-wrap'),
-      panel: phone.querySelector('.draw-panel'), fab: document.getElementById('drawFab'), hide: document.getElementById('drawHide')
+      panel: phone.querySelector('.draw-panel'), fab: document.getElementById('drawFab'), hide: document.getElementById('drawHide'),
+      restore: document.getElementById('drawRestore'), cont: document.getElementById('drawContinue'), restart: document.getElementById('drawRestart')
     };
+    var DRAW_KEY = 'jjsou_draw_draft_v1';
     var DPR = Math.min(window.devicePixelRatio || 1, 2), MAX_STROKES = 200;
     var st = { color:'#000000', width:5, erase:false, drawing:false, pointerId:null,
                strokes:[], cur:null, w:0, h:0, hidden:false };
+    function saveDraft(){
+      try { localStorage.setItem(DRAW_KEY, JSON.stringify({ w:cv.clientWidth, h:cv.clientHeight, strokes:st.strokes })); } catch(e){}
+    }
+    function clearDraft(){ try { localStorage.removeItem(DRAW_KEY); } catch(e){} }
+    function hasDraft(){
+      try { var d = JSON.parse(localStorage.getItem(DRAW_KEY) || 'null'); return !!(d && Array.isArray(d.strokes) && d.strokes.length); }
+      catch(e){ return false; }
+    }
+    function loadDraft(){
+      try {
+        var d = JSON.parse(localStorage.getItem(DRAW_KEY) || 'null');
+        if (!d || !Array.isArray(d.strokes) || !d.strokes.length) return false;
+        var sx = cv.clientWidth / (d.w || cv.clientWidth) || 1, sy = cv.clientHeight / (d.h || cv.clientHeight) || 1;
+        st.strokes = d.strokes.slice(-MAX_STROKES).map(function(s){
+          return { color:s.color || '#000000', width:+s.width || 5, erase:!!s.erase,
+            points:(s.points || []).map(function(p){ return { x:(+p.x || 0) * sx, y:(+p.y || 0) * sy }; }) };
+        });
+        drawAll(); return true;
+      } catch(e){ return false; }
+    }
+    function askRestore(){
+      if (!el.restore || !hasDraft()) return false;
+      el.restore.classList.add('show'); return true;
+    }
+    if (el.cont) on(el.cont, 'click', function(){
+      el.restore.classList.remove('show'); ensure(); loadDraft(); toast('已恢复上次画作', phone);
+    });
+    if (el.restart) on(el.restart, 'click', function(){
+      el.restore.classList.remove('show'); clearDraft(); st.strokes = []; st.cur = null;
+      ensure(); resetCtx(); toast('已重新作画', phone);
+    });
     var nonErasers = phone.querySelectorAll('.draw-sizes .dr-s:not(#drawEraser)');
 
     function ensure(){
@@ -4855,6 +5102,7 @@ on(document, 'click', function(e){
         if (st.strokes.length > MAX_STROKES) st.strokes.shift();
       }
       st.cur = null;
+      saveDraft();
     }
 
     cv.addEventListener('pointerdown', function(e){
@@ -4887,7 +5135,7 @@ on(document, 'click', function(e){
     on(el.undo, 'click', function(){
       endStroke();
       if (!st.strokes.length) { toast('没有可撤销的操作', phone); return; }
-      st.strokes.pop(); drawAll();
+      st.strokes.pop(); drawAll(); saveDraft();
     });
     on(el.eraser, 'click', function(){
       setErase(!st.erase);
@@ -4963,20 +5211,25 @@ on(document, 'click', function(e){
     })();
     on(el.clear, 'click', function(){
       endStroke();
-      st.strokes = []; st.cur = null;
+      st.strokes = []; st.cur = null; clearDraft();
       if (ensure()) { resetCtx(); toast('画板已清空', phone); }
     });
     on(el.save, 'click', function(){
-      endStroke(); ensure();
+      endStroke(); ensure(); saveDraft();
+      toast('正在保存图片...', phone);
       try {
         if (!nc('saveImage', [cv.toDataURL('image/png')], function(ok){
-          toast(ok === 'true' ? '图片已保存到相册' : '保存失败，请重试', phone);
+          var good = ok === true || ok === 'true' || ok === 1 || ok === '1';
+          toast(good ? '图片已保存到相册 Pictures/JJ搜' : '保存失败，请重试', phone);
         })) toast('当前环境不支持保存图片', phone);
       } catch(e){ toast('保存失败', phone); }
     });
-    pageEnterHooks[26] = function(){ ensure(); setTimeout(ensure, 60); };
+    pageEnterHooks[26] = function(){
+      ensure();
+      setTimeout(function(){ ensure(); askRestore(); }, 60);
+    };
     pageLeaveHooks[26] = function(){
-      endStroke();
+      endStroke(); saveDraft();
       if (st.hidden) setDrawHidden(false);
     };
     setTimeout(ensure, 50);
@@ -5128,8 +5381,8 @@ on(document, 'click', function(e){
     horPicker(); horLoad(horSign);
   }
 
-  /* ===== 二维码扫码 ===== */
-  var qsPhone = phones[36], qsCurrent = '';
+  /* ===== 二维码扫码（已合并到二维码工具页） ===== */
+  var qsPhone = phones[14], qsCurrent = '';
   if (qsPhone) {
     var qsCard = document.getElementById('qsCard'), qsText = document.getElementById('qsText');
     function qsShow(s){
@@ -5138,7 +5391,6 @@ on(document, 'click', function(e){
       qsCard.style.display = '';
       qsText.textContent = s || '未识别到二维码或已取消';
     }
-    stop(qsPhone.querySelector('.his-top .back'), 'click', function(){ goBack(); });
     stop(qsPhone.querySelector('.qs-go'), 'click', function(){
       qsText.textContent = '正在打开相机...'; qsCard.style.display = '';
       if (!nc('qrScan', [], function(r){
@@ -5154,7 +5406,7 @@ on(document, 'click', function(e){
       if (!/^https?:\/\//i.test(qsCurrent)) { toast('扫描内容不是链接', qsPhone); return; }
       nc('openUrl', [qsCurrent], null);
     });
-    pageEnterHooks[36] = function(){ qsCard.style.display = 'none'; qsCurrent = ''; qsText.textContent = ''; };
+    pageEnterHooks[14] = function(){ qsCard.style.display = 'none'; qsCurrent = ''; qsText.textContent = ''; };
   }
 
   window.appSchemeReady = true;
