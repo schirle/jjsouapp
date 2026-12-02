@@ -560,6 +560,8 @@
   .dby-list{flex:1;overflow-y:auto;padding:14px 16px 20px;background:#fff}
   .dby-card{border:0;border-radius:0;padding:0;margin:0}
   .dby-card-h{display:flex;align-items:center;margin:0 0 8px}
+  .dby-card-h .db-ico{flex:none;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;margin-right:7px;font-size:14px}
+  .dby-card-h .db-ico img{width:18px;height:18px;object-fit:contain}
   .dby-card-h h3{font-size:14px;font-weight:700;color:#111;margin:0;flex:1}
   .dby-card-h .cnt{font-size:11px;color:#999}
   .dby-card-h .pill{display:none}
@@ -798,6 +800,7 @@
   /* 自动敲间隔弹窗 */
   .muyu-modal{position:absolute;inset:0;background:rgba(15,23,42,.4);display:none;align-items:center;justify-content:center;z-index:8;padding:20px}
   .muyu-modal.show{display:flex}
+  #unlockModal{position:fixed;z-index:9999}
   .mm-box{width:100%;background:#FFFDF7;border-radius:16px;padding:22px 18px;box-shadow:0 10px 40px rgba(0,0,0,.15)}
   .mm-title{text-align:center;font-size:17px;font-weight:800;color:#B45309;margin-bottom:18px}
   .mm-input{display:flex;align-items:center;border:2px solid #F59E0B;border-radius:10px;padding:10px 12px;background:#fff}
@@ -1280,7 +1283,7 @@ on(document, 'click', function(e){
   <div class="dby-years-wrap scroll-hint"><i class="hint-l"></i><i class="hint-r"></i><div class="dby-years"><span class="dby-y on">2025</span><span class="dby-y">2024</span><span class="dby-y">2023</span><span class="dby-y">2022</span><span class="dby-y">2021</span><span class="dby-y">2020</span></div></div>
   <div class="dby-cats"><span class="dby-cat on"><img src="icons/huayu.svg" alt="">华语</span><span class="dby-cat"><img src="icons/waiyu.svg" alt="">外语</span><span class="dby-cat"><img src="icons/jiapian.svg" alt="">冷门佳片</span></div>
   <div class="dby-list">
-    <div class="dby-card"><div class="dby-card-h"><h3></h3><span class="cnt"></span></div><ul></ul></div>
+    <div class="dby-card"><div class="dby-card-h"><span class="db-ico"></span><h3></h3><span class="cnt"></span></div><ul></ul></div>
     <div class="dby-tip">点击片名，一键搜索网盘资源</div>
   </div>
   <div class="toast"></div>
@@ -3150,6 +3153,12 @@ on(document, 'click', function(e){
     if (tipEl && tip != null) { tipEl.textContent = tip || ''; tipEl.style.display = tip ? '' : 'none'; }
   }
   function dbyItems(v){ return Array.isArray(v) ? v : ((v && v.items) || []); }
+  function dbyIconHtml(ico){
+    ico = String(ico || '').trim();
+    if (!ico) return '';
+    var isImg = /^(https?:)?\/\//i.test(ico) || /^data:image/i.test(ico) || /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(ico);
+    return isImg ? '<img src="'+escHtml(ico)+'" alt="" onerror="this.style.display=\'none\'" />' : '<span>'+escHtml(ico)+'</span>';
+  }
   function updateYearLayout(){
     var box = hfPhone && hfPhone.querySelector('.dby-years');
     var wrap = hfPhone && hfPhone.querySelector('.dby-years-wrap');
@@ -3182,7 +3191,13 @@ on(document, 'click', function(e){
     var card = hfPhone.querySelector('.dby-card');
     if (!card) return;
     var h3 = card.querySelector('h3');
-    if (h3) h3.textContent = DB_TITLE_MID ? (DB_TITLE_MID + ' · ' + dbCat) : dbCat;
+    if (h3) h3.textContent = DB_TITLE_MID ? (dbYear + DB_TITLE_MID + dbCat) : (dbYear + ' · ' + dbCat);
+    var ico = card.querySelector('.db-ico');
+    if (ico) {
+      var icoHtml = dbyIconHtml(catObj && catObj.icon);
+      ico.innerHTML = icoHtml;
+      ico.style.display = icoHtml ? '' : 'none';
+    }
     var cnt = card.querySelector('.cnt');
     if (cnt) cnt.textContent = items.length ? ('共 ' + items.length + ' 条') : '';
     var ul = card.querySelector('ul');
@@ -3644,6 +3659,10 @@ on(document, 'click', function(e){
     if (/xunlei/i.test(url)) return '迅雷网盘';
     return '';
   }
+  (function(){
+    var m = document.getElementById('unlockModal');
+    if (m && m.parentNode !== document.body) document.body.appendChild(m);
+  })();
   var unlockModal = document.getElementById('unlockModal'), unlockModalCb = null;
   function showUnlockModal(cb){
     unlockModalCb = cb || null;
