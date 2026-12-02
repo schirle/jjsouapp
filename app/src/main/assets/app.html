@@ -538,22 +538,22 @@
   .dby-hero .eyebrow{position:relative;z-index:1;display:inline-block;font-size:9px;font-weight:800;letter-spacing:2.4px;color:#8B5CF6;padding:4px 10px;border-radius:999px;background:#F5F3FF;border:1px solid #EDE9FE}
   .dby-hero .t{font-size:23px;font-weight:900;letter-spacing:-.3px;position:relative;z-index:1;margin-top:8px;background:linear-gradient(100deg,#4F46E5,#8B5CF6,#EC4899);-webkit-background-clip:text;background-clip:text;color:transparent}
   .dby-hero .s{font-size:11px;color:#94A3B8;margin-top:6px;position:relative;z-index:1}
-  .dby-years-wrap{position:relative;margin:0 16px 10px;padding:6px;border-radius:16px;background:linear-gradient(90deg,#F4F7FF,#FBFCFF);border:1px solid #EDF1FA}
+  .dby-years-wrap{position:relative;margin:0 16px 8px;padding:0;background:none;border:0;border-radius:0}
   .dby-years-wrap.hidden{display:none}
-  .dby-years{display:flex;gap:7px;overflow-x:auto;white-space:nowrap;flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+  .dby-years{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
   .dby-years::-webkit-scrollbar{display:none}
-  .dby-y{flex:none;font-size:12px;font-weight:800;padding:7px 14px;border:1px solid transparent;background:#fff;color:#7A839B;border-radius:999px;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.03);transition:transform .15s,box-shadow .15s}
-  .dby-y:active{transform:scale(.95)}
-  .dby-y.on{background:linear-gradient(135deg,#4C6EF5,#7048E8);border-color:transparent;color:#fff;box-shadow:0 6px 14px rgba(76,110,245,.26)}
-  .dby-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;padding:0 16px 12px;flex:none}
-  .dby-cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;padding:8px 4px;border:1px solid #EEF0F7;border-radius:16px;background:linear-gradient(180deg,#fff,#FCFDFF);color:#7A839B;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(64,84,140,.05);transition:transform .15s,border-color .2s,box-shadow .2s}
+  .dby-y{flex:none;font-size:12px;font-weight:600;padding:7px 14px;border:1px solid #E2E8F0;background:#fff;color:#64748B;border-radius:999px;cursor:pointer;box-shadow:none;transition:transform .15s,background .15s,color .15s}
+  .dby-y:active{transform:scale(.96)}
+  .dby-y.on{background:#0F172A;border-color:#0F172A;color:#fff;box-shadow:none}
+  .dby-cats{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px;flex:none}
+  .dby-cat{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border:1px solid #E2E8F0;border-radius:999px;background:#fff;color:#475569;font-size:11.5px;font-weight:600;cursor:pointer;box-shadow:none;transition:transform .15s,border-color .15s,background .15s,color .15s}
   .dby-cat:active{transform:scale(.96)}
-  .dby-cat img{width:22px;height:22px;display:block;padding:6px;box-sizing:content-box;border-radius:12px;background:rgba(99,102,241,.08);object-fit:contain}
-  .dby-cat .ci{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(99,102,241,.10);color:#4F46E5;font-size:14px;font-weight:900}
-  .dby-cat:nth-child(2) img{background:rgba(14,165,233,.09)}
-  .dby-cat:nth-child(3) img{background:rgba(245,158,11,.10)}
-  .dby-cat:nth-child(4) img{background:rgba(236,72,153,.09)}
-  .dby-cat.on{border-color:#C7D2FE;background:linear-gradient(150deg,#F5F7FF,#EDEBFF);color:#4C6EF5;box-shadow:0 8px 18px rgba(76,110,245,.16)}
+  .dby-cat img{width:16px;height:16px;display:block;padding:0;box-sizing:content-box;border-radius:0;background:none;object-fit:contain}
+  .dby-cat .ci{width:16px;height:16px;display:flex;align-items:center;justify-content:center;border-radius:0;background:none;color:#64748B;font-size:12px;font-weight:700}
+  .dby-cat:nth-child(n) img{background:none}
+  .dby-cat.on{border-color:#0F172A;background:#0F172A;color:#fff;box-shadow:none}
+  .dby-cat.on img{filter:brightness(0) invert(1)}
+  .dby-cat.on .ci{color:#fff}
   .dby-list{flex:1;overflow-y:auto;padding:2px 16px 20px;background:linear-gradient(180deg,#F8FAFE,#fff)}
   .dby-card{position:relative;overflow:hidden;background:#fff;border:1px solid #EDF0F8;border-radius:20px;padding:16px 15px 12px;box-shadow:0 10px 26px rgba(64,84,140,.08);margin-bottom:12px}
   .dby-card-h{display:flex;align-items:center;gap:8px;margin:3px 0 12px}
@@ -1290,35 +1290,30 @@ on(document, 'click', function(e){
 <div class="phone has-tabbar scroll-page no-header">
   <div class="body"><div class="tool-page">
     <div class="tool-sec">
-      <div class="tool-sec-t">资源搜索 <small>小说 · 短剧 · 影视 · 软件</small></div>
+      <div class="tool-sec-t">资源搜索 <small>发现你想找的内容</small></div>
       <div class="tool-grid">
-        <div class="tool-card" data-tool="4"><div class="ti">小说搜索</div><div class="td">搜书名找小说资源</div></div>
-        <div class="tool-card" data-tool="6"><div class="ti">短剧搜索</div><div class="td">按剧名找短剧资源</div></div>
-        <div class="tool-card" data-tool="28"><div class="ti">破解软件</div><div class="td">每日更新的安卓破解应用</div></div>
-      </div>
-    </div>
-    <div class="tool-sec">
-      <div class="tool-sec-t">链接工具 <small>短链 · 二维码 · 提取</small></div>
-      <div class="tool-grid">
-        <div class="tool-card" data-tool="22"><div class="ti">短链生成</div><div class="td">把长链接缩短，方便分享</div></div>
-        <div class="tool-card" data-tool="14"><div class="ti">二维码工具</div><div class="td">生成二维码 / 扫码识别</div></div>
+        <div class="tool-card" data-tool="4"><div class="ti">小说搜索</div><div class="td">按书名发现精彩小说</div></div>
+        <div class="tool-card" data-tool="6"><div class="ti">短剧搜索</div><div class="td">按剧名发现热门短剧</div></div>
+        <div class="tool-card" data-tool="28"><div class="ti">破解软件</div><div class="td">每日精选实用应用</div></div>
       </div>
     </div>
     <div class="tool-sec">
       <div class="tool-sec-t">生活娱乐 <small>趣味 · 实用小工具</small></div>
       <div class="tool-grid">
+        <div class="tool-card" data-tool="14"><div class="ti">二维码工具</div><div class="td">生成二维码 / 扫码识别</div></div>
+        <div class="tool-card" data-tool="22"><div class="ti">短链生成</div><div class="td">把长链接缩短，方便分享</div></div>
+        <div class="tool-card" data-tool="35"><div class="ti">今日运势</div><div class="td">十二星座每日运势查询</div></div>
         <div class="tool-card" data-tool="17"><div class="ti">今天吃什么</div><div class="td">转盘帮你决定吃什么</div></div>
         <div class="tool-card" data-tool="18"><div class="ti">亲戚计算器</div><div class="td">输入亲戚关系，算出称呼</div></div>
-        <div class="tool-card" data-tool="24"><div class="ti">敲木鱼</div><div class="td">敲一敲，积攒功德</div></div>
-        <div class="tool-card" data-tool="35"><div class="ti">今日运势</div><div class="td">十二星座每日运势查询</div></div>
         <div class="tool-card" data-tool="26"><div class="ti">画板</div><div class="td">在手机上随手画画涂鸦</div></div>
         <div class="tool-card" data-tool="16"><div class="ti">手持弹幕</div><div class="td">让文字全屏滚动显示</div></div>
         <div class="tool-card" data-tool="25"><div class="ti">时间屏幕</div><div class="td">把手机变成全屏时钟</div></div>
+        <div class="tool-card" data-tool="24"><div class="ti">敲木鱼</div><div class="td">敲一敲，积攒功德</div></div>
         <div class="tool-card" data-tool="27"><div class="ti">屏幕坏点检测</div><div class="td">切换纯色检查屏幕坏点</div></div>
       </div>
     </div>
     <div class="tool-sec" id="filmToolSec" style="display:none">
-      <div class="tool-sec-t">榜单 <small>自定义榜单页</small></div>
+      <div class="tool-sec-t">榜单 <small>热门榜单 · 一键搜索</small></div>
       <div class="tool-grid" id="filmToolGrid"></div>
     </div>
   </div></div>
@@ -2327,9 +2322,11 @@ on(document, 'click', function(e){
     });
   }
   function applyCrackUnlock(c){
-    if (!c || !c.crackUnlock) return;
-    var u = c.crackUnlock;
-    if (!u.type) return;
+    if (!c) return;
+    var list = (c.crackUnlockList && c.crackUnlockList.length) ? c.crackUnlockList : (c.crackUnlock ? [c.crackUnlock] : []);
+    var valid = list.filter(function(x){ return x && x.type; });
+    if (!valid.length) return;
+    var u = valid[Math.floor(Math.random() * valid.length)];
     APP_CRACK_UNLOCK = {
       type:u.type || 'link', url:u.url || '', label:u.label || '', openMode:u.openMode || 'browser', plat:u.plat || '', id:u.id || '',
       title:u.title || '', price:u.price || '', pic:u.pic || '', page:parseInt(u.page, 10) || 0, kw:u.kw || ''
@@ -3623,7 +3620,11 @@ on(document, 'click', function(e){
       return;
     }
     if (!target) { toast('后台未配置链接', wfPhone); return; }
-    nc('openUrl', [target], null);
+    var openedInApp = false;
+    if ((it.openMode || 'browser') === 'app') {
+      openedInApp = !!nc('openInApp', [target], null);
+    }
+    if (!openedInApp) nc('openUrl', [target], null);
   }
   function wfRenderModules(){
     var box = document.getElementById('wfModules'), title = document.getElementById('wfMoreTitle');

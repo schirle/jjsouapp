@@ -152,7 +152,26 @@ class WebAppActivity : AppCompatActivity() {
                 mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                 userAgentString = "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36 JJSouApp"
             }
-            web.webViewClient = WebViewClient()
+            web.webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+                    if (url.isNullOrBlank()) return false
+                    val lower = url.lowercase()
+                    if (lower.startsWith("http://") || lower.startsWith("https://")) return false
+                    if (!lower.contains("://")) return false
+                    try {
+                        val intent = if (lower.startsWith("intent://")) {
+                            Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
+                        } else {
+                            Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                        }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        startActivity(intent)
+                    } catch (_: Exception) {
+                        Toast.makeText(this@WebAppActivity, "无法打开该应用，请用浏览器访问原网页", Toast.LENGTH_SHORT).show()
+                    }
+                    view?.post { closeInAppWeb() }
+                    return true
+                }
+            }
             web.webChromeClient = WebChromeClient()
             val root = window.decorView as ViewGroup
             root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -279,21 +298,24 @@ class WebAppActivity : AppCompatActivity() {
             c.platforms.forEach { platforms.put(it) }
             put("platforms", platforms)
             put("defaultPlatform", c.defaultPlatform)
-            val crackUnlock = JSONObject()
-                .put("type", c.crackUnlock.type)
-                .put("url", c.crackUnlock.url)
-                .put("label", c.crackUnlock.label)
-                .put("openMode", c.crackUnlock.openMode)
-                .put("plat", c.crackUnlock.plat)
-                .put("id", c.crackUnlock.id)
-                .put("title", c.crackUnlock.title)
-                .put("price", c.crackUnlock.price)
-                .put("pic", c.crackUnlock.pic)
-                .put("page", c.crackUnlock.page)
-                .put("kw", c.crackUnlock.kw)
-            put("crackUnlock", crackUnlock)
+            fun crackJson(u: CrackUnlockConfig) = JSONObject()
+                .put("type", u.type)
+                .put("url", u.url)
+                .put("label", u.label)
+                .put("openMode", u.openMode)
+                .put("plat", u.plat)
+                .put("id", u.id)
+                .put("title", u.title)
+                .put("price", u.price)
+                .put("pic", u.pic)
+                .put("page", u.page)
+                .put("kw", u.kw)
+            put("crackUnlock", crackJson(c.crackUnlock))
+            val crackArr = org.json.JSONArray()
+            c.crackUnlockList.forEach { crackArr.put(crackJson(it)) }
+            put("crackUnlockList", crackArr)
             val discoverArr = org.json.JSONArray()
-            c.discoverContent.forEach { discoverArr.put(JSONObject().put("type", it.type).put("title", it.title).put("desc", it.desc).put("target", it.target).put("icon", it.icon)) }
+            c.discoverContent.forEach { discoverArr.put(JSONObject().put("type", it.type).put("title", it.title).put("desc", it.desc).put("target", it.target).put("icon", it.icon).put("openMode", it.openMode)) }
             put("discoverContent", discoverArr)
             val filmArr = org.json.JSONArray()
             c.filmPages.forEach { filmArr.put(JSONObject().put("slug", it.slug).put("title", it.title).put("desc", it.desc).put("toolDesc", it.toolDesc)) }

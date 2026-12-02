@@ -28,7 +28,7 @@ data class CrackUnlockConfig(
     val page: Int = 0,
     val kw: String = ""
 )
-data class DiscoverContent(val type: String = "", val title: String = "", val desc: String = "", val target: String = "", val icon: String = "")
+data class DiscoverContent(val type: String = "", val title: String = "", val desc: String = "", val target: String = "", val icon: String = "", val openMode: String = "browser")
 data class AppConfig(
     val greeting: String = "找资源，就用勾勾盘搜",
     val appName: String = "勾勾盘搜",
@@ -58,6 +58,7 @@ data class AppConfig(
     val versionName: String = "",
     val updateDesc: String = "",
     val crackUnlock: CrackUnlockConfig = CrackUnlockConfig(),
+    val crackUnlockList: List<CrackUnlockConfig> = emptyList(),
     val discoverContent: List<DiscoverContent> = emptyList(),
     val filmPages: List<FilmPage> = emptyList(),
     val loaded: Boolean = true
@@ -348,6 +349,21 @@ object Api {
                 page = crackObj.optInt("page", 0),
                 kw = crackObj.optString("kw", "")
             ) else CrackUnlockConfig()
+            val crackArr = j.optJSONArray("crackUnlockList")
+            val crackUnlockList = mutableListOf<CrackUnlockConfig>()
+            if (crackArr != null) {
+                for (i in 0 until crackArr.length()) {
+                    val o = crackArr.optJSONObject(i) ?: continue
+                    crackUnlockList.add(CrackUnlockConfig(
+                        type = o.optString("type", ""), url = o.optString("url", ""),
+                        label = o.optString("label", ""), openMode = o.optString("openMode", "browser"),
+                        plat = o.optString("plat", ""), id = o.optString("id", ""),
+                        title = o.optString("title", ""), price = o.optString("price", ""),
+                        pic = o.optString("pic", ""), page = o.optInt("page", 0), kw = o.optString("kw", "")
+                    ))
+                }
+            }
+            if (crackUnlockList.isEmpty() && crackUnlock.type.isNotEmpty()) crackUnlockList.add(crackUnlock)
             val discoverArr = j.optJSONArray("discoverContent")
             val discoverContentList = mutableListOf<DiscoverContent>()
             if (discoverArr != null) {
@@ -355,7 +371,8 @@ object Api {
                     val o = discoverArr.optJSONObject(i) ?: continue
                     discoverContentList.add(DiscoverContent(
                         type = o.optString("type", ""), title = o.optString("title", ""),
-                        desc = o.optString("desc", ""), target = o.optString("target", ""), icon = o.optString("icon", "")
+                        desc = o.optString("desc", ""), target = o.optString("target", ""), icon = o.optString("icon", ""),
+                        openMode = o.optString("openMode", "browser")
                     ))
                 }
             }
@@ -388,6 +405,7 @@ object Api {
                 versionName = j.optString("versionName", ""),
                 updateDesc = j.optString("updateDesc", ""),
                 crackUnlock = crackUnlock,
+                crackUnlockList = crackUnlockList,
                 discoverContent = discoverContentList,
                 filmPages = filmPages
             )
