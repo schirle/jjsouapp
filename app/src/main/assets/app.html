@@ -37,6 +37,19 @@
   .dk-ico{width:14px;height:14px;border-radius:4px;object-fit:contain;flex:none;vertical-align:middle}
   .chip:active{transform:scale(.92)}
   .chip.on{background:#EFF6FF;color:#2563EB;font-weight:600}
+  @keyframes homeSk{0%{background-position:100% 0}100%{background-position:-100% 0}}
+  .home-page .sk{background:linear-gradient(90deg,#F1F5F9 25%,#E2E8F0 45%,#F1F5F9 65%);background-size:200% 100%;animation:homeSk 1.15s linear infinite;border-radius:8px;color:transparent!important}
+  .home-page .slogan.sk{width:62%;height:14px;margin:0 auto}
+  .home-page .ph.sk{height:14px;width:70%;border-radius:7px}
+  .home-page .ph2 span.sk{display:inline-block;width:72px;height:13px}
+  .home-page .chips.sk .chip{background:transparent}
+  .home-page .chips.sk .chip.sk{width:52px;height:24px;border-radius:12px}
+  .home-page .grid.sk .it{height:42px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+  .home-page .grid.sk .it .t{width:80%;height:12px;margin:0}
+  .home-page .grid.sk .it .d{width:60%;height:9px;margin:0}
+  .home-page .qs.sk .q{height:26px;margin-bottom:8px;padding:0 10px;display:flex;align-items:center;gap:8px}
+  .home-page .qs.sk .q .rk{width:16px;height:14px}
+  .home-page .qs.sk .q .kw{width:55%;height:12px}
   .chip.sort{background:#F8FAFC;color:#94A3B8}
   .composer .acts{display:flex;align-items:center;margin-top:14px}
   .composer .clip{width:16px;height:16px;border:1.5px solid #94A3B8;border-radius:3px;position:relative;cursor:pointer}
@@ -952,22 +965,22 @@ on(document, 'click', function(e){
 
 <!-- 首页 -->
 <div class="phone on home-page">
-  <div class="head"><div class="slogan"></div></div>
+  <div class="head"><div class="slogan sk"></div></div>
   <div class="composer">
-    <input class="ph" placeholder="" />
+    <input class="ph sk" placeholder="" />
     <div class="crow">
-      <div class="chips-wrap scroll-hint"><i class="hint-l"></i><i class="hint-r"></i><div class="chips"></div></div>
+      <div class="chips-wrap scroll-hint"><i class="hint-l"></i><i class="hint-r"></i><div class="chips sk"><span class="chip sk"></span><span class="chip sk"></span><span class="chip sk"></span><span class="chip sk"></span><span class="chip sk"></span></div></div>
       <span class="send">搜索</span>
     </div>
   </div>
   <div class="body">
     <div class="panel">
-      <div class="ph2"><span id="hotCardTitle"></span></div>
-      <div class="grid" id="hotCardGrid"></div>
+      <div class="ph2"><span id="hotCardTitle" class="sk"></span></div>
+      <div class="grid sk" id="hotCardGrid"><div class="it"><div class="t sk"></div><div class="d sk"></div></div><div class="it"><div class="t sk"></div><div class="d sk"></div></div><div class="it"><div class="t sk"></div><div class="d sk"></div></div><div class="it"><div class="t sk"></div><div class="d sk"></div></div></div>
     </div>
     <div class="panel">
       <div class="ph2"><span>热搜榜</span></div>
-      <div class="qs" id="hotRank"></div>
+      <div class="qs sk" id="hotRank"><div class="q"><span class="rk sk"></span><span class="kw sk"></span></div><div class="q"><span class="rk sk"></span><span class="kw sk"></span></div><div class="q"><span class="rk sk"></span><span class="kw sk"></span></div><div class="q"><span class="rk sk"></span><span class="kw sk"></span></div><div class="q"><span class="rk sk"></span><span class="kw sk"></span></div></div>
     </div>
   </div>
   <div class="tabbar">
@@ -1824,17 +1837,16 @@ on(document, 'click', function(e){
   /* 唤起 APP：走 Kotlin UI 线程 + 回调；失败自动回退浏览器打开网页链接 */
   function openAppSmart(disk, url, webFallback){
     var b = bridge();
-    if (!b || typeof b.openApp !== 'function') {
-      if (webFallback) nc('openUrl', [webFallback], null);
-      return;
-    }
+    function fallback(){ if (webFallback) nc('openUrl', [webFallback], null); }
+    if (!b || typeof b.openApp !== 'function') { fallback(); return; }
+    var settled = false;
     try {
       b.openApp(disk || '', url || '', CB(function(ok){
-        if (ok !== true && ok !== 'true' && webFallback) nc('openUrl', [webFallback], null);
+        if (settled) return; settled = true;
+        if (ok !== true && ok !== 'true' && ok !== 1 && ok !== '1') fallback();
       }));
-    } catch (e) {
-      if (webFallback) nc('openUrl', [webFallback], null);
-    }
+    } catch (e) { if (!settled) { settled = true; fallback(); } }
+    setTimeout(function(){ if (!settled) { settled = true; fallback(); } }, 1500);
   }
   function copyText(text){
     text = String(text == null ? '' : text);
@@ -1884,8 +1896,9 @@ on(document, 'click', function(e){
   var pageEnterHooks = {}, pageLeaveHooks = {};
   /* 顶部为渐变/图片等取不到纯色时，用代表色给状态栏染色；键为顶部元素选择器 */
   var SB_GRADIENT = [
-    ['.cp-hero', '#F4512F', false],
-    ['.wbr-hero', '#F4512F', false]
+    ['.cp-hero', '#FF6E54', false],
+    ['.wbr-hero', '#F4512F', false],
+    ['.muyu-stage', '#FFF8E1', true]
   ];
   function applyStatusBar(idx){
     var p = phones[idx]; if (!p) return;
@@ -1893,7 +1906,14 @@ on(document, 'click', function(e){
     // 1) 渐变/图片顶部：用映射代表色（翻页后立即生效，不依赖布局高度）
     for (var i=0;i<SB_GRADIENT.length;i++){
       var g = SB_GRADIENT[i], el = p.querySelector(g[0]);
-      if (el && !el.closest('.hidden') && el.getClientRects().length) { color = g[1]; light = g[2]; break; }
+      if (el && !el.closest('.hidden') && el.getClientRects().length) {
+        var bgImg = '';
+        try { bgImg = getComputedStyle(el).backgroundImage || ''; } catch(e){}
+        var gm = bgImg.match(/rgba?\([^)]*\)/);
+        color = gm ? gm[0] : g[1];
+        light = g[2];
+        break;
+      }
     }
     // 2) 取页面顶部真实渲染色：从页面内顶部几个采样点向上找第一个非透明背景
     //    直接问浏览器"顶部那个像素属于谁"，比遍历结构可靠（能穿透 wrapper / 0高占位）
@@ -2387,9 +2407,13 @@ on(document, 'click', function(e){
   function applyHomeConfig(c){
     c = c || {};
     var sloganEl = document.querySelector('.head .slogan');
-    if (sloganEl) sloganEl.textContent = c.slogan || HOME_DEFAULT_SLOGAN;
+    if (sloganEl) { sloganEl.classList.remove('sk'); sloganEl.textContent = c.slogan || HOME_DEFAULT_SLOGAN; }
     var hp = document.querySelector('.composer .ph');
-    if (hp) hp.placeholder = c.searchPlaceholder || HOME_DEFAULT_PH;
+    if (hp) { hp.classList.remove('sk'); hp.placeholder = c.searchPlaceholder || HOME_DEFAULT_PH; }
+    var chips = document.querySelector('.composer .chips'); if (chips) chips.classList.remove('sk');
+    var titleEl = document.getElementById('hotCardTitle'); if (titleEl) titleEl.classList.remove('sk');
+    var grid = document.getElementById('hotCardGrid'); if (grid) grid.classList.remove('sk');
+    var rank = document.getElementById('hotRank'); if (rank) rank.classList.remove('sk');
     var cards = (Array.isArray(c.hotCards) && c.hotCards.length) ? c.hotCards : HOME_DEFAULT_HOT_CARDS;
     renderHotCards(c.hotTitle || '热门资源', cards);
     var words = Array.isArray(c.hotWords) ? c.hotWords : [];
@@ -2401,7 +2425,7 @@ on(document, 'click', function(e){
     if (HOME_CONFIG_DONE || HOME_HAS_CACHED_CONFIG) return;
     HOME_CONFIG_DONE = true;
     applyHomeConfig(null);
-  }, 1200);
+  }, 2500);
   try {
     var bootBridge = bridge();
     if (bootBridge && typeof bootBridge.configCached === 'function') {
@@ -3006,7 +3030,7 @@ on(document, 'click', function(e){
     csSheet.classList.add('open');
   }
   if (csSheet) {
-    stop(csSheet, 'click', function(e){ if (e.target === csSheet) csSheet.classList.remove('open'); });
+    csSheet.addEventListener('click', function(e){ if (e.target === csSheet) csSheet.classList.remove('open'); });
   }
   function csRender(arr){
     var box = document.getElementById('csList'); if (!box) return;
@@ -3706,31 +3730,20 @@ on(document, 'click', function(e){
       refreshCfg(function(){ doShare(''); });
       if (cpdItem) cpseTransfer(cpdItem).then(function(l){ refreshCfg(function(){ doShare(l.url || l.taoword); }); }).catch(function(){});
     });
-    stop(document.getElementById('cpdOpen'), 'click', function(){
-      if (!cpdItem) return;
-      var it = cpdItem, c = CPSE[it.plat] || CPSE['淘宝'], btn = this;
-      if (btn.dataset.busy === '1') return;
-      btn.dataset.busy = '1';
-      btn.textContent = '正在生成' + c.appName + '专属链接…';
+    document.getElementById('cpdOpen').addEventListener('click', function(){
+      if (!cpdItem) { toast('请选择商品后再打开APP', cpdPhone); return; }
+      var it = cpdItem, c = CPSE[it.plat] || CPSE['淘宝'];
+      var home = it.plat === '京东' ? 'openapp.jdmobile://'
+        : it.plat === '拼多多' ? 'pinduoduo://'
+        : it.plat === '唯品会' ? 'vipshop://' : 'taobao://';
+      var direct = it.url || it.couponUrl || '';
+      var scheme = direct ? cpseAppUrl(it.plat, direct, it) : home;
+      if (!scheme) scheme = home;
+      toast('正在打开' + c.appName + 'APP...', cpdPhone);
+      openAppSmart(it.plat, scheme, direct || c.downloadUrl);
       cpseTransfer(it).then(function(link){
-        if (!link.url) {
-          if (link.taoword && it.plat === '淘宝') {
-            nc('copy', [link.taoword], null);
-            openAppSmart(it.plat, 'taobao://', '');
-            toast('淘口令已复制，打开' + c.appName + 'APP领取', cpdPhone);
-            return;
-          }
-          throw new Error('no link');
-        }
-        var scheme = cpseAppUrl(it.plat, link.url, it);
-        openAppSmart(it.plat, scheme, link.url);
-        toast('正在打开' + c.appName + 'APP领取页', cpdPhone);
-      }).catch(function(){
-        toast('专属链接生成中，请稍后再点', cpdPhone);
-      }).finally(function(){
-        btn.dataset.busy = '';
-        btn.textContent = Number(it.coupon) > 0 ? '打开' + c.appName + 'APP领取优惠券' : '打开' + c.appName + 'APP购买';
-      });
+        if (link && link.taoword && it.plat === '淘宝') nc('copy', [link.taoword], null);
+      }).catch(function(){});
     });
   }
 
@@ -4331,7 +4344,7 @@ on(document, 'click', function(e){
         toast('当前环境仅用屏幕照明', torchPhone);
       }
     });
-    pageLeaveHooks[19] = function(){ if (torchOn) { nc('torch', [false], null); torchOn = false; } };
+    pageLeaveHooks[19] = function(){ if (torchOn) { nc('torch', [false], null); torchOn = false; } nc('setBrightness', [0], null); };
   }
 
   /* ===== 敲木鱼 ===== */

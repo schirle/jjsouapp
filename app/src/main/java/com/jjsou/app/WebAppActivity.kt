@@ -31,6 +31,7 @@ import com.yandex.mobile.ads.rewarded.RewardedAdLoadListener
 import com.yandex.mobile.ads.rewarded.RewardedAdLoader
 import com.yandex.metrica.YandexMetrica
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -51,6 +52,8 @@ class WebAppActivity : AppCompatActivity() {
     private var sbColor: Int = android.graphics.Color.WHITE
     private var sbLightIcons: Boolean = true
     private var cachedConfigJson: String = ""
+    private var configJob: Job? = null
+    private val adTimeouts = mutableListOf<Runnable>()
     private val configPrefs by lazy { getSharedPreferences("jjsou_config_cache", Context.MODE_PRIVATE) }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
@@ -143,10 +146,24 @@ class WebAppActivity : AppCompatActivity() {
         rewardedAd = null
     }
 
+    /** 恢复系统默认亮度，避免手电筒页调暗后离开仍保持暗屏 */
+    private fun resetBrightness() {
+        try {
+            val lp = window.attributes
+            if (lp.screenBrightness != WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE) {
+                lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                window.attributes = lp
+            }
+        } catch (_: Exception) {}
+    }
+
     override fun onDestroy() {
+        adTimeouts.forEach { wv.removeCallbacks(it) }
+        adTimeouts.clear()
         rewardedAdLoader?.setAdLoadListener(null)
         rewardedAdLoader = null
         destroyRewardedAd()
+        resetBrightness()
         super.onDestroy()
     }
 
@@ -154,26 +171,33 @@ class WebAppActivity : AppCompatActivity() {
         @JavascriptInterface
         fun configCached(): String = cachedConfigJson
 
+        private suspend fun loadConfigOnce() {
+            try {
+                val c = Api.appConfig()
+                applyRewardConfig(c)
+                // 网络失败返回的是默认对象，不能覆盖已有的线上配置缓存
+                if (c.loaded) saveConfigJson(buildConfigJson(c).toString())
+            } catch (e: Exception) {
+                android.util.Log.w("JJSouConfig", "加载失败 ${e.message}")
+            }
+        }
+
+        /** 预加载仍在进行时，H5 的 config 调用复用同一次请求 */
         fun preloadConfig() {
-            lifecycleScope.launch {
-                try {
-                    val c = Api.appConfig()
-                    applyRewardConfig(c)
-                    saveConfigJson(buildConfigJson(c).toString())
-                } catch (e: Exception) {
-                    android.util.Log.w("JJSouConfig", "预加载失败 ${e.message}")
-                }
+            val current = configJob
+            if (current == null || !current.isActive) {
+                configJob = lifecycleScope.launch { loadConfigOnce() }
             }
         }
 
         @JavascriptInterface
         fun config(cb: String) {
             lifecycleScope.launch {
-                val c = Api.appConfig()
-                applyRewardConfig(c)
-                val json = buildConfigJson(c).toString()
-                saveConfigJson(json)
-                call(cb, json)
+                val current = configJob
+                val job = if (current != null && current.isActive) current
+                else lifecycleScope.launch { loadConfigOnce() }.also { configJob = it }
+                job.join()
+                call(cb, cachedConfigJson)
             }
         }
 
@@ -205,7 +229,7 @@ class WebAppActivity : AppCompatActivity() {
             put("feedbackKey", c.feedbackKey)
             put("downloadUrl", c.downloadUrl)
             put("searchPlaceholder", c.searchPlaceholder)
-            put("resultPlaceholder", c.searchPlaceholder)
+            put("resultPlaceholder", c.resultPlaceholder)
             put("serverVersionCode", c.versionCode)
             put("serverVersionName", c.versionName)
             put("updateDesc", c.updateDesc)
@@ -251,7 +275,7 @@ class WebAppActivity : AppCompatActivity() {
         fun search(kw: String, disk: String, cb: String) {
             YandexMetrica.reportEvent("search", mapOf("kw" to kw, "disk" to disk))
             lifecycleScope.launch {
-                // 始终取全平台数据，由前端按当前平台过滤；避免某平台无结果时整页空白
+                // 前端按当前平台发起检索，服务端按 disk 过滤；空值一律回退全平台
                 val realDisk = if (disk.isBlank() || disk == "全部") "全部" else disk
                 val r = Api.search(kw, realDisk)
                 val arr = org.json.JSONArray()
@@ -381,13 +405,7 @@ class WebAppActivity : AppCompatActivity() {
                             .scheme("https").authority("text.pollinations.ai")
                             .appendEncodedPath(java.net.URLEncoder.encode(prompt, "UTF-8"))
                         if (models[attempt].isNotEmpty()) b.appendQueryParameter("model", models[attempt])
-                        val conn = java.net.URL(b.build().toString()).openConnection() as java.net.HttpURLConnection
-                        conn.requestMethod = "GET"
-                        conn.connectTimeout = 10000
-                        conn.readTimeout = 10000
-                        conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
-                        val r = java.io.BufferedReader(java.io.InputStreamReader(conn.inputStream, "UTF-8")).readText().trim()
-                        conn.disconnect()
+                        val r = httpGetText(b.build().toString(), 10000)?.trim() ?: ""
                         val clean = r.replace(Regex("^[\\\"'“”]+|[\\\"'“”]+$"), "")
                             .replace(Regex("<[^>]+>"), "")
                             .replace(Regex("^(称呼是|答案是|应该称呼|你该称呼|你应该称呼|叫)[：:\\s]*"), "")
@@ -404,23 +422,29 @@ class WebAppActivity : AppCompatActivity() {
             }
         }
 
-        /** 真手电筒：开/关 */
+        /** 真手电筒：开/关（CameraManager 从 API 23 起可用，低版本由 H5 回退屏幕照明） */
         @JavascriptInterface
         fun torch(on: Boolean) {
+            if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) return
             try {
-                val cm = ctx.getSystemService(android.hardware.camera2.CameraManager::class.java)
-                val id = cm?.cameraIdList?.firstOrNull() ?: return
+                val cm = ctx.getSystemService(Context.CAMERA_SERVICE)
+                    as? android.hardware.camera2.CameraManager ?: return
+                val id = cm.cameraIdList.firstOrNull() ?: return
                 cm.setTorchMode(id, on)
-            } catch (e: Exception) {}
+            } catch (e: Throwable) {}
         }
 
-        /** 调节屏幕亮度（0-100），用于手电筒强弱 */
+        /** 调节屏幕亮度（1-100）；<=0 恢复系统默认亮度 */
         @JavascriptInterface
         fun setBrightness(level: Int) {
             (ctx as? android.app.Activity)?.let { act ->
                 try {
                     val lp = act.window.attributes
-                    lp.screenBrightness = (level.coerceIn(1, 100) / 100f)
+                    lp.screenBrightness = if (level <= 0) {
+                        WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                    } else {
+                        level.coerceIn(1, 100) / 100f
+                    }
                     act.window.attributes = lp
                 } catch (e: Exception) {}
             }
@@ -438,16 +462,8 @@ class WebAppActivity : AppCompatActivity() {
                     "https://tinyurl.com/api-create.php?url=$enc"
                 )
                 for (api in apis) {
-                    try {
-                        val conn = java.net.URL(api).openConnection() as java.net.HttpURLConnection
-                        conn.requestMethod = "GET"
-                        conn.connectTimeout = 8000
-                        conn.readTimeout = 8000
-                        conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
-                        val r = java.io.BufferedReader(java.io.InputStreamReader(conn.inputStream, "UTF-8")).readText().trim()
-                        conn.disconnect()
-                        if (r.startsWith("http")) { short = r; break }
-                    } catch (e: Exception) { }
+                    val r = httpGetText(api, 8000)?.trim().orEmpty()
+                    if (r.startsWith("http")) { short = r; break }
                 }
                 withContext(Dispatchers.Main) { call(cb, short) }
             }
@@ -565,20 +581,32 @@ class WebAppActivity : AppCompatActivity() {
                 } else {
                     Toast.makeText(ctx, "广告加载中，请稍候", Toast.LENGTH_SHORT).show()
                     var settled = false
+                    var timeout: Runnable? = null
+                    fun cancelTimeout() {
+                        timeout?.let { t ->
+                            wv.removeCallbacks(t)
+                            adTimeouts.remove(t)
+                        }
+                        timeout = null
+                    }
                     val finish: (String) -> Unit = { msg ->
                         if (!settled) {
                             settled = true
+                            cancelTimeout()
                             if (msg.isNotEmpty()) Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
                             call(cb, "true")
                         }
                     }
                     // 超时兜底：SDK 既不成功也不回调时，保证点击后一定有反馈
-                    wv.postDelayed({ finish("广告加载超时，已直接解锁") }, 7000)
-                    val loader = RewardedAdLoader(this@WebAppActivity).also { rewardedAdLoader = it }
+                    timeout = Runnable { finish("广告加载超时，已直接解锁") }
+                        .also { adTimeouts.add(it); wv.postDelayed(it, 7000) }
+                    // 复用预加载 loader；新监听器只接管本次回调，预加载监听器仅负责填充 rewardedAd
+                    val loader = rewardedAdLoader ?: RewardedAdLoader(this@WebAppActivity)
+                        .also { rewardedAdLoader = it }
                     loader.setAdLoadListener(object : RewardedAdLoadListener {
                         override fun onAdLoaded(ad: RewardedAd) {
                             rewardedAd = ad
-                            if (!settled) { settled = true; showRewarded(ad, cb) }
+                            if (!settled) { settled = true; cancelTimeout(); showRewarded(ad, cb) }
                         }
                         override fun onAdFailedToLoad(e: AdRequestError) {
                             android.util.Log.w("JJSouAd", "现场加载失败 ${e} unit=$unit")
@@ -659,10 +687,14 @@ class WebAppActivity : AppCompatActivity() {
                         android.util.Base64.decode(url.substring(comma + 1), android.util.Base64.DEFAULT)
                     } else {
                         val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-                        conn.connectTimeout = 15000
-                        conn.readTimeout = 15000
-                        conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
-                        conn.inputStream.readBytes()
+                        try {
+                            conn.connectTimeout = 15000
+                            conn.readTimeout = 15000
+                            conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
+                            conn.inputStream.use { it.readBytes() }
+                        } finally {
+                            conn.disconnect()
+                        }
                     }
                     val name = "jjsou_${System.currentTimeMillis()}.png"
                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
@@ -673,8 +705,10 @@ class WebAppActivity : AppCompatActivity() {
                         }
                         val uri = ctx.contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
                         if (uri != null) {
-                            ctx.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-                            ok = true
+                            ok = ctx.contentResolver.openOutputStream(uri)?.use { out ->
+                                out.write(bytes)
+                                true
+                            } ?: false
                         }
                     } else {
                         val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES), "JJ搜")
@@ -724,7 +758,7 @@ class WebAppActivity : AppCompatActivity() {
                     disk.contains("唯品会") || d.contains("vip") ->
                         Pair("com.vipshop.vip", "vipshop://")
                     disk.contains("美团") || d.contains("meituan") || d.contains("waimai") ->
-                        Pair("com.meituan.waimai", "openapp.jdmobile://")
+                        Pair("com.meituan.waimai", "meituanwaimai://waimai.meituan.com/")
                     disk.contains("百度") || d.contains("baidu") ->
                         Pair("com.baidu.netdisk", "baiduboxapp://")
                     disk.contains("夸克") || d.contains("quark") ->
@@ -743,11 +777,12 @@ class WebAppActivity : AppCompatActivity() {
                     if (intent.resolveActivity(pm) != null) { act.startActivity(intent); true } else false
                 } catch (_: Exception) { false }
 
-                // 1) 已有 scheme（电商转链生成的深链）：原样打开
+                // 1) 已有 scheme（电商转链生成的深链）：优先限定目标 APP 包，避免被浏览器抢走
                 if (url.isNotEmpty() && !url.startsWith("http", ignoreCase = true)) {
                     val i = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                         .addCategory(Intent.CATEGORY_BROWSABLE)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    if (installed && pkg.isNotEmpty()) i.setPackage(pkg)
                     if (tryStart(i)) { finish(true); return@runOnUiThread }
                 }
                 // 2) 已安装：显式 setPackage 拉起该 APP（最稳，避开 scheme 匹配歧义）
@@ -757,7 +792,22 @@ class WebAppActivity : AppCompatActivity() {
                         .setPackage(pkg)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     if (tryStart(i)) { finish(true); return@runOnUiThread }
-                    // scheme 打不开就拉 APP 主页
+                    // 网盘分享页不一定接受普通 https ACTION_VIEW，再试各网盘自有 scheme
+                    val deepLinks = when (pkg) {
+                        "com.baidu.netdisk" -> listOf("baidupcs://", "baiduboxapp://")
+                        "com.quark.browser" -> listOf("quark://")
+                        "com.UCMobile" -> listOf("uc://")
+                        "com.xunlei.downloadprovider" -> listOf("xunlei://")
+                        else -> emptyList()
+                    }
+                    for (s in deepLinks) {
+                        val di = Intent(Intent.ACTION_VIEW, Uri.parse(s))
+                            .addCategory(Intent.CATEGORY_BROWSABLE)
+                            .setPackage(pkg)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        if (tryStart(di)) { finish(true); return@runOnUiThread }
+                    }
+                    // 都不行就拉 APP 主页
                     pm.getLaunchIntentForPackage(pkg)?.let {
                         it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         if (tryStart(it)) { finish(true); return@runOnUiThread }
@@ -784,14 +834,42 @@ class WebAppActivity : AppCompatActivity() {
             }
         }
 
-        private fun esc(s: String) = s.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n")
+        /** 用 JSON 引号生成 JS 字符串字面量，并额外处理 JS 的行分隔符 */
+        private fun jsString(s: String): String = JSONObject.quote(s)
+            .replace("\u2028", "\\u2028")
+            .replace("\u2029", "\\u2029")
 
         private fun call(cb: String, arg: String) {
-            wv.post { wv.evaluateJavascript("javascript:__cb('$cb','${esc(arg)}')", null) }
+            wv.post { wv.evaluateJavascript("javascript:__cb(${jsString(cb)},${jsString(arg)})", null) }
         }
 
         private fun call3(cb: String, a: String, b: String, c: String) {
-            wv.post { wv.evaluateJavascript("javascript:__cb('$cb','${esc(a)}','${esc(b)}','${esc(c)}')", null) }
+            wv.post {
+                wv.evaluateJavascript(
+                    "javascript:__cb(${jsString(cb)},${jsString(a)},${jsString(b)},${jsString(c)})",
+                    null
+                )
+            }
+        }
+
+        /** Bridge 内的短文本 GET：统一关闭流与连接 */
+        private fun httpGetText(url: String, timeoutMs: Int): String? {
+            var conn: java.net.HttpURLConnection? = null
+            return try {
+                val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                conn = c
+                c.requestMethod = "GET"
+                c.connectTimeout = timeoutMs
+                c.readTimeout = timeoutMs
+                c.setRequestProperty("User-Agent", "JJSou-Android/1.0")
+                c.inputStream.use {
+                    java.io.BufferedReader(java.io.InputStreamReader(it, "UTF-8")).readText()
+                }
+            } catch (e: Exception) {
+                null
+            } finally {
+                conn?.disconnect()
+            }
         }
     }
 }

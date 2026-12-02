@@ -44,7 +44,8 @@ data class AppConfig(
     val versionName: String = "",
     val updateDesc: String = "",
     val rewardUnitId: String = "",
-    val filmPages: List<FilmPage> = emptyList()
+    val filmPages: List<FilmPage> = emptyList(),
+    val loaded: Boolean = true
 )
 
 /**
@@ -57,6 +58,7 @@ object Api {
     /** 站点根地址，改成你自己的域名（结尾不要带斜杠） */
     const val BASE_URL = "https://www.jjsou.com"
     private const val API = "$BASE_URL/api/index.php"
+    private const val UA = "JJSou-Android/1.0"
 
     /** 网页端同款上游检索 API（直连，失败再回退本站代理） */
     private const val UPSTREAM_URL = "https://jjsou.pages.dev/api/search"
@@ -76,6 +78,45 @@ object Api {
     /** 网盘中文名 -> 上游 channel（筛选时用），与前端 api.js 的 DISK_CHANNEL 一致 */
     val DISK_CHANNELS = listOf("全部", "夸克网盘", "百度网盘", "UC网盘", "迅雷网盘", "阿里云盘", "123网盘", "115网盘", "天翼云盘", "BT")
 
+    /**
+     * 统一 HTTP 请求：保证流与连接一定关闭。
+     * readErrorBody=true 时保留网站代理原有的「非 2xx 也读 errorStream」语义。
+     */
+    private fun request(
+        method: String,
+        url: String,
+        body: String? = null,
+        timeoutMs: Int = 15000,
+        headers: Map<String, String> = emptyMap(),
+        readErrorBody: Boolean = false
+    ): String? {
+        var conn: HttpURLConnection? = null
+        return try {
+            val c = URL(url).openConnection() as HttpURLConnection
+            conn = c
+            c.requestMethod = method
+            c.connectTimeout = timeoutMs
+            c.readTimeout = timeoutMs
+            c.setRequestProperty("User-Agent", UA)
+            headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
+            if (body != null) {
+                c.doOutput = true
+                OutputStreamWriter(c.outputStream, "UTF-8").use { w ->
+                    w.write(body)
+                    w.flush()
+                }
+            }
+            val code = c.responseCode
+            if (code !in 200..299 && !readErrorBody) return null
+            val stream = if (code in 200..299) c.inputStream else c.errorStream
+            stream?.use { BufferedReader(InputStreamReader(it, "UTF-8")).readText() }
+        } catch (e: Exception) {
+            null
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
     /** 通用 POST：返回原始 JSON（供 WebView bridge 调 novel/short 等接口） */
     suspend fun postRaw(action: String, body: JSONObject): String? = withContext(Dispatchers.IO) {
         val r = post(action, body)
@@ -84,45 +125,22 @@ object Api {
 
     /** 通用 GET：返回原始文本（供 WebView bridge 读静态 json） */
     suspend fun getRaw(url: String, timeoutMs: Int = 15000): String? = withContext(Dispatchers.IO) {
-        try {
-            val conn = URL(url).openConnection() as HttpURLConnection
-            conn.requestMethod = "GET"
-            conn.connectTimeout = timeoutMs
-            conn.readTimeout = timeoutMs
-            conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
-            val reader = BufferedReader(InputStreamReader(conn.inputStream, "UTF-8"))
-            val text = reader.readText()
-            reader.close()
-            conn.disconnect()
-            text
-        } catch (e: Exception) { null }
+        request("GET", url, timeoutMs = timeoutMs)
     }
 
     private fun post(action: String, body: JSONObject, timeoutMs: Int = 25000): String? {
-        return try {
-            val conn = URL("$API?action=$action").openConnection() as HttpURLConnection
-            conn.requestMethod = "POST"
-            conn.connectTimeout = timeoutMs
-            conn.readTimeout = timeoutMs
-            conn.doOutput = true
-            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-            conn.setRequestProperty("Accept", "application/json")
-            conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
-            // 注意：不设置 Origin / Referer，后端同站校验在无这些头时直接放行
-            val writer = OutputStreamWriter(conn.outputStream, "UTF-8")
-            writer.write(body.toString())
-            writer.flush()
-            writer.close()
-            val code = conn.responseCode
-            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-            val reader = BufferedReader(InputStreamReader(stream, "UTF-8"))
-            val text = reader.readText()
-            reader.close()
-            conn.disconnect()
-            text
-        } catch (e: Exception) {
-            null
-        }
+        // 注意：不设置 Origin / Referer，后端同站校验在无这些头时直接放行
+        return request(
+            method = "POST",
+            url = "$API?action=$action",
+            body = body.toString(),
+            timeoutMs = timeoutMs,
+            headers = mapOf(
+                "Content-Type" to "application/json; charset=utf-8",
+                "Accept" to "application/json"
+            ),
+            readErrorBody = true
+        )
     }
 
     /** 网页同款：直连上游 GET 检索，解析 merged_by_type；失败或无结果返回 null */
@@ -131,14 +149,10 @@ object Api {
             val ct = DISK_TO_CHANNEL[disk]
             val url = StringBuilder(UPSTREAM_URL).append("?kw=").append(URLEncoder.encode(keyword, "UTF-8"))
             if (ct != null) url.append("&cloud_types=").append(ct)
-            val conn = URL(url.toString()).openConnection() as HttpURLConnection
-            conn.requestMethod = "GET"
-            conn.connectTimeout = 20000
-            conn.readTimeout = 20000
-            conn.setRequestProperty("Accept", "application/json")
-            conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
-            val text = BufferedReader(InputStreamReader(conn.inputStream, "UTF-8")).readText()
-            conn.disconnect()
+            val text = request(
+                method = "GET", url = url.toString(), timeoutMs = 20000,
+                headers = mapOf("Accept" to "application/json")
+            ) ?: return@withContext null
             val j = JSONObject(text)
             if (j.optInt("code", -1) != 0) return@withContext null
             val merged = j.optJSONObject("data")?.optJSONObject("merged_by_type") ?: return@withContext null
@@ -187,9 +201,9 @@ object Api {
         val text = post("search", body) ?: return@withContext SearchResult(error = "网络请求失败，请检查网络或域名配置")
         try {
             val j = JSONObject(text)
-            if (j.optBoolean("ok", false) && j.has("error")) {
-                return@withContext SearchResult(error = j.optString("error", "搜索失败"))
-            }
+            // 后端错误统一为 {"ok":false,"error":"..."}，原条件把 ok=false 排除了，错误被吞成「没有结果」
+            val err = if (j.optBoolean("error", false)) "" else j.optString("error", "")
+            if (err.isNotBlank()) return@withContext SearchResult(error = err)
             val arr = j.optJSONArray("results")
             val list = mutableListOf<ResourceItem>()
             if (arr != null) {
@@ -245,15 +259,8 @@ object Api {
     /** APP 首页配置（公开只读）：问候语 / 副标题 / 热门推荐，后台「APP 设置」可配 */
     suspend fun appConfig(): AppConfig = withContext(Dispatchers.IO) {
         try {
-            val conn = URL("$API?action=app.config").openConnection() as HttpURLConnection
-            conn.requestMethod = "GET"
-            conn.connectTimeout = 10000
-            conn.readTimeout = 10000
-            conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
-            val reader = BufferedReader(InputStreamReader(conn.inputStream, "UTF-8"))
-            val text = reader.readText()
-            reader.close()
-            conn.disconnect()
+            val text = request("GET", "$API?action=app.config", timeoutMs = 10000)
+                ?: return@withContext AppConfig(loaded = false)
             val j = JSONObject(text)
             val arr = j.optJSONArray("hotWords")
             val hot = mutableListOf<HotWord>()
@@ -344,55 +351,37 @@ object Api {
                 filmPages = filmPages
             )
         } catch (e: Exception) {
-            AppConfig()
+            AppConfig(loaded = false)
         }
     }
 
     /** APP 意见反馈：直连 Web3Forms，返回原始响应 */
     suspend fun feedback(accessKey: String, name: String, email: String, message: String): String? = withContext(Dispatchers.IO) {
         if (accessKey.isBlank()) return@withContext null
-        try {
-            val conn = URL("https://api.web3forms.com/submit").openConnection() as HttpURLConnection
-            conn.requestMethod = "POST"
-            conn.connectTimeout = 15000
-            conn.readTimeout = 15000
-            conn.doOutput = true
-            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-            conn.setRequestProperty("Accept", "application/json")
-            conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
-            val body = JSONObject().apply {
-                put("access_key", accessKey)
-                put("subject", "APP意见反馈：$name")
-                put("from_name", "勾勾盘搜APP")
-                put("name", name)
-                put("email", email)
-                put("message", message)
-            }
-            val writer = OutputStreamWriter(conn.outputStream, "UTF-8")
-            writer.write(body.toString())
-            writer.flush()
-            writer.close()
-            val code = conn.responseCode
-            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-            val reader = BufferedReader(InputStreamReader(stream, "UTF-8"))
-            val text = reader.readText()
-            reader.close()
-            conn.disconnect()
-            text
-        } catch (e: Exception) { null }
+        val body = JSONObject().apply {
+            put("access_key", accessKey)
+            put("subject", "APP意见反馈：$name")
+            put("from_name", "勾勾盘搜APP")
+            put("name", name)
+            put("email", email)
+            put("message", message)
+        }
+        request(
+            method = "POST",
+            url = "https://api.web3forms.com/submit",
+            body = body.toString(),
+            headers = mapOf(
+                "Content-Type" to "application/json; charset=utf-8",
+                "Accept" to "application/json"
+            ),
+            readErrorBody = true
+        )
     }
 
     /** 查询哪些网盘已开启转存（公开只读） */
     suspend fun transferStatus(): List<String> = withContext(Dispatchers.IO) {
         try {
-            val conn = URL("$API?action=transfer.status").openConnection() as HttpURLConnection
-            conn.requestMethod = "GET"
-            conn.connectTimeout = 15000
-            conn.readTimeout = 15000
-            val reader = BufferedReader(InputStreamReader(conn.inputStream, "UTF-8"))
-            val text = reader.readText()
-            reader.close()
-            conn.disconnect()
+            val text = request("GET", "$API?action=transfer.status") ?: return@withContext emptyList()
             val j = JSONObject(text)
             val arr = j.optJSONArray("enabled") ?: return@withContext emptyList()
             (0 until arr.length()).map { arr.getString(it) }
@@ -404,15 +393,8 @@ object Api {
     /** 触发服务端转存队列清理（APP 专用 key，与后台 key 独立；只走队列模式） */
     suspend fun autoClean(): Boolean = withContext(Dispatchers.IO) {
         try {
-            val conn = URL("$API?action=transfer.cron&key=jjsou_app_clean_2026&all=1&skip=10").openConnection() as HttpURLConnection
-            conn.requestMethod = "GET"
-            conn.connectTimeout = 15000
-            conn.readTimeout = 15000
-            conn.setRequestProperty("User-Agent", "JJSou-Android/1.0")
-            val reader = BufferedReader(InputStreamReader(conn.inputStream, "UTF-8"))
-            val text = reader.readText()
-            reader.close()
-            conn.disconnect()
+            val text = request("GET", "$API?action=transfer.cron&key=jjsou_app_clean_2026&all=1&skip=10")
+                ?: return@withContext false
             JSONObject(text).optBoolean("ok", false)
         } catch (e: Exception) { false }
     }
