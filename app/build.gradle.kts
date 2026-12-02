@@ -59,6 +59,5 @@ dependencies {
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
-    implementation("com.yandex.android:mobileads:7.18.8")
-    implementation("com.yandex.android:mobmetricalib:5.3.8")
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 }

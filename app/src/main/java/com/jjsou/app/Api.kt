@@ -15,6 +15,18 @@ data class HotCard(val title: String, val desc: String, val action: String)
 data class HotItem(val keyword: String, val cnt: Int)
 data class FilmPage(val slug: String, val title: String, val desc: String, val toolDesc: String = "")
 data class TabItem(val name: String = "", val icon: String = "")
+data class CrackUnlockConfig(
+    val type: String = "",
+    val url: String = "",
+    val label: String = "",
+    val plat: String = "",
+    val id: String = "",
+    val title: String = "",
+    val price: String = "",
+    val pic: String = "",
+    val page: Int = 0,
+    val kw: String = ""
+)
 data class AppConfig(
     val greeting: String = "找资源，就用勾勾盘搜",
     val appName: String = "勾勾盘搜",
@@ -43,7 +55,7 @@ data class AppConfig(
     val versionCode: Int = 0,
     val versionName: String = "",
     val updateDesc: String = "",
-    val rewardUnitId: String = "",
+    val crackUnlock: CrackUnlockConfig = CrackUnlockConfig(),
     val filmPages: List<FilmPage> = emptyList(),
     val loaded: Boolean = true
 )
@@ -319,6 +331,19 @@ object Api {
                     if (v.isNotEmpty()) platforms.add(v)
                 }
             }
+            val crackObj = j.optJSONObject("crackUnlock")
+            val crackUnlock = if (crackObj != null) CrackUnlockConfig(
+                type = crackObj.optString("type", ""),
+                url = crackObj.optString("url", ""),
+                label = crackObj.optString("label", ""),
+                plat = crackObj.optString("plat", ""),
+                id = crackObj.optString("id", ""),
+                title = crackObj.optString("title", ""),
+                price = crackObj.optString("price", ""),
+                pic = crackObj.optString("pic", ""),
+                page = crackObj.optInt("page", 0),
+                kw = crackObj.optString("kw", "")
+            ) else CrackUnlockConfig()
             AppConfig(
                 greeting = j.optString("greeting", "想搜点什么？"),
                 appName = j.optString("appName", "勾勾盘搜"),
@@ -347,7 +372,7 @@ object Api {
                 versionCode = j.optInt("versionCode", 0),
                 versionName = j.optString("versionName", ""),
                 updateDesc = j.optString("updateDesc", ""),
-                rewardUnitId = j.optString("rewardUnitId", ""),
+                crackUnlock = crackUnlock,
                 filmPages = filmPages
             )
         } catch (e: Exception) {

@@ -310,7 +310,7 @@
   /* 领券中心（发现页） */
   .cp-page{background:#F4F5F9}
   .wf-list{flex:1;overflow-y:auto;padding:0 0 20px;background:#F4F5F9}
-  .cp-hero{background:linear-gradient(135deg,#FF7B5C 0%,#FF5B4D 55%,#F0453C 100%);padding:calc(env(safe-area-inset-top) + 12px) 16px 16px;flex:none;color:#fff;border-radius:0 0 22px 22px}
+  .cp-hero{background:#FF6451;padding:calc(env(safe-area-inset-top) + 12px) 16px 16px;flex:none;color:#fff;border-radius:0 0 22px 22px}
   .cp-top{display:flex;align-items:center;justify-content:center;height:32px}
   .cp-back{width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer}
   .cp-back img{width:15px;height:15px;filter:brightness(0) invert(1)}
@@ -604,16 +604,8 @@
   .dk-g{background:linear-gradient(135deg,#FBBF24,#D97706)}.dk-a{background:linear-gradient(135deg,#34D399,#059669)}
   .dk-1{background:linear-gradient(135deg,#818CF8,#4F46E5)}.dk-5{background:linear-gradient(135deg,#F472B6,#DB2777)}
   .dk-t{background:linear-gradient(135deg,#22D3EE,#0891B2)}.dk-m{background:linear-gradient(135deg,#A78BFA,#7C3AED)}
-  /* 批量提取 / 二维码 / 提取码 */
-  .bl-input,.qr-input{width:100%;min-height:100px;border:1px solid #E2E8F0;border-radius:10px;padding:11px 12px;font-size:12.5px;font-family:inherit;color:#0F172A;outline:0;background:#fff;resize:vertical;line-height:1.6}
-  .bl-tip{font-size:11px;color:#94A3B8;padding:16px 2px 8px}
-  .bl-list{display:flex;flex-direction:column;gap:9px}
-  .bl-item{background:#fff;border:1px solid #EEF2F6;border-radius:12px;padding:12px 14px;cursor:pointer}
-  .bl-item:active{background:#F8FAFC}
-  .bl-item .r1{display:flex;align-items:center;gap:8px}
-  .bl-item .disk{font-size:11px;font-weight:700;color:#2563EB;background:#EFF6FF;border-radius:5px;padding:2px 7px;flex:none}
-  .bl-item .code{font-size:11px;color:#EA580C;font-weight:700}
-  .bl-item .u{font-size:10.5px;color:#64748B;margin-top:8px;word-break:break-all;line-height:1.5}
+  /* 二维码 */
+  .qr-input{width:100%;min-height:100px;border:1px solid #E2E8F0;border-radius:10px;padding:11px 12px;font-size:12.5px;font-family:inherit;color:#0F172A;outline:0;background:#fff;resize:vertical;line-height:1.6}
   .qr-box{margin-top:16px;background:#fff;border:1px solid #EEF2F6;border-radius:14px;padding:22px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 10px rgba(15,23,42,.03)}
   .qr-empty{font-size:12px;color:#94A3B8;padding:40px 0}
   .qr-img{width:200px;height:200px;display:none;border-radius:8px}
@@ -673,13 +665,25 @@
   .eat-add input{flex:1;min-width:0;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;font-size:12px;font-family:inherit;outline:0;background:#fff}
   .eat-add span{background:linear-gradient(135deg,#F59E0B,#EA580C);color:#fff;font-size:11.5px;font-weight:700;padding:0 18px;border-radius:10px;display:flex;align-items:center;cursor:pointer}
   /* 亲戚计算器 */
-  .kin-input{width:100%;border:1px solid #E2E8F0;border-radius:10px;padding:11px 12px;font-size:12.5px;font-family:inherit;outline:0;background:#fff}
-  .kin-quick{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
-  .kin-quick span{font-size:10.5px;color:#64748B;background:#F1F5F9;border-radius:12px;padding:5px 10px;cursor:pointer}
-  .kin-result{background:linear-gradient(135deg,#EFF6FF,#F5F3FF);border:1px solid #DBEAFE;border-radius:16px;padding:30px 18px;margin-top:20px;text-align:center}
-  .kin-result .lb{font-size:11px;color:#64748B}
-  .kin-result .v{font-size:34px;font-weight:800;color:#2563EB;margin-top:14px;min-height:42px}
-  .kin-result .d{font-size:11px;color:#94A3B8;margin-top:10px;min-height:16px}
+  .kin-page{padding-bottom:28px}
+  .kin-hero{padding:24px 18px 12px;text-align:center;background:linear-gradient(180deg,#EEF2FF 0%,#F8FAFC 100%);border-radius:0 0 28px 28px}
+  .kin-badge{display:inline-flex;align-items:center;height:24px;padding:0 12px;border-radius:12px;background:#E0E7FF;color:#4338CA;font-size:10.5px;font-weight:800;letter-spacing:.5px}
+  .kin-hero h2{font-size:18px;font-weight:800;color:#0F172A;margin:12px 0 6px}
+  .kin-hero p{font-size:11px;color:#64748B;line-height:1.6}
+  .kin-card{margin:16px 14px 0;padding:18px;border-radius:18px;background:#fff;border:1px solid #E0E7FF;box-shadow:0 8px 24px rgba(30,64,175,.08)}
+  .kin-label{font-size:12px;font-weight:800;color:#334155;margin-bottom:10px;padding-left:9px;border-left:3px solid #6366F1}
+  .kin-label-gap{margin-top:18px}
+  .kin-input{width:100%;height:46px;border:1px solid #CBD5E1;border-radius:13px;padding:0 14px;font-size:13px;font-family:inherit;outline:0;background:#F8FAFC;transition:.2s}
+  .kin-input:focus{border-color:#6366F1;box-shadow:0 0 0 3px rgba(99,102,241,.12);background:#fff}
+  .kin-quick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+  .kin-quick span{font-size:10.5px;color:#475569;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:6px 11px;cursor:pointer;transition:.15s}
+  .kin-quick span:active{transform:scale(.96);background:#EEF2FF;border-color:#C7D2FE;color:#4338CA}
+  .kin-card .submit{height:46px;border-radius:13px;background:linear-gradient(100deg,#4F46E5,#2563EB);color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:16px;cursor:pointer;box-shadow:0 8px 18px rgba(79,70,229,.24)}
+  .kin-result{margin:16px 14px 0;padding:26px 18px;border-radius:20px;background:linear-gradient(135deg,#EEF2FF,#F5F3FF 55%,#FDF2F8);border:1px solid #DBEAFE;box-shadow:0 8px 22px rgba(99,102,241,.08);position:relative;overflow:hidden;text-align:center}
+  .kin-result:before{content:'亲';position:absolute;right:-6px;top:-20px;font-size:96px;font-weight:900;color:rgba(99,102,241,.07);line-height:1}
+  .kin-result .lb{font-size:11px;color:#64748B;position:relative}
+  .kin-result .v{font-size:34px;font-weight:800;color:#4F46E5;margin-top:14px;min-height:42px;position:relative}
+  .kin-result .d{font-size:11px;color:#94A3B8;margin-top:10px;min-height:16px;position:relative}
   .kin-tip{font-size:10.5px;color:#94A3B8;text-align:center;margin-top:18px;line-height:1.6}
   /* 手电筒 */
   .torch-stage{flex:1;min-height:0;background:#000;display:flex;align-items:center;justify-content:center}
@@ -890,13 +894,17 @@
   .cs-dl .p{font-size:10.5px;color:#64748B;margin-top:2px}
   .cs-dl .btn{font-size:11px;font-weight:800;color:#fff;flex:none;padding:7px 12px;border-radius:9px;background:linear-gradient(100deg,#F59E0B,#EA580C)}
   .cs-dl.bd .btn{background:linear-gradient(100deg,#3B82F6,#2563EB)}
-  .cs-ad{display:flex;align-items:center;gap:11px;padding:13px 14px;border-radius:13px;margin-bottom:10px;cursor:pointer;background:linear-gradient(100deg,#FEF3C7,#FDE68A);border:1px solid rgba(255,255,255,.7);box-shadow:0 3px 10px rgba(217,119,6,.12);transition:transform .15s}
-  .cs-ad:active{transform:scale(.98)}
-  .cs-ad .ic{width:38px;height:38px;border-radius:10px;object-fit:contain;background:#fff;flex:none}
-  .cs-ad .tx{flex:1;min-width:0}
-  .cs-ad .n{font-size:13px;font-weight:800;color:#92400E}
-  .cs-ad .p{font-size:10.5px;color:#B45309;margin-top:2px}
-  .cs-ad .btn{font-size:11px;font-weight:800;color:#fff;flex:none;padding:7px 12px;border-radius:9px;background:linear-gradient(100deg,#F59E0B,#D97706)}
+  .cs-task{display:flex;align-items:center;gap:11px;padding:13px 14px;border-radius:13px;margin-bottom:10px;cursor:pointer;border:1px solid #C7D2FE;background:linear-gradient(100deg,#EEF2FF,#DBEAFE);box-shadow:0 3px 10px rgba(79,70,229,.08);transition:transform .15s}
+  .cs-task:active{transform:scale(.98)}
+  .cs-task.done{border-color:#A7F3D0;background:linear-gradient(100deg,#ECFDF5,#D1FAE5)}
+  .cs-task .ic{width:38px;height:38px;border-radius:10px;object-fit:contain;background:#fff;flex:none}
+  .cs-task .tx{flex:1;min-width:0}
+  .cs-task .n{font-size:13px;font-weight:800;color:#3730A3}
+  .cs-task.done .n{color:#065F46}
+  .cs-task .p{font-size:10.5px;color:#6366F1;margin-top:2px}
+  .cs-task.done .p{color:#059669}
+  .cs-task .btn{font-size:11px;font-weight:800;color:#fff;flex:none;padding:7px 12px;border-radius:9px;background:linear-gradient(100deg,#6366F1,#2563EB)}
+  .cs-task.done .btn{background:linear-gradient(100deg,#10B981,#059669)}
   /* 屏幕坏点检测 */
   .pixel-stage{flex:1;min-height:0;background:#000;cursor:pointer}
   .pixel-stage.full{position:fixed;inset:0;z-index:9999;background:#000}
@@ -1199,7 +1207,7 @@ on(document, 'click', function(e){
       <div class="tool-grid">
         <div class="tool-card" data-tool="22"><div class="ti">短链生成</div><div class="td">把长链接缩短，方便分享</div></div>
         <div class="tool-card" data-tool="14"><div class="ti">二维码生成</div><div class="td">把链接或文字做成二维码</div></div>
-        <div class="tool-card" data-tool="13"><div class="ti">批量提取链接</div><div class="td">从文本里一次提取多个链接</div></div>
+        <div class="tool-card" data-tool="36"><div class="ti">二维码扫码</div><div class="td">打开相机扫描并显示内容</div></div>
       </div>
     </div>
     <div class="tool-sec">
@@ -1208,11 +1216,7 @@ on(document, 'click', function(e){
         <div class="tool-card" data-tool="17"><div class="ti">今天吃什么</div><div class="td">转盘帮你决定吃什么</div></div>
         <div class="tool-card" data-tool="18"><div class="ti">亲戚计算器</div><div class="td">输入亲戚关系，算出称呼</div></div>
         <div class="tool-card" data-tool="24"><div class="ti">敲木鱼</div><div class="td">敲一敲，积攒功德</div></div>
-      </div>
-    </div>
-    <div class="tool-sec">
-      <div class="tool-sec-t">屏幕工具 <small>绘画 · 弹幕 · 显示 · 检测</small></div>
-      <div class="tool-grid">
+        <div class="tool-card" data-tool="35"><div class="ti">今日运势</div><div class="td">十二星座每日运势查询</div></div>
         <div class="tool-card" data-tool="26"><div class="ti">画板</div><div class="td">在手机上随手画画涂鸦</div></div>
         <div class="tool-card" data-tool="16"><div class="ti">手持弹幕</div><div class="td">让文字全屏滚动显示</div></div>
         <div class="tool-card" data-tool="25"><div class="ti">时间屏幕</div><div class="td">把手机变成全屏时钟</div></div>
@@ -1313,30 +1317,19 @@ on(document, 'click', function(e){
   <span class="tag">网盘直达</span>
 </div>
 
-<!-- 批量提取链接 -->
-<div class="phone">
-  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>批量提取链接</h3></div>
-  <div class="body"><div class="tool-page">
-    <div class="form-card">
-      <textarea class="bl-input" placeholder="粘贴群聊、文章或任意文本，自动提取其中的网盘链接和提取码"></textarea>
-      <div class="submit bl-go">提取链接</div>
-    </div>
-    <div class="bl-tip">识别到的链接会列在下方，点击即可复制</div>
-    <div class="bl-list"></div>
-  </div></div>
-  <div class="toast"></div>
-  <span class="tag">批量提取链接</span>
-</div>
+<!-- 13 批量提取链接已删除：保留空占位，避免后续 phones 索引错位 -->
+<div class="phone" style="display:none"></div>
 
 <!-- 二维码生成 -->
 <div class="phone">
   <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>二维码生成</h3></div>
-  <div class="body"><div class="tool-page">
+  <div class="body"><div class="tool-page qr-page">
+    <div class="qr-hero"><div class="qr-hero-ico">▦</div><div><div class="qr-hero-t">二维码生成</div><div class="qr-hero-s">把链接或文字做成可扫描的图片</div></div></div>
     <div class="form-card">
       <textarea class="qr-input" placeholder="输入链接或文字，生成二维码"></textarea>
       <div class="submit qr-go">生成二维码</div>
     </div>
-    <div class="qr-box"><div class="qr-empty">输入内容后点击生成</div><img class="qr-img" alt=""><div class="qr-url"></div><div class="qr-acts" style="display:none"><div class="qr-save">保存图片</div></div></div>
+    <div class="qr-box"><div class="qr-empty">输入内容后点击生成</div><img class="qr-img" alt=""><div class="qr-url"></div><div class="qr-acts" style="display:none"><div class="qr-save">保存图片</div><div class="qr-copy-inline">复制内容</div></div></div>
     <div class="qr-his-title">生成历史</div>
     <div class="qr-his"></div>
   </div></div>
@@ -1397,16 +1390,23 @@ on(document, 'click', function(e){
 <!-- 亲戚计算器 -->
 <div class="phone">
   <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>亲戚计算器</h3></div>
-  <div class="body"><div class="tool-page">
-    <div class="form-card">
-      <input class="kin-input" id="kinInput" placeholder="输入关系，如：爸爸的妈妈" />
+  <div class="body"><div class="tool-page kin-page">
+    <div class="kin-hero">
+      <span class="kin-badge">家庭称呼速查</span>
+      <h2>再复杂的亲戚关系，也能一步算清</h2>
+      <p>输入关系链，自动换算你该称呼 TA 什么</p>
+    </div>
+    <div class="kin-card">
+      <div class="kin-label">输入关系链</div>
+      <input class="kin-input" id="kinInput" placeholder="例如：爸爸的妈妈的儿子" />
+      <div class="kin-label kin-label-gap">常用关系</div>
       <div class="kin-quick">
         <span>爸爸的妈妈</span><span>妈妈的爸爸</span><span>爸爸的哥哥</span><span>哥哥的妻子</span><span>儿子的女儿</span><span>爸爸的爸爸的爸爸</span>
       </div>
       <div class="submit" id="kinGo">计算称呼</div>
     </div>
     <div class="kin-result"><div class="lb">你应该称呼 TA</div><div class="v" id="kinResult">—</div><div class="d" id="kinDesc"></div></div>
-    <div class="kin-tip">输入如「爸爸的妈妈的儿子」，支持多级关系推算</div>
+    <div class="kin-tip">支持多级关系推算，例如「爸爸的爸爸的爸爸」</div>
   </div></div>
   <div class="toast"></div>
   <span class="tag">亲戚计算器</span>
@@ -1436,7 +1436,8 @@ on(document, 'click', function(e){
 <!-- 短链生成 -->
 <div class="phone">
   <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>短链生成</h3></div>
-  <div class="body"><div class="tool-page">
+  <div class="body"><div class="tool-page sl-page">
+    <div class="sl-hero"><div class="sl-hero-ico">↗</div><div><div class="sl-hero-t">短链生成</div><div class="sl-hero-s">长链接一键缩短，方便分享</div></div></div>
     <div class="form-card">
       <input class="sl-input" placeholder="粘贴要缩短的长链接" />
       <div class="submit sl-go">生成短链</div>
@@ -1618,6 +1619,46 @@ on(document, 'click', function(e){
   </div>
   <div class="wbr-bottom"><div class="wbr-claim" id="wbrClaim">领取红包 · 打开APP</div></div>
   <div class="toast"></div><span class="tag">外卖红包领取</span>
+</div>
+
+<!-- 31 随机决定已删除：保留空占位，避免 phones 索引错位 -->
+<div class="phone" style="display:none"></div>
+
+<!-- 32 纪念日倒计时已删除：保留空占位 -->
+<div class="phone" style="display:none"></div>
+
+<!-- 33 段子与脑筋急转弯已删除：保留空占位，避免 phones 索引错位 -->
+<div class="phone" style="display:none"></div>
+
+<!-- 34 番茄钟已删除：保留空占位 -->
+<div class="phone" style="display:none"></div>
+
+<!-- 今日运势 -->
+<div class="phone">
+  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>今日运势</h3></div>
+  <div class="body"><div class="tool-page hor-page">
+    <div class="hor-head"><div class="hor-head-emoji" id="horEmoji">♈</div><div class="hor-head-t">今日运势</div><div class="hor-head-d" id="horDate"></div></div>
+    <div class="hor-picker" id="horPicker"></div>
+    <div class="hor-card" id="horCard"><div class="hor-empty">选择星座查看今日运势</div></div>
+    <div class="jk-note">运势来自公开 API，按日期缓存到本地</div>
+  </div></div>
+  <div class="toast"></div><span class="tag">今日运势</span>
+</div>
+
+<!-- 二维码扫码 -->
+<div class="phone">
+  <div class="his-top"><div class="back"><img src="icons/back.svg" alt=""></div><h3>二维码扫码</h3></div>
+  <div class="body"><div class="tool-page qs-page">
+    <div class="qs-hero"><div class="qs-hero-ico">⌗</div><div><div class="qs-hero-t">扫一扫</div><div class="qs-hero-s">打开相机扫描二维码，内容直接显示</div></div></div>
+    <div class="form-card"><div class="submit qs-go">打开相机扫码</div></div>
+    <div class="qs-card" id="qsCard" style="display:none">
+      <div class="qs-label">扫描结果</div>
+      <div class="qs-text" id="qsText"></div>
+      <div class="qs-actions"><div class="qs-btn" id="qsCopy">复制内容</div><div class="qs-btn primary" id="qsOpen">打开链接</div></div>
+    </div>
+    <div class="jk-note">首次使用会请求相机权限，扫描结果仅在本机显示</div>
+  </div></div>
+  <div class="toast"></div><span class="tag">二维码扫码</span>
 </div>
 
 <script>
@@ -1804,6 +1845,56 @@ on(document, 'click', function(e){
   @keyframes spin{to{transform:rotate(360deg)}}
   .nv-search .txt[contenteditable],.sd-search .txt[contenteditable],.res-top .sbox .txt[contenteditable]{outline:0;min-height:18px}
   .nv-search .txt[contenteditable]:empty::before,.sd-search .txt[contenteditable]:empty::before,.res-top .sbox .txt[contenteditable]:empty::before{content:attr(data-ph);color:#94A3B8}
+  /* 链接工具美化 / 扫码 / 运势 */
+  .jk-note{font-size:11px;color:#94A3B8;text-align:center;margin-top:16px;line-height:1.6}
+  .qr-hero,.sl-hero{display:flex;align-items:center;gap:12px;margin-top:16px;background:#EFF6FF;border:1px solid #DBEAFE;border-radius:14px;padding:14px}
+  .qr-hero-ico,.sl-hero-ico{width:46px;height:46px;border-radius:13px;background:#DBEAFE;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#2563EB;flex:none}
+  .qr-hero-t,.sl-hero-t{font-size:14px;font-weight:800;color:#1E3A8A}
+  .qr-hero-s,.sl-hero-s{font-size:11px;color:#3B82F6;margin-top:4px}
+  .qr-page .form-card,.sl-page .form-card{margin-top:14px}
+  .qr-page .qr-input{min-height:84px}
+  .qr-box{margin-top:14px;border-color:#DBEAFE;box-shadow:0 6px 18px rgba(37,99,235,.06)}
+  .qr-img{width:200px;height:200px;border:1px solid #E2E8F0;border-radius:12px;box-shadow:0 4px 14px rgba(15,23,42,.08)}
+  .qr-url{margin-top:14px;background:#F8FAFC;border-radius:8px;padding:8px 12px;max-height:52px}
+  .qr-acts{margin-top:12px}
+  .qr-acts .qr-save{background:#2563EB;color:#fff}
+  .qr-acts .qr-copy-inline{flex:1;text-align:center;font-size:12px;font-weight:700;padding:9px 0;border-radius:9px;cursor:pointer;border:1px solid #E2E8F0;color:#2563EB;background:#fff}
+  .qr-his-item{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .sl-page .form-card input{background:#F8FAFC}
+  .sl-result .sl-box{border-color:#DBEAFE;background:#F8FAFC;color:#1D4ED8;font-weight:700;box-shadow:inset 0 0 0 3px #EFF6FF}
+  .sl-result .sl-copy{background:#2563EB}
+  .sl-his-item{display:flex;flex-direction:column;gap:4px}
+  .qs-hero{display:flex;align-items:center;gap:12px;margin-top:16px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:14px;padding:14px}
+  .qs-hero-ico{width:46px;height:46px;border-radius:13px;background:#DCFCE7;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#16A34A;flex:none}
+  .qs-hero-t{font-size:14px;font-weight:800;color:#14532D}
+  .qs-hero-s{font-size:11px;color:#22C55E;margin-top:4px}
+  .qs-go{background:#16A34A}
+  .qs-card{margin-top:14px;background:#fff;border:1px solid #BBF7D0;border-radius:16px;padding:16px;box-shadow:0 6px 18px rgba(22,163,74,.06)}
+  .qs-label{font-size:11px;font-weight:700;color:#16A34A}
+  .qs-text{font-size:14px;color:#0F172A;line-height:1.8;word-break:break-all;margin-top:8px;max-height:160px;overflow:auto}
+  .qs-actions{display:flex;gap:10px;margin-top:14px}
+  .qs-btn{flex:1;height:40px;border-radius:10px;border:1px solid #E2E8F0;color:#475569;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff}
+  .qs-btn.primary{background:#16A34A;border-color:#16A34A;color:#fff}
+  .hor-head{margin-top:16px;background:#F5F3FF;border:1px solid #EDE9FE;border-radius:16px;padding:18px;text-align:center}
+  .hor-head-emoji{font-size:34px;line-height:1;color:#7C3AED}
+  .hor-head-t{font-size:15px;font-weight:800;color:#5B21B6;margin-top:8px}
+  .hor-head-d{font-size:11px;color:#8B5CF6;margin-top:4px}
+  .hor-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+  .hor-picker span{text-align:center;border:1px solid #E2E8F0;border-radius:10px;padding:9px 2px;font-size:11px;color:#475569;background:#fff;cursor:pointer}
+  .hor-picker span.on{background:#7C3AED;border-color:#7C3AED;color:#fff;font-weight:700}
+  .hor-card{margin-top:14px;background:#fff;border:1px solid #EDE9FE;border-radius:16px;padding:16px;box-shadow:0 6px 18px rgba(124,58,237,.06)}
+  .hor-empty{text-align:center;color:#94A3B8;font-size:12px;padding:30px 0}
+  .hor-title{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;color:#4C1D95}
+  .hor-score{font-size:12px;color:#7C3AED;background:#F5F3FF;border-radius:8px;padding:5px 9px;font-weight:700}
+  .hor-bars{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+  .hor-bar{display:flex;align-items:center;gap:8px}
+  .hor-bar b{font-size:11px;color:#7C3AED;width:30px;flex:none}
+  .hor-bar i{flex:1;height:7px;border-radius:5px;background:#EDE9FE;overflow:hidden}
+  .hor-bar i em{display:block;height:100%;background:#7C3AED;border-radius:5px}
+  .hor-bar span{font-size:10px;color:#94A3B8;width:26px;text-align:right;flex:none}
+  .hor-row{margin-top:14px;background:#FAFAFE;border-radius:10px;padding:11px 12px}
+  .hor-row b{font-size:12px;color:#7C3AED}
+  .hor-row p{font-size:12px;color:#475569;line-height:1.75;margin:6px 0 0}
 </style>
 <script>
   var _cbSeq = 0, _cbMap = {};
@@ -1896,7 +1987,7 @@ on(document, 'click', function(e){
   var pageEnterHooks = {}, pageLeaveHooks = {};
   /* 顶部为渐变/图片等取不到纯色时，用代表色给状态栏染色；键为顶部元素选择器 */
   var SB_GRADIENT = [
-    ['.cp-hero', '#FF6E54', false],
+    ['.cp-hero', '#FF6451', false],
     ['.wbr-hero', '#F4512F', false],
     ['.muyu-stage', '#FFF8E1', true]
   ];
@@ -2114,6 +2205,7 @@ on(document, 'click', function(e){
 
   var currentKw = '电影', APP_RESULTS = [], APP_SEQ = 0, currentShare = { url:'', code:'', disk:'' };
   var APP_FEEDBACK_KEY = '', APP_DOWNLOAD_URL = '', APP_NAME = '勾勾盘搜', APP_ICON = '';
+  var APP_CRACK_UNLOCK = { type:'', url:'', label:'', plat:'', id:'', title:'', price:'', pic:'', page:0, kw:'' };
   var AFF = {
     cmsCid:'oYKybp2', hdk:'61ECF643D43A', tbPid:'mm_117725994_46178519_114488000127', tbName:'邓学松tb',
     jdUnion:'1000212725', pddPid:'38955450_276891479', vipPid:'vipshop', tbSearchPid:'mm_117725994_46178519_110927650171'
@@ -2123,6 +2215,15 @@ on(document, 'click', function(e){
     ['cmsCid','hdk','tbPid','tbName','jdUnion','pddPid','vipPid','tbSearchPid'].forEach(function(k){
       if (c[k] !== undefined && c[k] !== null && c[k] !== '') AFF[k] = c[k];
     });
+  }
+  function applyCrackUnlock(c){
+    if (!c || !c.crackUnlock) return;
+    var u = c.crackUnlock;
+    if (!u.type) return;
+    APP_CRACK_UNLOCK = {
+      type:u.type || 'link', url:u.url || '', label:u.label || '', plat:u.plat || '', id:u.id || '',
+      title:u.title || '', price:u.price || '', pic:u.pic || '', page:parseInt(u.page, 10) || 0, kw:u.kw || ''
+    };
   }
   /* 底部菜单：后台配置的名称/图标覆盖所有 tabbar 对应位置 */
   function applyTabConfig(tabs){
@@ -2325,6 +2426,36 @@ on(document, 'click', function(e){
     doSearch(currentKw, t.dataset.p, false, true);
   });
 
+  /* 发现页热词：用好单库「热搜关键词记录」接口，与网盘搜索榜彻底分开 */
+  var CP_HOT_FALLBACK = ['袜子','洗发水','耳机','面膜','睡衣','洗衣液','数据线','零食'];
+  var cpHotTried = false;
+  function renderCpHot(list){
+    var box = document.getElementById('wfHot'); if (!box) return;
+    var arr = (list && list.length) ? list.slice(0, 8) : CP_HOT_FALLBACK;
+    box.innerHTML = arr.map(function(kw){
+      return '<div class="wf-hot-item" data-kw="' + escHtml(kw) + '"><i class="n"></i><span class="t">' + escHtml(kw) + '</span><span class="a">搜索 ›</span></div>';
+    }).join('');
+  }
+  function loadCpHot(){
+    if (cpHotTried) return;
+    cpHotTried = true;
+    renderCpHot(null);
+    var key = CPSE_APIKEY();
+    if (!key) return;
+    try {
+      fetch('https://v2.api.haodanku.com/hot_key?apikey=' + encodeURIComponent(key), { method:'GET', cache:'no-store' })
+        .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function(d){
+          var arr = [], data = (d && (d.data || d)) || [];
+          if (Array.isArray(data)) data.forEach(function(x){
+            var kw = typeof x === 'string' ? x : (x && (x.keyword || x.hotword || x.name)) || '';
+            kw = String(kw).trim();
+            if (kw && arr.indexOf(kw) < 0) arr.push(kw);
+          });
+          if (arr.length) renderCpHot(arr);
+        }).catch(function(){});
+    } catch (e) {}
+  }
   var hotWords = [];
   function renderHotWords(list, rank){
     hotWords = list || [];
@@ -2339,13 +2470,7 @@ on(document, 'click', function(e){
         q.onclick = function(){ doSearch(q.getAttribute('data-kw'), curPlatform); };
       });
     }
-    var hotBox = document.getElementById('wfHot');
-    if (hotBox) {
-      hotBox.innerHTML = rankList.length ? rankList.slice(0, 6).map(function(it, i){
-        var kw = it.keyword || '';
-        return '<div class="wf-hot-item" data-kw="' + escHtml(kw) + '"><i class="n">' + (i + 1) + '</i><span class="t">' + escHtml(kw) + '</span><span class="a">搜索 ›</span></div>';
-      }).join('') : '<div class="wf-hot-empty">暂无搜索记录，去首页搜点什么吧</div>';
-    }
+    loadCpHot();
   }
   function renderHotCards(title, list){
     var panel = document.getElementById('hotCardTitle') || document.querySelector('.panel .ph2 span');
@@ -2406,6 +2531,7 @@ on(document, 'click', function(e){
   var HOME_CONFIG_DONE = false, HOME_HAS_CACHED_CONFIG = false, HOME_FALLBACK_TIMER = null;
   function applyHomeConfig(c){
     c = c || {};
+    applyCrackUnlock(c);
     var sloganEl = document.querySelector('.head .slogan');
     if (sloganEl) { sloganEl.classList.remove('sk'); sloganEl.textContent = c.slogan || HOME_DEFAULT_SLOGAN; }
     var hp = document.querySelector('.composer .ph');
@@ -2985,6 +3111,71 @@ on(document, 'click', function(e){
   /* ===== 破解软件（RSS 采集） ===== */
   var csPhone = phones[28], csLoaded = false, CS_ITEMS = [];
   var csSheet = document.getElementById('csSheet');
+  var CS_UNLOCK_PREFIX = 'jjsou_cs_task_v1_';
+  function csTaskKey(x, g){
+    var u = APP_CRACK_UNLOCK || {};
+    return CS_UNLOCK_PREFIX + encodeURIComponent([x.title || '', g.label || '', u.type, u.url, u.plat, u.id, u.title, u.page, u.kw].join('|'));
+  }
+  function csTaskFlag(key, suffix, v){
+    try { if (v === null) localStorage.removeItem(key + suffix); else localStorage.setItem(key + suffix, v ? '1' : ''); } catch(e){}
+  }
+  function csTaskFlagGet(key, suffix){ try { return localStorage.getItem(key + suffix) === '1'; } catch(e){ return false; } }
+  function csTaskText(){
+    var u = APP_CRACK_UNLOCK || {}, label = u.label || '';
+    if (!u.type) return { label: '暂未配置解锁入口', desc: '请联系站长在后台填写解锁目标' };
+    if (!label) {
+      if (u.type === 'product') label = '浏览推荐商品后解锁下载地址';
+      else if (u.type === 'page') label = '打开指定页面后解锁下载地址';
+      else label = '访问指定页面解锁下载地址';
+    }
+    return { label: label, desc: '打开后返回 APP，再点「我已访问」解锁下载地址' };
+  }
+  function csTaskOpen(key){
+    var u = APP_CRACK_UNLOCK || {};
+    if (!u.type) { toast('后台未配置解锁目标', csPhone); return; }
+    if (u.type === 'product') {
+      csTaskFlag(key, '_pending', true);
+      if (csSheet) csSheet.classList.remove('open');
+      var plat = CPSE[u.plat] ? u.plat : '淘宝', price = parseFloat(u.price) || 0;
+      var item = {
+        plat: plat, id: u.id || '', title: u.title || '推荐商品', pic: u.pic || '', pics: u.pic ? [u.pic] : [],
+        price: price, orig: price, coupon: 0, sales: '', shop: '', goodsSign: '', zsDuoId: '', activityId: '',
+        couponUrl: u.url || '', url: u.url || ''
+      };
+      cpdShow(item);
+      toast('已打开商品页，返回后点「我已访问」', csPhone);
+      return;
+    }
+    if (u.type === 'page') {
+      var p = parseInt(u.page, 10) || 0, kw = u.kw || '';
+      if (/^榜单:/.test(kw)) {
+        csTaskFlag(key, '_pending', true);
+        if (csSheet) csSheet.classList.remove('open');
+        openFilmPage(kw.slice(3));
+        toast('已打开榜单页，返回后点「我已访问」', csPhone);
+        return;
+      }
+      if (p > 0 && p < phones.length) {
+        csTaskFlag(key, '_pending', true);
+        if (csSheet) csSheet.classList.remove('open');
+        if (p === 23 && kw) {
+          cpseKw = kw;
+          var inp = document.getElementById('cpseInput'); if (inp) inp.value = kw;
+          cpseRender();
+        }
+        openPage(p);
+        toast('已打开指定页面，返回后点「我已访问」', csPhone);
+        return;
+      }
+      toast('后台页面编号无效', csPhone);
+      return;
+    }
+    if (!u.url) { toast('后台未配置解锁链接', csPhone); return; }
+    csTaskFlag(key, '_pending', true);
+    if (csSheet) csSheet.classList.remove('open');
+    nc('openUrl', [u.url], null);
+    toast('已打开访问页面，返回后点「我已访问」', csPhone);
+  }
   function csOpenSheet(x){
     if (!csSheet) return;
     var pic = document.getElementById('csPic'), picImg = document.getElementById('csPicImg');
@@ -2992,39 +3183,46 @@ on(document, 'click', function(e){
     document.getElementById('csTi').textContent = x.title || '';
     document.getElementById('csIn').textContent = x.intro || x.desc || '';
     var box = document.getElementById('csDls');
-    var ukey = 'jjsou_cs_unlock_' + encodeURIComponent(x.title || ''), unlocked = false;
-    try { unlocked = localStorage.getItem(ukey) === '1'; } catch(e){}
-    var groups = (x.groups && x.groups.length) ? x.groups : [{ label: '软件下载', quark: x.quark || '', baidu: x.baidu || '', pwd: x.pwd || '', hidden: false }];
-    box.innerHTML = groups.map(function(g){
+    var groups = (x.groups && x.groups.length) ? x.groups : [{ label: '软件下载', quark: x.quark || '', baidu: x.baidu || '', pwd: x.pwd || '' }];
+    box.innerHTML = groups.map(function(g, gi){
       var h = '<div class="cs-lb">' + escHtml(g.label || '软件下载') + '</div>';
-      if (g.hidden && !unlocked) {
-        return h + '<div class="cs-ad"><img class="ic" src="icons/liwu.svg" alt=""><div class="tx"><div class="n">看视频解锁下载地址</div><div class="p">观看激励视频后显示夸克 / 百度下载</div></div><span class="btn">去解锁 ›</span></div>';
+      if (g.hidden || g.hide) {
+        var key = csTaskKey(x, g);
+        if (!csTaskFlagGet(key, '')) {
+          if (csTaskFlagGet(key, '_pending')) {
+            h += '<div class="cs-task done" data-gi="' + gi + '" data-state="confirm"><img class="ic" src="icons/liwu.svg" alt=""><div class="tx"><div class="n">已访问，点此解锁</div><div class="p">解锁后显示夸克 / 百度下载地址</div></div><span class="btn">点此解锁 ›</span></div>';
+          } else {
+            var t = csTaskText();
+            h += '<div class="cs-task" data-gi="' + gi + '" data-state="go"><img class="ic" src="icons/liwu.svg" alt=""><div class="tx"><div class="n">' + escHtml(t.label) + '</div><div class="p">' + escHtml(t.desc) + '</div></div><span class="btn">去访问 ›</span></div>';
+          }
+          return h;
+        }
       }
       if (g.quark) h += '<div class="cs-dl kk" data-disk="夸克网盘" data-url="' + escHtml(g.quark) + '"><img class="ic" src="icons/quark.png" alt=""><div class="tx"><div class="n">夸克网盘</div></div><span class="btn">保存到夸克网盘 ›</span></div>';
       if (g.baidu) h += '<div class="cs-dl bd" data-disk="百度网盘" data-url="' + escHtml(g.baidu) + '"><img class="ic" src="icons/baidu.png" alt=""><div class="tx"><div class="n">百度网盘</div></div><span class="btn">保存到百度网盘 ›</span></div>';
+      if (!g.quark && !g.baidu) h += '<div class="gh-empty">暂无可用网盘链接</div>';
       return h;
     }).join('');
+    box.querySelectorAll('.cs-task').forEach(function(el){
+      el.onclick = function(){
+        var g = groups[+el.dataset.gi]; if (!g) return;
+        var key = csTaskKey(x, g);
+        if (el.dataset.state === 'confirm') {
+          csTaskFlag(key, '', true);
+          csTaskFlag(key, '_pending', false);
+          toast('已解锁，正在显示下载地址', csPhone);
+          csOpenSheet(x);
+          return;
+        }
+        csTaskOpen(key);
+      };
+    });
     box.querySelectorAll('.cs-dl').forEach(function(el){
       el.onclick = function(){
         var url = el.dataset.url, disk = el.dataset.disk || '';
         if (!url) return;
         openAppSmart(disk, url, url);
         toast('正在打开 ' + (disk || '网盘') + ' APP...', csPhone);
-      };
-    });
-    box.querySelectorAll('.cs-ad').forEach(function(el){
-      el.onclick = function(){
-        var finished = false;
-        var done = function(ok){
-          if (finished) return; finished = true;
-          if (ok === true || ok === 'true' || ok === 1 || ok === '1') {
-            try { localStorage.setItem(ukey, '1'); } catch(e){}
-            csOpenSheet(x);
-          } else toast('未完成观看，请重试', csPhone);
-        };
-        toast('正在加载激励视频...', csPhone);
-        if (!nc('watchAd', [], done)) done(true);
-        setTimeout(function(){ if (!finished) { toast('广告暂时无法播放，已为你解锁', csPhone); done(true); } }, 4000);
       };
     });
     csSheet.classList.add('open');
@@ -3259,10 +3457,12 @@ on(document, 'click', function(e){
   /* ===== 福利：快捷入口 / 分享 / 精选 ===== */
   stop(document.getElementById('wfHot'), 'click', function(e){
     var it = e.target.closest('.wf-hot-item'); if (!it) return;
-    doSearch(it.dataset.kw, curPlatform);
+    var kw = it.dataset.kw || ''; if (!kw) return;
+    var inp = document.getElementById('cpInput'); if (inp) inp.value = kw;
+    cpSearch();
   });
 
-  /* ===== 领券中心（看视频解锁） ===== */
+  /* ===== 领券中心 ===== */
   var WF_TAKEOUT = [
     { b:'¥20', s:'满25可用', text:'外卖红包 ¥20（满25可用）：打开外卖APP搜索「红包」领取' },
     { b:'¥18', s:'无门槛', text:'外卖红包 ¥18（无门槛）：打开外卖APP搜索「红包」领取' },
@@ -3274,8 +3474,6 @@ on(document, 'click', function(e){
     { b:'¥20', s:'满50可用', text:'整点秒杀券 ¥20（满50可用）' },
     { b:'¥30', s:'满99可用', text:'整点秒杀券 ¥30（满99可用）' }
   ];
-  function wfUnlocked(){ try { return localStorage.getItem('jjsou_wf_unlock') === '1'; } catch(e){ return false; } }
-  function wfSetUnlocked(){ try { localStorage.setItem('jjsou_wf_unlock', '1'); } catch(e){} }
   function wfRenderBenefits(){
     var box = document.getElementById('wfBenefits');
     if (box) box.innerHTML = WF_TAKEOUT.map(function(c, i){
@@ -3294,18 +3492,6 @@ on(document, 'click', function(e){
   stop(document.getElementById('cpSecs'), 'click', function(e){
     var it = e.target.closest('.cp-sec'); if (!it) return;
     var c = WF_SECKILL[+it.dataset.i]; if (!c) return;
-    if (!wfUnlocked()) {
-      var adDone = false;
-      var adFinish = function(){
-        if (adDone) return; adDone = true;
-        wfSetUnlocked(); nc('copy', [c.text], null);
-        toast('已复制：' + c.b + ' 秒杀券', wfPhone);
-      };
-      var ok = nc('watchAd', [], function(success){ if (success !== false) adFinish(); });
-      if (!ok) adFinish();
-      setTimeout(function(){ if (!adDone) { toast('广告暂时无法播放，已为你解锁', wfPhone); adFinish(); } }, 4000);
-      return;
-    }
     nc('copy', [c.text], null);
     toast('已复制：' + c.b + ' 秒杀券', wfPhone);
   });
@@ -3327,7 +3513,7 @@ on(document, 'click', function(e){
     '淘宝':   { pkg:'com.taobao.taobao',       scheme:'taobao://',           color:'#FF5000', icon:'icons/tb.png',  badge:'T', appName:'淘宝',   downloadUrl:'https://www.taobao.com/',     shops:['天猫旗舰店','淘宝心选','品牌直营店','优品专营店'], filters:['有券','旗舰店','天猫','品牌'] },
     '京东':   { pkg:'com.jingdong.app.mall',   scheme:'openapp.jdmobile://', color:'#E1251B', icon:'icons/jd.png',  badge:'J', appName:'京东',   downloadUrl:'https://www.jd.com/',          shops:['京东自营','京东旗舰店','京东超市','官方自营店'], filters:['有券','自营','京东超市'] },
     '拼多多': { pkg:'com.xunmeng.pinduoduo',   scheme:'pinduoduo://',        color:'#E02E24', icon:'icons/pdd.png', badge:'P', appName:'拼多多', downloadUrl:'https://www.pinduoduo.com/',  shops:['百亿补贴','品牌官方店','拼多多旗舰店','优选好店'], filters:['有券','百亿补贴','品牌'] },
-    '唯品会': { pkg:'com.vipshop.vip',         scheme:'vipshop://',          color:'#E4007F', icon:'icons/vip.png', badge:'V', appName:'唯品会', downloadUrl:'https://www.vip.com/',        shops:['唯品会自营','品牌特卖','唯品国际','正品保障店'], filters:['有券','折扣','品牌'] }
+    '唯品会': { pkg:'com.achievo.vipshop',     scheme:'vipshop://',          color:'#E4007F', icon:'icons/vip.png', badge:'V', appName:'唯品会', downloadUrl:'https://www.vip.com/',        shops:['唯品会自营','品牌特卖','唯品国际','正品保障店'], filters:['有券','折扣','品牌'] }
   };
   var CPSE_SUFFIX = ['官方旗舰店 正品保障','限时特惠 包邮到家','爆款热卖 人气优选','品牌直营 售后无忧','当季新品 全网低价','品质好物 放心购买'];
   var cpseKw = '', cpsePlat = '淘宝', cpseItems = [], cpseSort = 'zh', cpseFilter = '';
@@ -3410,16 +3596,41 @@ on(document, 'click', function(e){
         return out;
       });
   }
+  function cpseIsScheme(u){ return /^(taobao|openapp\.jdmobile|pinduoduo|vipshop):\/\//i.test(String(u || '')); }
+  function cpseSkuFromLink(u){
+    var s = String(u || '');
+    var m = s.match(/(?:item\.jd\.com|item\.m\.jd\.com)\/(\d+)\.html/) || s.match(/\/(\d{6,})\.html/);
+    return m ? m[1] : '';
+  }
   function cpseAppUrl(plat, link, it){
-    if (!link) return '';
-    if (plat === '淘宝') return 'taobao://m.taobao.com/?url=' + encodeURIComponent(link);
-    if (plat === '京东') return 'openapp.jdmobile://virtual?params=' + encodeURIComponent(JSON.stringify({ category:'jump', des:'m', url:link, unionSource:'Awake' }));
-    if (plat === '拼多多') {
-      if (it && it.goodsSign) return 'pinduoduo://com.xunmeng.pinduoduo/duo_coupon_landing.html?goods_sign=' + encodeURIComponent(it.goodsSign);
-      return 'pinduoduo://com.xunmeng.pinduoduo/Web?LaunchType=webview&LaunchURL=' + encodeURIComponent(link);
+    var id = (it && it.id) ? String(it.id) : '';
+    if (plat === '淘宝') {
+      // 有商品 ID 优先直达详情页；否则用券链接让 APP 自己打开对应页面
+      var tid = id.match(/\d{6,}/);
+      if (tid) return 'taobao://item.taobao.com/item.htm?id=' + encodeURIComponent(tid[0]);
+      return link ? 'taobao://m.taobao.com/?url=' + encodeURIComponent(link) : '';
     }
-    if (plat === '唯品会') return 'vipshop://showWebview?url=' + encodeURIComponent(link);
-    return link;
+    if (plat === '京东') {
+      var sku = cpseSkuFromLink(link) || (id.match(/\d{6,}/) || [''])[0];
+      var coupon = /coupon|quan|redpacket|hongbao/i.test(String(link || ''));
+      if (sku && !coupon) return 'openapp.jdmobile://virtual?params=' + encodeURIComponent(JSON.stringify({
+        category:'jump', des:'productDetail', skuId:sku, sourceType:'jjsou'
+      }));
+      if (link) return 'openapp.jdmobile://virtual?params=' + encodeURIComponent(JSON.stringify({
+        category:'jump', des:'m', url:link, unionSource:'Awake'
+      }));
+      return sku ? 'openapp.jdmobile://virtual?params=' + encodeURIComponent(JSON.stringify({
+        category:'jump', des:'productDetail', skuId:sku
+      })) : '';
+    }
+    if (plat === '拼多多') {
+      var gid = id.match(/\d{6,}/);
+      if (gid) return 'pinduoduo://com.xunmeng.pinduoduo/goods.html?goods_id=' + encodeURIComponent(gid[0]);
+      if (it && it.goodsSign) return 'pinduoduo://com.xunmeng.pinduoduo/duo_coupon_landing.html?goods_sign=' + encodeURIComponent(it.goodsSign);
+      return link ? 'pinduoduo://com.xunmeng.pinduoduo/Web?LaunchType=webview&LaunchURL=' + encodeURIComponent(link) : '';
+    }
+    if (plat === '唯品会') return link ? 'vipshop://showWebview?url=' + encodeURIComponent(link) : '';
+    return link || '';
   }
   var cpseMinId = 1, cpseNextMinId = 0, cpseLoading = false, cpsePriceDir = 'asc';
   function cpsePick(){ for (var i = 0; i < arguments.length; i++){ var v = arguments[i]; if (v !== undefined && v !== null && v !== '') return v; } return ''; }
@@ -3736,14 +3947,18 @@ on(document, 'click', function(e){
       var home = it.plat === '京东' ? 'openapp.jdmobile://'
         : it.plat === '拼多多' ? 'pinduoduo://'
         : it.plat === '唯品会' ? 'vipshop://' : 'taobao://';
-      var direct = it.url || it.couponUrl || '';
-      var scheme = direct ? cpseAppUrl(it.plat, direct, it) : home;
-      if (!scheme) scheme = home;
+      var raw = it.url || it.couponUrl || '';
       toast('正在打开' + c.appName + 'APP...', cpdPhone);
-      openAppSmart(it.plat, scheme, direct || c.downloadUrl);
-      cpseTransfer(it).then(function(link){
-        if (link && link.taoword && it.plat === '淘宝') nc('copy', [link.taoword], null);
-      }).catch(function(){});
+      function openDirect(link){
+        var got = link || {}, best = got.deeplink || got.url || '';
+        var scheme = cpseIsScheme(best) ? best : cpseAppUrl(it.plat, best || raw, it);
+        if (!scheme) scheme = cpseAppUrl(it.plat, raw, it) || home;
+        var fallback = /^https?:/i.test(best) ? best : (/^https?:/i.test(raw) ? raw : c.downloadUrl);
+        openAppSmart(it.plat, scheme, fallback);
+        if (got.taoword && it.plat === '淘宝') nc('copy', [got.taoword], null);
+      }
+      // 先取转链结果再唤起，避免列表里的券链接只把 APP 拉起来却不进商品页
+      cpseTransfer(it).then(openDirect).catch(function(){ openDirect(null); });
     });
   }
 
@@ -3849,54 +4064,6 @@ on(document, 'click', function(e){
     });
   }
 
-  /* ===== 批量提取链接 ===== */
-  function detectDisk(u){
-    if (/pan\.baidu\.com|yun\.baidu\.com/i.test(u)) return '百度网盘';
-    if (/pan\.quark\.cn/i.test(u)) return '夸克网盘';
-    if (/drive\.uc\.cn|pan\.uc\.cn/i.test(u)) return 'UC网盘';
-    if (/alipan\.com|aliyundrive\.com/i.test(u)) return '阿里云盘';
-    if (/123pan\.com|123865\.com/i.test(u)) return '123网盘';
-    if (/115\.com/i.test(u)) return '115网盘';
-    if (/xunlei\.com/i.test(u)) return '迅雷网盘';
-    if (/cloud\.189\.cn|189\.cn/i.test(u)) return '天翼云盘';
-    if (/guangyapan\.com/i.test(u)) return '光鸭网盘';
-    if (/139\.com|mcloud/i.test(u)) return '移动云盘';
-    if (/magnet:\?/i.test(u)) return 'BT';
-    return '其他链接';
-  }
-  var blPhone = phones[13], blResults = [];
-  if (blPhone){
-    stop(blPhone.querySelector('.his-top .back'), 'click', function(){ goBack(); });
-    stop(blPhone.querySelector('.bl-go'), 'click', function(){
-      var text = blPhone.querySelector('.bl-input').value || '';
-      var urls = text.match(/https?:\/\/[^\s，,。、；;"'<>]+/g) || [];
-      var mags = text.match(/magnet:\?[^\s，,。、；;"'<>]+/g) || [];
-      urls = urls.concat(mags);
-      var seen = {}, out = [];
-      urls.forEach(function(u){
-        u = u.replace(/[）]+$/, '');
-        if (u.slice(-1) === '\x29') u = u.slice(0, -1);
-        if (seen[u]) return; seen[u] = 1;
-        var around = text.slice(Math.max(0, text.indexOf(u) - 30), text.indexOf(u) + u.length + 30);
-        var cm = around.match(/(?:提取码|密码|pwd|passcode)[^\w]{0,4}([a-zA-Z0-9]{3,8})/i);
-        var pm = u.match(/[?&](?:pwd|password|code|passcode)=([a-zA-Z0-9]{3,8})/i);
-        out.push({ url:u, disk:detectDisk(u), code:(cm ? cm[1] : (pm ? pm[1] : '')) });
-      });
-      blResults = out;
-      var box = blPhone.querySelector('.bl-list');
-      box.innerHTML = out.length ? out.map(function(x, i){
-        return '<div class="bl-item" data-i="' + i + '"><div class="r1"><span class="disk">' + escHtml(x.disk) + '</span>' + (x.code ? '<span class="code">提取码：' + escHtml(x.code) + '</span>' : '') + '</div><div class="u">' + escHtml(x.url) + '</div></div>';
-      }).join('') : '<div class="bl-tip">没找到链接，检查文本是否正确粘贴</div>';
-      toast(out.length ? ('找到 ' + out.length + ' 个链接') : '未找到链接', blPhone);
-    });
-    stop(blPhone.querySelector('.bl-list'), 'click', function(e){
-      var it = e.target.closest('.bl-item'); if (!it) return;
-      var x = blResults[+it.dataset.i]; if (!x) return;
-      nc('copy', [x.url + (x.code ? '  提取码：' + x.code : '')], null);
-      toast('链接已复制', blPhone);
-    });
-  }
-
   /* ===== 二维码生成（在线 API + 本地历史） ===== */
   var qrPhone = phones[14], QR_KEY = 'jjsou_qr_history';
   if (qrPhone){
@@ -3972,6 +4139,11 @@ on(document, 'click', function(e){
       if (!nc('saveImage', [img.src], function(ok){
         toast(ok === 'true' ? '二维码已保存到相册' : '保存失败，请重试', qrPhone);
       })) toast('当前环境不支持保存图片', qrPhone);
+    });
+    stop(qrPhone.querySelector('.qr-copy-inline'), 'click', function(){
+      var v = qrPhone.querySelector('.qr-url').textContent || '';
+      if (!v) { toast('请先生成二维码', qrPhone); return; }
+      nc('copy', [v], null); toast('内容已复制', qrPhone);
     });
   }
 
@@ -4903,6 +5075,88 @@ on(document, 'click', function(e){
     if (page === 'home' || page === '') { go(0); return true; }
     return false;
   };
+  /* ===== 今日运势 ===== */
+  var horPhone = phones[35], horSign = '白羊';
+  var HOR_SIGNS = ['白羊','金牛','双子','巨蟹','狮子','处女','天秤','天蝎','射手','摩羯','水瓶','双鱼'];
+  var HOR_EMOJI = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+  function horRender(d){
+    var x = d && d.data ? d.data : {}, pts = x.points || {}, box = document.getElementById('horCard');
+    var idx = HOR_SIGNS.indexOf(horSign), now = new Date();
+    document.getElementById('horEmoji').textContent = HOR_EMOJI[idx] || '✦';
+    document.getElementById('horDate').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 · 今日';
+    var html = '<div class="hor-title"><span>' + escHtml(x.name_full || (horSign + '座')) + '</span><span class="hor-score">综合 ' + escHtml(pts.overall || 0) + '/3</span></div>';
+    html += '<div class="hor-bars">';
+    [['综合','overall'],['事业','career'],['财运','fortune'],['爱情','love']].forEach(function(p){
+      var v = +pts[p[1]] || 0;
+      html += '<div class="hor-bar"><b>' + p[0] + '</b><i><em style="width:' + (v / 3 * 100) + '%"></em></i><span>' + v + '/3</span></div>';
+    });
+    html += '</div>';
+    [['综合解读','overall'],['事业','career'],['财运','fortune'],['爱情','love'],['小贴士','tip']].forEach(function(p){
+      var v = x[p[1]];
+      if (v) html += '<div class="hor-row"><b>' + p[0] + '</b><p>' + escHtml(v) + '</p></div>';
+    });
+    if (x.direction || x.color || x.number) {
+      html += '<div class="hor-row"><b>幸运信息</b><p>' + escHtml([x.direction, x.color, (x.number ? ('幸运数字 ' + x.number) : '')].filter(Boolean).join(' · ')) + '</p></div>';
+    }
+    box.innerHTML = html;
+  }
+  function horLoad(sign){
+    var box = document.getElementById('horCard'), day = new Date().toISOString().slice(0, 10);
+    var key = 'jjsou_hor_' + sign + '_' + day;
+    try { var c = localStorage.getItem(key); if (c) { horRender(JSON.parse(c)); return; } } catch(e){}
+    box.innerHTML = '<div class="hor-empty">加载中...</div>';
+    fetch('https://api.shanhe.kim/API/%E6%98%9F%E5%BA%A7.php?name=' + encodeURIComponent(sign), { method:'GET', cache:'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(d){
+        if (!d || d.code !== 200 || !d.data) throw new Error('bad');
+        horRender(d);
+        try { localStorage.setItem(key, JSON.stringify(d)); } catch(e){}
+      })
+      .catch(function(){ box.innerHTML = '<div class="hor-empty">运势获取失败，点星座重试</div>'; });
+  }
+  if (horPhone) {
+    stop(horPhone.querySelector('.his-top .back'), 'click', function(){ goBack(); });
+    function horPicker(){
+      document.getElementById('horPicker').innerHTML = HOR_SIGNS.map(function(s, i){
+        return '<span data-s="' + s + '"' + (s === horSign ? ' class="on"' : '') + '>' + HOR_EMOJI[i] + ' ' + s + '</span>';
+      }).join('');
+    }
+    stop(document.getElementById('horPicker'), 'click', function(e){
+      var t = e.target.closest('#horPicker span'); if (!t) return;
+      horSign = t.dataset.s; horPicker(); horLoad(horSign);
+    });
+    horPicker(); horLoad(horSign);
+  }
+
+  /* ===== 二维码扫码 ===== */
+  var qsPhone = phones[36], qsCurrent = '';
+  if (qsPhone) {
+    var qsCard = document.getElementById('qsCard'), qsText = document.getElementById('qsText');
+    function qsShow(s){
+      s = String(s || '').trim();
+      qsCurrent = s;
+      qsCard.style.display = '';
+      qsText.textContent = s || '未识别到二维码或已取消';
+    }
+    stop(qsPhone.querySelector('.his-top .back'), 'click', function(){ goBack(); });
+    stop(qsPhone.querySelector('.qs-go'), 'click', function(){
+      qsText.textContent = '正在打开相机...'; qsCard.style.display = '';
+      if (!nc('qrScan', [], function(r){
+        var s = typeof r === 'string' ? r : ((r && (r.text || r.result || r.content)) || '');
+        qsShow(s);
+      })) { qsShow(''); toast('当前环境不支持扫码', qsPhone); }
+    });
+    stop(document.getElementById('qsCopy'), 'click', function(){
+      if (!qsCurrent) { toast('暂无扫描结果', qsPhone); return; }
+      nc('copy', [qsCurrent], null); toast('内容已复制', qsPhone);
+    });
+    stop(document.getElementById('qsOpen'), 'click', function(){
+      if (!/^https?:\/\//i.test(qsCurrent)) { toast('扫描内容不是链接', qsPhone); return; }
+      nc('openUrl', [qsCurrent], null);
+    });
+    pageEnterHooks[36] = function(){ qsCard.style.display = 'none'; qsCurrent = ''; qsText.textContent = ''; };
+  }
+
   window.appSchemeReady = true;
 </script>
 </body>

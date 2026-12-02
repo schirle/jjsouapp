@@ -1,11 +1,13 @@
 package com.jjsou.app
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -16,44 +18,32 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
-import com.yandex.mobile.ads.common.AdError
-import com.yandex.mobile.ads.common.AdRequestConfiguration
-import com.yandex.mobile.ads.common.AdRequestError
-import com.yandex.mobile.ads.common.MobileAds
-import com.yandex.mobile.ads.rewarded.Reward
-import com.yandex.mobile.ads.rewarded.RewardedAd
-import com.yandex.mobile.ads.rewarded.RewardedAdEventListener
-import com.yandex.mobile.ads.rewarded.RewardedAdLoadListener
-import com.yandex.mobile.ads.rewarded.RewardedAdLoader
-import com.yandex.metrica.YandexMetrica
+import com.journeyapps.zxing.integration.android.IntentIntegrator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-// Yandex Ads 激励视频广告单元 ID（后台「APP 设置」可覆盖）
-private const val DEFAULT_REWARD_UNIT_ID = "R-M-20535370-1"
-private var rewardUnitId: String = DEFAULT_REWARD_UNIT_ID
-
 class WebAppActivity : AppCompatActivity() {
 
     private lateinit var wv: WebView
     private var schemeUri: String? = null
-    private var rewardedAd: RewardedAd? = null
-    private var rewardedAdLoader: RewardedAdLoader? = null
     private lateinit var bridge: Bridge
     private var pendingSave: Pair<String, String>? = null
     private val reqStorage = 2001
+    private val reqScan = 2002
+    private var pendingScanCb: String? = null
     private var sbColor: Int = android.graphics.Color.WHITE
     private var sbLightIcons: Boolean = true
     private var cachedConfigJson: String = ""
     private var configJob: Job? = null
-    private val adTimeouts = mutableListOf<Runnable>()
     private val configPrefs by lazy { getSharedPreferences("jjsou_config_cache", Context.MODE_PRIVATE) }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
@@ -61,9 +51,42 @@ class WebAppActivity : AppCompatActivity() {
         if (requestCode == reqStorage) {
             val p = pendingSave
             pendingSave = null
-            val granted = grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
+            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
             if (p != null) bridge.doSave(p.first, p.second, granted)
+        } else if (requestCode == reqScan) {
+            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            if (granted) startQrScan()
+            else {
+                Toast.makeText(this, "需要相机权限才能扫码", Toast.LENGTH_SHORT).show()
+                finishQrScan("")
+            }
         }
+    }
+
+    private fun startQrScan() {
+        try {
+            IntentIntegrator(this)
+                .setDesiredBarcodeFormats(IntentIntegrator.QR_CODE)
+                .setPrompt("对准二维码即可扫描")
+                .setBeepEnabled(false)
+                .setOrientationRequested(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+                .initiateScan()
+        } catch (e: Exception) {
+            android.util.Log.w("JJSouScan", "启动扫码失败 ${e.message}")
+            finishQrScan("")
+        }
+    }
+
+    private fun finishQrScan(text: String) {
+        val cb = pendingScanCb ?: return
+        pendingScanCb = null
+        bridge.call(cb, text)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val result = IntentIntegrator.parseActivityResult(requestCode, resultCode, data)
+        if (result != null) finishQrScan(result.contents ?: "")
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -110,40 +133,13 @@ class WebAppActivity : AppCompatActivity() {
         cachedConfigJson = try { configPrefs.getString("json", "") ?: "" } catch (_: Exception) { "" }
         wv.addJavascriptInterface(bridge, "Bridge")
         wv.loadUrl("file:///android_asset/app.html")
-        // SDK 7.x：初始化完成后再预加载激励视频，避免未初始化导致加载失败
-        MobileAds.initialize(this) {
-            preloadRewardedAd()
-            bridge.preloadConfig()
-        }
+        bridge.preloadConfig()
     }
 
     override fun onBackPressed() {
         wv.evaluateJavascript("javascript:(function(){if(window.appBack){window.appBack();return true}return false})()") { r ->
             if (r != "true") super.onBackPressed()
         }
-    }
-
-    /** 预加载激励视频（主线程调用，SDK 7.18 写法） */
-    private fun preloadRewardedAd() {
-        if (rewardedAd != null) return
-        if (rewardedAdLoader == null) {
-            rewardedAdLoader = RewardedAdLoader(this).apply {
-                setAdLoadListener(object : RewardedAdLoadListener {
-                    override fun onAdLoaded(ad: RewardedAd) { rewardedAd = ad }
-                    override fun onAdFailedToLoad(e: AdRequestError) {
-                        android.util.Log.w("JJSouAd", "预加载失败 ${e} unit=$rewardUnitId")
-                        rewardedAd = null
-                    }
-                })
-            }
-        }
-        val cfg = AdRequestConfiguration.Builder(rewardUnitId).build()
-        rewardedAdLoader?.loadAd(cfg)
-    }
-
-    private fun destroyRewardedAd() {
-        rewardedAd?.setAdEventListener(null)
-        rewardedAd = null
     }
 
     /** 恢复系统默认亮度，避免手电筒页调暗后离开仍保持暗屏 */
@@ -158,11 +154,6 @@ class WebAppActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        adTimeouts.forEach { wv.removeCallbacks(it) }
-        adTimeouts.clear()
-        rewardedAdLoader?.setAdLoadListener(null)
-        rewardedAdLoader = null
-        destroyRewardedAd()
         resetBrightness()
         super.onDestroy()
     }
@@ -174,7 +165,6 @@ class WebAppActivity : AppCompatActivity() {
         private suspend fun loadConfigOnce() {
             try {
                 val c = Api.appConfig()
-                applyRewardConfig(c)
                 // 网络失败返回的是默认对象，不能覆盖已有的线上配置缓存
                 if (c.loaded) saveConfigJson(buildConfigJson(c).toString())
             } catch (e: Exception) {
@@ -198,14 +188,6 @@ class WebAppActivity : AppCompatActivity() {
                 else lifecycleScope.launch { loadConfigOnce() }.also { configJob = it }
                 job.join()
                 call(cb, cachedConfigJson)
-            }
-        }
-
-        private fun applyRewardConfig(c: AppConfig) {
-            if (c.rewardUnitId.isNotBlank() && c.rewardUnitId != rewardUnitId) {
-                rewardUnitId = c.rewardUnitId.trim()
-                destroyRewardedAd()
-                preloadRewardedAd()
             }
         }
 
@@ -255,6 +237,18 @@ class WebAppActivity : AppCompatActivity() {
             c.platforms.forEach { platforms.put(it) }
             put("platforms", platforms)
             put("defaultPlatform", c.defaultPlatform)
+            val crackUnlock = JSONObject()
+                .put("type", c.crackUnlock.type)
+                .put("url", c.crackUnlock.url)
+                .put("label", c.crackUnlock.label)
+                .put("plat", c.crackUnlock.plat)
+                .put("id", c.crackUnlock.id)
+                .put("title", c.crackUnlock.title)
+                .put("price", c.crackUnlock.price)
+                .put("pic", c.crackUnlock.pic)
+                .put("page", c.crackUnlock.page)
+                .put("kw", c.crackUnlock.kw)
+            put("crackUnlock", crackUnlock)
             val filmArr = org.json.JSONArray()
             c.filmPages.forEach { filmArr.put(JSONObject().put("slug", it.slug).put("title", it.title).put("desc", it.desc).put("toolDesc", it.toolDesc)) }
             put("filmPages", filmArr)
@@ -273,7 +267,6 @@ class WebAppActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun search(kw: String, disk: String, cb: String) {
-            YandexMetrica.reportEvent("search", mapOf("kw" to kw, "disk" to disk))
             lifecycleScope.launch {
                 // 前端按当前平台发起检索，服务端按 disk 过滤；空值一律回退全平台
                 val realDisk = if (disk.isBlank() || disk == "全部") "全部" else disk
@@ -470,6 +463,22 @@ class WebAppActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun qrScan(cb: String) {
+            pendingScanCb = cb
+            this@WebAppActivity.runOnUiThread {
+                if (ContextCompat.checkSelfPermission(this@WebAppActivity, Manifest.permission.CAMERA)
+                    == PackageManager.PERMISSION_GRANTED
+                ) {
+                    startQrScan()
+                } else {
+                    ActivityCompat.requestPermissions(
+                        this@WebAppActivity, arrayOf(Manifest.permission.CAMERA), reqScan
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun openUrl(url: String) {
             try {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
@@ -563,85 +572,6 @@ class WebAppActivity : AppCompatActivity() {
                 val j = Api.getRaw("${Api.BASE_URL}/api/index.php?action=app.cracksoft") ?: "{}"
                 call(cb, j)
             }
-        }
-
-        @JavascriptInterface
-        fun watchAd(cb: String) {
-            val unit = rewardUnitId
-            if (unit.isBlank()) {
-                runOnUiThread { Toast.makeText(ctx, "未配置广告单元，已解锁", Toast.LENGTH_SHORT).show() }
-                call(cb, "true")
-                return
-            }
-            // 激励视频：优先展示已预加载的广告；没有则现场加载，成功即展示，失败/超时放行。
-            this@WebAppActivity.runOnUiThread {
-                val ready = rewardedAd
-                if (ready != null) {
-                    showRewarded(ready, cb)
-                } else {
-                    Toast.makeText(ctx, "广告加载中，请稍候", Toast.LENGTH_SHORT).show()
-                    var settled = false
-                    var timeout: Runnable? = null
-                    fun cancelTimeout() {
-                        timeout?.let { t ->
-                            wv.removeCallbacks(t)
-                            adTimeouts.remove(t)
-                        }
-                        timeout = null
-                    }
-                    val finish: (String) -> Unit = { msg ->
-                        if (!settled) {
-                            settled = true
-                            cancelTimeout()
-                            if (msg.isNotEmpty()) Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
-                            call(cb, "true")
-                        }
-                    }
-                    // 超时兜底：SDK 既不成功也不回调时，保证点击后一定有反馈
-                    timeout = Runnable { finish("广告加载超时，已直接解锁") }
-                        .also { adTimeouts.add(it); wv.postDelayed(it, 7000) }
-                    // 复用预加载 loader；新监听器只接管本次回调，预加载监听器仅负责填充 rewardedAd
-                    val loader = rewardedAdLoader ?: RewardedAdLoader(this@WebAppActivity)
-                        .also { rewardedAdLoader = it }
-                    loader.setAdLoadListener(object : RewardedAdLoadListener {
-                        override fun onAdLoaded(ad: RewardedAd) {
-                            rewardedAd = ad
-                            if (!settled) { settled = true; cancelTimeout(); showRewarded(ad, cb) }
-                        }
-                        override fun onAdFailedToLoad(e: AdRequestError) {
-                            android.util.Log.w("JJSouAd", "现场加载失败 ${e} unit=$unit")
-                            finish("暂无广告，已直接解锁")
-                        }
-                    })
-                    try { loader.loadAd(AdRequestConfiguration.Builder(unit).build()) }
-                    catch (e: Exception) { finish("广告加载失败，已直接解锁") }
-                }
-            }
-        }
-
-        private fun showRewarded(ad: RewardedAd, cb: String) {
-            var settled = false
-            ad.setAdEventListener(object : RewardedAdEventListener {
-                override fun onAdShown() {}
-                override fun onAdClicked() {}
-                override fun onAdImpression(data: com.yandex.mobile.ads.common.ImpressionData?) {}
-                override fun onRewarded(reward: Reward) {
-                    if (!settled) { settled = true; YandexMetrica.reportEvent("reward_ad_watched"); call(cb, "true") }
-                }
-                override fun onAdDismissed() {
-                    if (!settled) { settled = true; call(cb, "true") }
-                    destroyRewardedAd(); preloadRewardedAd()
-                }
-                override fun onAdFailedToShow(adError: AdError) {
-                    if (!settled) {
-                        settled = true
-                        Toast.makeText(ctx, "广告展示失败，已直接解锁", Toast.LENGTH_SHORT).show()
-                        call(cb, "true")
-                    }
-                    destroyRewardedAd(); preloadRewardedAd()
-                }
-            })
-            ad.show(this@WebAppActivity)
         }
 
         @JavascriptInterface
@@ -756,7 +686,7 @@ class WebAppActivity : AppCompatActivity() {
                     disk.contains("拼多多") || d.contains("pdd") || d.contains("pinduoduo") ->
                         Pair("com.xunmeng.pinduoduo", "pinduoduo://")
                     disk.contains("唯品会") || d.contains("vip") ->
-                        Pair("com.vipshop.vip", "vipshop://")
+                        Pair("com.achievo.vipshop", "vipshop://")
                     disk.contains("美团") || d.contains("meituan") || d.contains("waimai") ->
                         Pair("com.meituan.waimai", "meituanwaimai://waimai.meituan.com/")
                     disk.contains("百度") || d.contains("baidu") ->
@@ -839,7 +769,7 @@ class WebAppActivity : AppCompatActivity() {
             .replace("\u2028", "\\u2028")
             .replace("\u2029", "\\u2029")
 
-        private fun call(cb: String, arg: String) {
+        fun call(cb: String, arg: String) {
             wv.post { wv.evaluateJavascript("javascript:__cb(${jsString(cb)},${jsString(arg)})", null) }
         }
 

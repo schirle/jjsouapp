@@ -10,8 +10,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // Yandex Mobile Ads SDK 仓库
-        maven { url = uri("https://ads.maven.yandex.net/") }
     }
 }
 

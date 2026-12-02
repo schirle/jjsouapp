@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
@@ -18,7 +20,7 @@
         <package android:name="com.taobao.taobao" />
         <package android:name="com.jingdong.app.mall" />
         <package android:name="com.xunmeng.pinduoduo" />
-        <package android:name="com.vipshop.vip" />
+        <package android:name="com.achievo.vipshop" />
         <package android:name="com.meituan.waimai" />
         <package android:name="com.meituan" />
         <package android:name="com.sankuai.meituan" />
