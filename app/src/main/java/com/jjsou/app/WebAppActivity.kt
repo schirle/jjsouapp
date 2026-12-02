@@ -24,7 +24,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
-import com.journeyapps.barcodescanner.integration.IntentIntegrator
+import com.google.zxing.integration.android.IntentIntegrator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -69,7 +69,6 @@ class WebAppActivity : AppCompatActivity() {
                 .setDesiredBarcodeFormats(IntentIntegrator.QR_CODE)
                 .setPrompt("对准二维码即可扫描")
                 .setBeepEnabled(false)
-                .setOrientationRequested(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
                 .initiateScan()
         } catch (e: Exception) {
             android.util.Log.w("JJSouScan", "启动扫码失败 ${e.message}")
