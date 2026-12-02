@@ -371,6 +371,9 @@
   .wf-module .mt{font-size:12.5px;font-weight:800;color:#0F172A;line-height:1.35}
   .wf-module .md{font-size:10.5px;color:#64748B;margin-top:5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .wf-module:after{content:'›';position:absolute;right:12px;top:11px;color:#CBD5E1;font-size:16px}
+  .wf-module.locked{border-style:dashed}
+  .wf-module.locked:after{content:none}
+  .wf-module .wf-lock{position:absolute;right:10px;top:10px;z-index:2;background:rgba(15,23,42,.72);color:#fff;font-size:9px;padding:3px 7px;border-radius:8px}
   /* 优惠券搜索页 */
   .cpse-head{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;background:#fff;border-bottom:1px solid #F5F6F8;flex:none}
   .cpse-back{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;background:#F4F5F9}
@@ -1930,6 +1933,11 @@ on(document, 'click', function(e){
   }
   var yearsBox = hfPhone.querySelector('.dby-years'), catsBox = hfPhone.querySelector('.dby-cats');
   if (yearsBox) yearsBox.addEventListener('click', e => {
+    var ic = e.target.closest('.dby-cat.inline');
+    if (ic) {
+      hfPhone.querySelectorAll('.dby-cat').forEach(x => x.classList.remove('on')); ic.classList.add('on');
+      dbCat = ic.getAttribute('data-name') || ic.textContent.trim(); (window.renderDby || renderDby)(); return;
+    }
     var b = e.target.closest('.dby-y'); if (!b) return;
     hfPhone.querySelectorAll('.dby-y').forEach(x => x.classList.remove('on')); b.classList.add('on');
     dbYear = b.textContent.trim();
@@ -1939,7 +1947,7 @@ on(document, 'click', function(e){
   if (catsBox) catsBox.addEventListener('click', e => {
     var b = e.target.closest('.dby-cat'); if (!b) return;
     hfPhone.querySelectorAll('.dby-cat').forEach(x => x.classList.remove('on')); b.classList.add('on');
-    dbCat = b.textContent.trim(); (window.renderDby || renderDby)();
+    dbCat = b.getAttribute('data-name') || b.textContent.trim(); (window.renderDby || renderDby)();
   });
   on(hfPhone.querySelector('.his-top .back'), 'click', () => toast('返回首页', hfPhone));
 </script>
@@ -2336,6 +2344,7 @@ on(document, 'click', function(e){
     if (!c) return;
     var list = c.discoverContent || [];
     APP_DISCOVER = Array.isArray(list) ? list : [];
+    APP_DISCOVER.forEach(function(it,i){ it._uid = 'discover:' + i + ':' + (it.title || '') + ':' + (it.target || ''); });
     wfRenderModules();
   }
   /* 底部菜单：后台配置的名称/图标覆盖所有 tabbar 对应位置 */
@@ -3124,17 +3133,24 @@ on(document, 'click', function(e){
   }
   /* 分类按钮随年份切换：每个年份有自己的小分类及图标 */
   window.renderDbyCats = function(){
-    var cbox = hfPhone.querySelector('.dby-cats');
+    var cbox = hfPhone.querySelector('.dby-cats'), ybox = hfPhone.querySelector('.dby-years');
     if (!cbox) return;
     var yearObj = APP_DB[dbYear] || {};
     var names = Object.keys(yearObj);
-    if (!names.length) { cbox.innerHTML = ''; return; }
+    if (ybox) Array.prototype.forEach.call(ybox.querySelectorAll('.dby-cat.inline'), function(x){ x.remove(); });
+    if (!names.length) { cbox.innerHTML = ''; cbox.style.display = ''; return; }
     if (names.indexOf(dbCat) < 0) dbCat = names[0];
-    cbox.innerHTML = names.map(function(name){
+    var html = names.map(function(name){
       var ico = (yearObj[name] && yearObj[name].icon) || '';
       var mark = /^(https?:)?\/\//i.test(ico) ? '<img src="'+escHtml(ico)+'" alt="" onerror="this.style.display=\'none\'" />' : '<span class="ci">'+escHtml(String(name).slice(0,1))+'</span>';
-      return '<span class="dby-cat'+(name===dbCat?' on':'')+'">'+mark+escHtml(name)+'</span>';
+      return '<span class="dby-cat'+(name===dbCat?' on':'')+'" data-name="'+escHtml(name)+'">'+mark+escHtml(name)+'</span>';
     }).join('');
+    if (names.length <= 2 && ybox) {
+      cbox.style.display = 'none'; cbox.innerHTML = '';
+      ybox.insertAdjacentHTML('beforeend', html.replace(/class="dby-cat/g, 'class="dby-cat inline'));
+    } else {
+      cbox.style.display = ''; cbox.innerHTML = html;
+    }
   };
   window.renderDby = function(){
     var catObj = (APP_DB[dbYear] || {})[dbCat] || { items: [] };
@@ -3245,12 +3261,17 @@ on(document, 'click', function(e){
     }
     return { label: label, desc: '打开后返回 APP，再点「我已访问」解锁下载地址' };
   }
-  function csTaskOpen(key){
-    var u = APP_CRACK_UNLOCK || {};
-    if (!u.type) { toast('后台未配置解锁目标', csPhone); return; }
+  var UNLOCK_PREFIX = 'jjsou_unlock_v1_';
+  function unlockKey(id){ return String(id).indexOf('jjsou_') === 0 ? String(id) : UNLOCK_PREFIX + encodeURIComponent(String(id)); }
+  function unlockDone(id){ return csTaskFlagGet(unlockKey(id), ''); }
+  function unlockPending(id){ return csTaskFlagGet(unlockKey(id), '_pending'); }
+  function unlockConfirm(id){ var k = unlockKey(id); csTaskFlag(k, '', true); csTaskFlag(k, '_pending', false); }
+  function unlockStart(id, tipPhone, closeSheet){
+    var u = APP_CRACK_UNLOCK || {}, key = unlockKey(id), tip = tipPhone || csPhone;
+    if (!u.type) { toast('后台未配置解锁目标', tip); return false; }
+    function mark(){ csTaskFlag(key, '_pending', true); if (closeSheet && csSheet) csSheet.classList.remove('open'); }
     if (u.type === 'product') {
-      csTaskFlag(key, '_pending', true);
-      if (csSheet) csSheet.classList.remove('open');
+      mark();
       var plat = CPSE[u.plat] ? u.plat : '淘宝', price = parseFloat(u.price) || 0;
       var item = {
         plat: plat, id: u.id || '', title: u.title || '推荐商品', pic: u.pic || '', pics: u.pic ? [u.pic] : [],
@@ -3258,46 +3279,34 @@ on(document, 'click', function(e){
         couponUrl: u.url || '', url: u.url || ''
       };
       cpdShow(item);
-      toast('已打开商品页，返回后点「我已访问」', csPhone);
-      return;
+      toast('已打开商品页，返回后点「我已访问」', tip);
+      return true;
     }
     if (u.type === 'page') {
       var p = parseInt(u.page, 10) || 0, kw = u.kw || '';
       if (/^榜单:/.test(kw)) {
-        csTaskFlag(key, '_pending', true);
-        if (csSheet) csSheet.classList.remove('open');
-        openFilmPage(kw.slice(3));
-        toast('已打开榜单页，返回后点「我已访问」', csPhone);
-        return;
+        mark(); openFilmPage(kw.slice(3)); toast('已打开榜单页，返回后点「我已访问」', tip); return true;
       }
       if (p > 0 && p < phones.length) {
-        csTaskFlag(key, '_pending', true);
-        if (csSheet) csSheet.classList.remove('open');
-        if (p === 23 && kw) {
-          cpseKw = kw;
-          var inp = document.getElementById('cpseInput'); if (inp) inp.value = kw;
-          cpseRender();
-        }
+        mark();
+        if (p === 23 && kw) { cpseKw = kw; var inp = document.getElementById('cpseInput'); if (inp) inp.value = kw; cpseRender(); }
         openPage(p);
-        toast('已打开指定页面，返回后点「我已访问」', csPhone);
-        return;
+        toast('已打开指定页面，返回后点「我已访问」', tip);
+        return true;
       }
-      toast('后台页面编号无效', csPhone);
-      return;
+      toast('后台页面编号无效', tip); return false;
     }
-    if (!u.url) { toast('后台未配置解锁链接', csPhone); return; }
-    csTaskFlag(key, '_pending', true);
-    if (csSheet) csSheet.classList.remove('open');
+    if (!u.url) { toast('后台未配置解锁链接', tip); return false; }
+    mark();
     var openedInApp = false;
     if ((u.openMode || 'browser') === 'app') {
       openedInApp = !!nc('openInApp', [u.url], null);
-      if (openedInApp) toast('已在 APP 内打开访问页面，返回后点「我已访问」', csPhone);
+      if (openedInApp) toast('已在 APP 内打开访问页面，返回后点「我已访问」', tip);
     }
-    if (!openedInApp) {
-      nc('openUrl', [u.url], null);
-      toast('已打开访问页面，返回后点「我已访问」', csPhone);
-    }
+    if (!openedInApp) { nc('openUrl', [u.url], null); toast('已打开访问页面，返回后点「我已访问」', tip); }
+    return true;
   }
+  function csTaskOpen(key){ unlockStart(key, csPhone, true); }
   function csOpenSheet(x){
     if (!csSheet) return;
     var pic = document.getElementById('csPic'), picImg = document.getElementById('csPicImg');
@@ -3601,6 +3610,20 @@ on(document, 'click', function(e){
     return '';
   }
   function wfOpenModule(it){
+    if (it.lock) {
+      var id = it._uid || ('discover:' + (it.title || '') + ':' + (it.target || ''));
+      if (!unlockDone(id)) {
+        if (unlockPending(id)) {
+          unlockConfirm(id);
+          toast('已解锁，再点一次即可打开', wfPhone);
+          wfRenderModules();
+          return;
+        }
+        unlockStart(id, wfPhone, false);
+        wfRenderModules();
+        return;
+      }
+    }
     var t = it.type || 'link', target = it.target || '';
     if (t === 'soft') {
       if (!target) { toast('后台未配置网盘链接', wfPhone); return; }
@@ -3634,7 +3657,11 @@ on(document, 'click', function(e){
     box.innerHTML = APP_DISCOVER.map(function(it, i){
       var icon = it.icon || wfDefaultIcon(it.type);
       var src = /^https?:\/\//i.test(icon) ? icon : ('icons/' + String(icon).replace(/^icons\//, ''));
-      return '<div class="wf-module" data-i="' + i + '" data-type="' + escHtml(it.type || 'link') + '"><span class="mi"><img src="' + escHtml(src) + '" alt=""></span><div class="mt">' + escHtml(it.title || '未命名') + '</div><div class="md">' + escHtml(it.desc || '') + '</div></div>';
+      var id = it._uid || ('discover:' + i + ':' + (it.title || '') + ':' + (it.target || ''));
+      var done = unlockDone(id), pending = !done && unlockPending(id);
+      var badge = it.lock ? '<span class="wf-lock">' + (done ? '已解锁' : (pending ? '点此解锁' : '🔒 需解锁')) + '</span>' : '';
+      var desc = it.lock && !done ? (pending ? '已访问，再点一次解锁' : '点击前往解锁后查看') : (it.desc || '');
+      return '<div class="wf-module' + (it.lock && !done ? ' locked' : '') + '" data-i="' + i + '" data-type="' + escHtml(it.type || 'link') + '"><span class="mi"><img src="' + escHtml(src) + '" alt=""></span><div class="mt">' + escHtml(it.title || '未命名') + '</div><div class="md">' + escHtml(desc) + '</div>' + badge + '</div>';
     }).join('');
     box.querySelectorAll('.wf-module').forEach(function(el){
       el.onclick = function(){ var it = APP_DISCOVER[+el.dataset.i]; if (it) wfOpenModule(it); };
@@ -3813,13 +3840,30 @@ on(document, 'click', function(e){
   function cpsePick(){ for (var i = 0; i < arguments.length; i++){ var v = arguments[i]; if (v !== undefined && v !== null && v !== '') return v; } return ''; }
   function cpsePics(raw, main){
     var out = main ? [main] : [];
-    [raw.taobao_image, raw.jd_image, raw.pdd_image, raw.white_image, raw.itempic_list, raw.pics, raw.images].forEach(function(v){
-      if (!v) return;
-      if (Array.isArray(v)) v.forEach(function(x){ if (typeof x === 'string') out.push(x); else if (x && x.url) out.push(x.url); });
-      else String(v).split(',').forEach(function(u){ u = u.trim(); if (/^https?:/.test(u)) out.push(u); });
+    ['taobao_image','jd_image','pdd_image','white_image','itempic_list','pics','images','imageList','imgList','imgUrls','item_imgs','itemImages'].forEach(function(k){
+      var v = raw[k]; if (!v) return;
+      if (typeof v === 'string') {
+        var t = v.trim();
+        if ((t.charAt(0) === '[' && t.charAt(t.length-1) === ']') || (t.charAt(0) === '{' && t.charAt(t.length-1) === '}')) {
+          try { v = JSON.parse(t); } catch(e) {}
+        }
+      }
+      if (Array.isArray(v)) {
+        v.forEach(function(x){
+          if (typeof x === 'string') out.push(x);
+          else if (x && typeof x === 'object') out.push(x.url || x.img || x.image || x.pic || x.src || x.itempic || '');
+        });
+      } else if (typeof v === 'object') {
+        Object.keys(v).forEach(function(kk){ if (/^https?:/i.test(String(v[kk]))) out.push(v[kk]); });
+      } else {
+        String(v).split(/[,\s|]+/).forEach(function(u){ out.push(u); });
+      }
     });
     var seen = {}, res = [];
-    out.forEach(function(u){ u = String(u).replace(/^http:/,'https:'); if (!seen[u]) { seen[u] = 1; res.push(u); } });
+    out.forEach(function(u){
+      u = String(u || '').trim().replace(/^["'\[\]]+|["'\[\]]+$/g, '').replace(/^http:/,'https:');
+      if (/^https?:/i.test(u) && !seen[u]) { seen[u] = 1; res.push(u); }
+    });
     return res;
   }
   function cpseNormalize(raw, plat){
@@ -3965,12 +4009,35 @@ on(document, 'click', function(e){
       document.querySelectorAll('#cpseSorts span').forEach(function(x){ x.classList.toggle('on', x === t); });
       cpseRender();
     });
-    var cpseListBox = document.getElementById('cpseList');
-    if (cpseListBox) cpseListBox.addEventListener('scroll', function(){
-      if (!cpseNextMinId || cpseLoading || cpseLoadErr) return;
-      if (cpseListBox.scrollTop + cpseListBox.clientHeight >= cpseListBox.scrollHeight - 120) cpseLoad(cpseListBox, cpseNextMinId);
-    });
+    var cpseListBox = document.getElementById('cpseList'), cpseTouch = null, cpseSwiped = false;
+    if (cpseListBox) {
+      cpseListBox.addEventListener('scroll', function(){
+        if (!cpseNextMinId || cpseLoading || cpseLoadErr) return;
+        if (cpseListBox.scrollTop + cpseListBox.clientHeight >= cpseListBox.scrollHeight - 120) cpseLoad(cpseListBox, cpseNextMinId);
+      });
+      cpseListBox.addEventListener('touchstart', function(e){
+        if (e.touches.length !== 1) { cpseTouch = null; return; }
+        cpseTouch = { x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now() };
+      }, { passive:true });
+      cpseListBox.addEventListener('touchend', function(e){
+        if (!cpseTouch || !e.changedTouches.length) return;
+        var dx = e.changedTouches[0].clientX - cpseTouch.x;
+        var dy = e.changedTouches[0].clientY - cpseTouch.y;
+        var elapsed = Date.now() - cpseTouch.t;
+        cpseTouch = null;
+        if (elapsed > 900 || Math.abs(dx) < 55 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+        var plats = ['淘宝','京东','拼多多','唯品会'];
+        var idx = plats.indexOf(cpsePlat); if (idx < 0) return;
+        var next = idx + (dx < 0 ? 1 : -1);
+        if (next < 0 || next >= plats.length) return;
+        cpseSwiped = true; setTimeout(function(){ cpseSwiped = false; }, 400);
+        cpsePlat = plats[next];
+        document.querySelectorAll('#cpseTabs span').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-p') === cpsePlat); });
+        cpseRenderFilters(); cpseRender(); cpseListBox.scrollTop = 0;
+      }, { passive:true });
+    }
     stop(cpseListBox, 'click', function(e){
+      if (cpseSwiped) return;
       if (cpseLoadErr && e.target.closest('#cpseLoadBar')) { cpseLoad(cpseListBox, cpseNextMinId || 1); return; }
       var it = e.target.closest('.cpse-item'); if (!it) return;
       var item = cpseItems[+it.dataset.i]; if (!item) return;
@@ -5219,7 +5286,12 @@ on(document, 'click', function(e){
       endStroke(); ensure(); saveDraft();
       toast('正在保存图片...', phone);
       try {
-        if (!nc('saveImage', [cv.toDataURL('image/png')], function(ok){
+        var scale = Math.min(1, 1600 / Math.max(cv.width, cv.height));
+        var out = document.createElement('canvas');
+        out.width = Math.max(1, Math.round(cv.width * scale)); out.height = Math.max(1, Math.round(cv.height * scale));
+        var oc = out.getContext('2d'); oc.fillStyle = '#fff'; oc.fillRect(0, 0, out.width, out.height); oc.drawImage(cv, 0, 0, out.width, out.height);
+        var data = out.toDataURL('image/jpeg', 0.9);
+        if (!nc('saveImage', [data], function(ok){
           var good = ok === true || ok === 'true' || ok === 1 || ok === '1';
           toast(good ? '图片已保存到相册 Pictures/JJ搜' : '保存失败，请重试', phone);
         })) toast('当前环境不支持保存图片', phone);

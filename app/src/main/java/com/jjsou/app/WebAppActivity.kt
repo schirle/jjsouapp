@@ -38,6 +38,7 @@ class WebAppActivity : AppCompatActivity() {
 
     private lateinit var wv: WebView
     private var inAppWeb: WebView? = null
+    private var splashView: View? = null
     private var schemeUri: String? = null
     private lateinit var bridge: Bridge
     private var pendingSave: Pair<String, String>? = null
@@ -137,6 +138,56 @@ class WebAppActivity : AppCompatActivity() {
         wv.addJavascriptInterface(bridge, "Bridge")
         wv.loadUrl("file:///android_asset/app.html")
         bridge.preloadConfig()
+        showSplashFromCache()
+    }
+
+    private fun closeSplash() {
+        splashView?.let { v -> (v.parent as? ViewGroup)?.removeView(v) }
+        splashView = null
+    }
+
+    private fun showSplashFromCache() {
+        try {
+            val sp = try { JSONObject(cachedConfigJson).optJSONObject("splash") } catch (_: Exception) { null }
+            if (!(sp?.optBoolean("enable", true) ?: true)) return
+            val image = sp?.optString("image", "") ?: ""
+            val seconds = (sp?.optInt("seconds", 3) ?: 3).coerceIn(1, 10)
+            val root = window.decorView as ViewGroup
+            val box = FrameLayout(this).apply { setBackgroundColor(android.graphics.Color.WHITE) }
+            val iv = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
+            iv.setImageResource(R.mipmap.ic_launcher)
+            box.addView(iv, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            val sid = resources.getIdentifier("status_bar_height", "dimen", "android")
+            val statusH = if (sid > 0) resources.getDimensionPixelSize(sid) else 0
+            val skip = android.widget.TextView(this).apply {
+                text = "跳过"
+                setTextColor(android.graphics.Color.WHITE)
+                textSize = 13f
+                setBackgroundColor(android.graphics.Color.parseColor("#99000000"))
+                setPadding(18, 8, 18, 8)
+                gravity = android.view.Gravity.CENTER
+                setOnClickListener { closeSplash() }
+            }
+            box.addView(skip, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.TOP or android.view.Gravity.END
+            ).apply { setMargins(0, statusH + 24, 20, 0) })
+            root.addView(box, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            splashView = box
+            if (image.startsWith("http", ignoreCase = true)) {
+                lifecycleScope.launch(Dispatchers.IO) {
+                    try {
+                        val bmp = java.net.URL(image).openStream().use { android.graphics.BitmapFactory.decodeStream(it) }
+                        withContext(Dispatchers.Main) {
+                            if (splashView === box && bmp != null) iv.setImageBitmap(bmp)
+                        }
+                    } catch (_: Exception) {}
+                }
+            }
+            box.postDelayed({ closeSplash() }, seconds * 1000L)
+        } catch (_: Exception) {}
     }
 
     private fun openInAppWeb(url: String) {
@@ -174,7 +225,13 @@ class WebAppActivity : AppCompatActivity() {
             }
             web.webChromeClient = WebChromeClient()
             val root = window.decorView as ViewGroup
-            root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            val sid = resources.getIdentifier("status_bar_height", "dimen", "android")
+            val statusH = if (sid > 0) resources.getDimensionPixelSize(sid) else 0
+            val tabH = (56 * resources.displayMetrics.density).toInt()
+            val lp = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            ).apply { setMargins(0, statusH, 0, tabH) }
+            root.addView(web, lp)
             inAppWeb = web
             web.loadUrl(url)
         } catch (e: Exception) {
@@ -196,6 +253,7 @@ class WebAppActivity : AppCompatActivity() {
     }
 
     override fun onBackPressed() {
+        if (splashView != null) { closeSplash(); return }
         if (inAppWeb != null) { closeInAppWeb(); return }
         wv.evaluateJavascript("javascript:(function(){if(window.appBack){window.appBack();return true}return false})()") { r ->
             if (r != "true") super.onBackPressed()
@@ -214,6 +272,7 @@ class WebAppActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        closeSplash()
         closeInAppWeb()
         resetBrightness()
         super.onDestroy()
@@ -314,8 +373,13 @@ class WebAppActivity : AppCompatActivity() {
             val crackArr = org.json.JSONArray()
             c.crackUnlockList.forEach { crackArr.put(crackJson(it)) }
             put("crackUnlockList", crackArr)
+            put("splash", JSONObject()
+                .put("enable", c.splash.enable)
+                .put("image", c.splash.image)
+                .put("seconds", c.splash.seconds))
+            put("cleanKey", c.cleanKey)
             val discoverArr = org.json.JSONArray()
-            c.discoverContent.forEach { discoverArr.put(JSONObject().put("type", it.type).put("title", it.title).put("desc", it.desc).put("target", it.target).put("icon", it.icon).put("openMode", it.openMode)) }
+            c.discoverContent.forEach { discoverArr.put(JSONObject().put("type", it.type).put("title", it.title).put("desc", it.desc).put("target", it.target).put("icon", it.icon).put("openMode", it.openMode).put("lock", it.lock)) }
             put("discoverContent", discoverArr)
             val filmArr = org.json.JSONArray()
             c.filmPages.forEach { filmArr.put(JSONObject().put("slug", it.slug).put("title", it.title).put("desc", it.desc).put("toolDesc", it.toolDesc)) }
@@ -730,7 +794,10 @@ class WebAppActivity : AppCompatActivity() {
                         ok = true
                     }
                 } catch (e: Exception) { ok = false }
-                withContext(Dispatchers.Main) { call(cb, if (ok) "true" else "false") }
+                withContext(Dispatchers.Main) {
+                    call(cb, if (ok) "true" else "false")
+                    Toast.makeText(ctx, if (ok) "图片已保存到相册 Pictures/JJ搜" else "保存失败，请重试", Toast.LENGTH_SHORT).show()
+                }
             }
         }
 
@@ -738,7 +805,8 @@ class WebAppActivity : AppCompatActivity() {
         @JavascriptInterface
         fun autoClean(cb: String) {
             lifecycleScope.launch(Dispatchers.IO) {
-                val ok = Api.autoClean()
+                val key = try { JSONObject(cachedConfigJson).optString("cleanKey", "") } catch (_: Exception) { "" }
+                val ok = Api.autoClean(key)
                 withContext(Dispatchers.Main) { call(cb, if (ok) "true" else "false") }
             }
         }

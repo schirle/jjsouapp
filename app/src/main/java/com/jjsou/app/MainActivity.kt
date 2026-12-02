@@ -39,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     private val items = mutableListOf<ResourceItem>()
     private var transferEnabled = emptyList<String>()
     private var selectedDisk = "全部"
+    private var cleanKey = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,7 +76,6 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             transferEnabled = Api.transferStatus()
             adapter.notifyDataSetChanged()
-            Api.autoClean() // 启动兜底：触发服务端队列清理（含 APP 转存目录）
         }
     }
 
@@ -107,9 +107,11 @@ class MainActivity : AppCompatActivity() {
     private fun loadAppConfig() {
         lifecycleScope.launch {
             val cfg = Api.appConfig()
+            cleanKey = cfg.cleanKey
             tvGreeting.text = cfg.greeting
             tvSubtitle.text = cfg.subtitle
             renderHotCards(cfg.hotWords)
+            Api.autoClean(cleanKey) // 配置加载后触发清理（使用后台配置的 Key）
         }
     }
 

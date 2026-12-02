@@ -28,7 +28,8 @@ data class CrackUnlockConfig(
     val page: Int = 0,
     val kw: String = ""
 )
-data class DiscoverContent(val type: String = "", val title: String = "", val desc: String = "", val target: String = "", val icon: String = "", val openMode: String = "browser")
+data class DiscoverContent(val type: String = "", val title: String = "", val desc: String = "", val target: String = "", val icon: String = "", val openMode: String = "browser", val lock: Boolean = false)
+data class SplashConfig(val enable: Boolean = true, val image: String = "", val seconds: Int = 3)
 data class AppConfig(
     val greeting: String = "找资源，就用勾勾盘搜",
     val appName: String = "勾勾盘搜",
@@ -60,6 +61,8 @@ data class AppConfig(
     val crackUnlock: CrackUnlockConfig = CrackUnlockConfig(),
     val crackUnlockList: List<CrackUnlockConfig> = emptyList(),
     val discoverContent: List<DiscoverContent> = emptyList(),
+    val splash: SplashConfig = SplashConfig(),
+    val cleanKey: String = "",
     val filmPages: List<FilmPage> = emptyList(),
     val loaded: Boolean = true
 )
@@ -203,9 +206,41 @@ object Api {
         } catch (e: Exception) { null }
     }
 
+    /** 轻量本地检索：只取后台手动添加的资源，供直连上游时置顶合并 */
+    private suspend fun searchLocal(keyword: String, disk: String): List<ResourceItem> = withContext(Dispatchers.IO) {
+        try {
+            val body = JSONObject().apply { put("q", keyword); put("disk", disk); put("localOnly", 1) }
+            val text = post("search", body) ?: return@withContext emptyList()
+            val arr = JSONObject(text).optJSONArray("results") ?: return@withContext emptyList()
+            val list = mutableListOf<ResourceItem>()
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                list.add(ResourceItem(
+                    id = o.optString("id", ""), title = o.optString("title", ""),
+                    desc = o.optString("desc", ""), url = o.optString("url", ""),
+                    disk = o.optString("disk", ""), code = o.optString("code", ""),
+                    channel = o.optString("channel", ""), size = o.optString("size", ""),
+                    date = o.optString("date", ""), source = "local"
+                ))
+            }
+            list
+        } catch (e: Exception) { emptyList() }
+    }
+
     /** 搜索关键词：先直连上游（网页同款），失败再回退本站代理 */
     suspend fun search(keyword: String, disk: String = "全部", sort: String = "hot"): SearchResult = withContext(Dispatchers.IO) {
-        searchUpstream(keyword, disk)?.let { return@withContext it }
+        val up = searchUpstream(keyword, disk)
+        if (up != null) {
+            val local = searchLocal(keyword, disk)
+            if (local.isNotEmpty()) {
+                return@withContext SearchResult(
+                    results = local + up.results,
+                    total = local.size + up.results.size,
+                    source = up.source
+                )
+            }
+            return@withContext up
+        }
         val body = JSONObject().apply {
             put("q", keyword)
             put("cat", "全部")
@@ -372,10 +407,16 @@ object Api {
                     discoverContentList.add(DiscoverContent(
                         type = o.optString("type", ""), title = o.optString("title", ""),
                         desc = o.optString("desc", ""), target = o.optString("target", ""), icon = o.optString("icon", ""),
-                        openMode = o.optString("openMode", "browser")
+                        openMode = o.optString("openMode", "browser"), lock = o.optBoolean("lock", false)
                     ))
                 }
             }
+            val sp = j.optJSONObject("splash")
+            val splash = SplashConfig(
+                enable = sp?.optBoolean("enable", true) ?: true,
+                image = sp?.optString("image", "") ?: "",
+                seconds = (sp?.optInt("seconds", 3) ?: 3).coerceIn(1, 10)
+            )
             AppConfig(
                 greeting = j.optString("greeting", "想搜点什么？"),
                 appName = j.optString("appName", "勾勾盘搜"),
@@ -407,6 +448,8 @@ object Api {
                 crackUnlock = crackUnlock,
                 crackUnlockList = crackUnlockList,
                 discoverContent = discoverContentList,
+                splash = splash,
+                cleanKey = j.optString("cleanKey", ""),
                 filmPages = filmPages
             )
         } catch (e: Exception) {
@@ -449,10 +492,12 @@ object Api {
         }
     }
 
-    /** 触发服务端转存队列清理（APP 专用 key，与后台 key 独立；只走队列模式） */
-    suspend fun autoClean(): Boolean = withContext(Dispatchers.IO) {
+    /** 触发服务端转存队列清理（使用后台配置的 APP Key；未配置则不清理） */
+    suspend fun autoClean(key: String): Boolean = withContext(Dispatchers.IO) {
+        if (key.isBlank()) return@withContext false
         try {
-            val text = request("GET", "$API?action=transfer.cron&key=jjsou_app_clean_2026&all=1&skip=10")
+            val enc = java.net.URLEncoder.encode(key, "UTF-8")
+            val text = request("GET", "$API?action=transfer.cron&key=$enc&all=1&skip=10")
                 ?: return@withContext false
             JSONObject(text).optBoolean("ok", false)
         } catch (e: Exception) { false }
