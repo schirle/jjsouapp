@@ -30,7 +30,8 @@ data class CrackUnlockConfig(
 )
 data class DiscoverContent(val type: String = "", val title: String = "", val desc: String = "", val target: String = "", val icon: String = "", val openMode: String = "browser", val lock: Boolean = false)
 data class SplashConfig(val enable: Boolean = true, val image: String = "", val seconds: Int = 3)
-data class BannerItem(val title: String = "", val sub: String = "", val type: String = "link", val value: String = "")
+data class BannerItem(val title: String = "", val sub: String = "", val type: String = "link", val value: String = "", val bg: String = "", val img: String = "")
+data class DiscoverIcons(val novel: String = "", val drama: String = "", val life: Map<String, String> = emptyMap())
 data class AppConfig(
     val greeting: String = "找资源，就用勾勾盘搜",
     val appName: String = "勾勾盘搜",
@@ -67,6 +68,8 @@ data class AppConfig(
     val cleanKey: String = "",
     val filmPages: List<FilmPage> = emptyList(),
     val banners: List<BannerItem> = emptyList(),
+    val bannerBg: String = "",
+    val discoverIcons: DiscoverIcons = DiscoverIcons(),
     val loaded: Boolean = true
 )
 
@@ -371,9 +374,25 @@ object Api {
                 for (i in 0 until bannerArr.length()) {
                     val o = bannerArr.optJSONObject(i) ?: continue
                     val title = o.optString("title", "").trim()
-                    if (title.isNotEmpty()) banners.add(BannerItem(title, o.optString("sub", ""), o.optString("type", "link"), o.optString("value", "")))
+                    if (title.isNotEmpty()) banners.add(BannerItem(title, o.optString("sub", ""), o.optString("type", "link"), o.optString("value", ""), o.optString("bg", ""), o.optString("img", "")))
                 }
             }
+            val iconObj = j.optJSONObject("discoverIcons")
+            val lifeIconObj = iconObj?.optJSONObject("life")
+            val lifeIcons = mutableMapOf<String, String>()
+            if (lifeIconObj != null) {
+                val keys = lifeIconObj.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    val value = lifeIconObj.optString(key, "").trim()
+                    if (value.isNotEmpty()) lifeIcons[key] = value
+                }
+            }
+            val discoverIcons = DiscoverIcons(
+                novel = (iconObj?.optString("novel", "") ?: "").trim(),
+                drama = (iconObj?.optString("drama", "") ?: "").trim(),
+                life = lifeIcons
+            )
             val foodsArr = j.optJSONArray("eatFoods")
             val foods = mutableListOf<String>()
             if (foodsArr != null) {
@@ -482,7 +501,9 @@ object Api {
                 splash = splash,
                 cleanKey = j.optString("cleanKey", ""),
                 filmPages = filmPages,
-                banners = banners
+                banners = banners,
+                bannerBg = j.optString("bannerBg", ""),
+                discoverIcons = discoverIcons
             )
         } catch (e: Exception) {
             AppConfig(loaded = false)
