@@ -31,7 +31,7 @@ data class CrackUnlockConfig(
 data class DiscoverContent(val type: String = "", val title: String = "", val desc: String = "", val target: String = "", val icon: String = "", val openMode: String = "browser", val lock: Boolean = false)
 data class SplashConfig(val enable: Boolean = true, val image: String = "", val seconds: Int = 3)
 data class BannerItem(val title: String = "", val sub: String = "", val type: String = "link", val value: String = "", val img: String = "", val openMode: String = "browser")
-data class DiscoverIcons(val novel: String = "", val drama: String = "", val life: Map<String, String> = emptyMap())
+data class DiscoverIcons(val novel: String = "", val drama: String = "", val life: Map<String, String> = emptyMap(), val lifeOrder: List<String> = emptyList())
 data class AppConfig(
     val greeting: String = "找资源，就用勾勾盘搜",
     val appName: String = "勾勾盘搜",
@@ -68,6 +68,7 @@ data class AppConfig(
     val cleanKey: String = "",
     val filmPages: List<FilmPage> = emptyList(),
     val banners: List<BannerItem> = emptyList(),
+    val discoverLayout: String = "",
     val discoverTitle: String = "",
     val discoverSub: String = "",
     val discoverIcons: DiscoverIcons = DiscoverIcons(),
@@ -389,10 +390,19 @@ object Api {
                     if (value.isNotEmpty()) lifeIcons[key] = value
                 }
             }
+            val lifeOrderArr = iconObj?.optJSONArray("lifeOrder")
+            val lifeOrder = mutableListOf<String>()
+            if (lifeOrderArr != null) {
+                for (i in 0 until lifeOrderArr.length()) {
+                    val key = lifeOrderArr.optString(i, "").trim()
+                    if (key.isNotEmpty()) lifeOrder.add(key)
+                }
+            }
             val discoverIcons = DiscoverIcons(
                 novel = (iconObj?.optString("novel", "") ?: "").trim(),
                 drama = (iconObj?.optString("drama", "") ?: "").trim(),
-                life = lifeIcons
+                life = lifeIcons,
+                lifeOrder = lifeOrder
             )
             val foodsArr = j.optJSONArray("eatFoods")
             val foods = mutableListOf<String>()
@@ -503,6 +513,7 @@ object Api {
                 cleanKey = j.optString("cleanKey", ""),
                 filmPages = filmPages,
                 banners = banners,
+                discoverLayout = j.optJSONObject("discoverLayout")?.toString() ?: "",
                 discoverTitle = j.optString("discoverTitle", ""),
                 discoverSub = j.optString("discoverSub", ""),
                 discoverIcons = discoverIcons

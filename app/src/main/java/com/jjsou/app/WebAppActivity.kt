@@ -478,14 +478,18 @@ class WebAppActivity : AppCompatActivity() {
             val bannerArr = org.json.JSONArray()
             c.banners.forEach { b -> bannerArr.put(JSONObject().put("title", b.title).put("sub", b.sub).put("type", b.type).put("value", b.value).put("img", b.img).put("openMode", b.openMode)) }
             put("banners", bannerArr)
+            if (c.discoverLayout.isNotBlank()) put("discoverLayout", JSONObject(c.discoverLayout))
             put("discoverTitle", c.discoverTitle)
             put("discoverSub", c.discoverSub)
             val lifeIconObj = JSONObject()
             c.discoverIcons.life.forEach { (k, v) -> lifeIconObj.put(k, v) }
+            val lifeOrderArr = org.json.JSONArray()
+            c.discoverIcons.lifeOrder.forEach { lifeOrderArr.put(it) }
             put("discoverIcons", JSONObject()
                 .put("novel", c.discoverIcons.novel)
                 .put("drama", c.discoverIcons.drama)
-                .put("life", lifeIconObj))
+                .put("life", lifeIconObj)
+                .put("lifeOrder", lifeOrderArr))
             val filmArr = org.json.JSONArray()
             c.filmPages.forEach { filmArr.put(JSONObject().put("slug", it.slug).put("title", it.title).put("desc", it.desc).put("toolDesc", it.toolDesc)) }
             put("filmPages", filmArr)

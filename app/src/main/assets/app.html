@@ -361,7 +361,7 @@
   .wf-module:after{content:'›';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#CBD5E1;font-size:16px}
   .wf-module.locked{border-style:dashed}
   .wf-module.locked:after{content:none}
-  .wf-module .wf-lock{position:absolute;left:-8px;right:auto;top:50%;transform:translateY(-50%);z-index:3;background:#F59E0B;color:#fff;font-size:9px;font-weight:700;padding:3px 6px;border-radius:9px;white-space:nowrap;box-shadow:0 2px 6px rgba(245,158,11,.28)}
+  .wf-module .wf-lock{position:absolute;right:10px;left:auto;top:10px;transform:none;z-index:3;background:#F59E0B;color:#fff;font-size:9px;font-weight:700;padding:3px 6px;border-radius:9px;white-space:nowrap;box-shadow:0 2px 6px rgba(245,158,11,.28)}
   /* 优惠券搜索页 */
   .cpse-head{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;background:#fff;border-bottom:1px solid #F5F6F8;flex:none}
   .cpse-back{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;background:#F4F5F9}
@@ -456,25 +456,15 @@
   .wbr-hero{padding:56px 16px 22px;background:#fff;color:#1F2937;flex:none;border-bottom:1px solid #F0F2F6}
   .wbr-t{font-size:22px;font-weight:900;position:relative;z-index:1}
   .wbr-s{font-size:11.5px;color:#9AA3B2;margin-top:6px;position:relative;z-index:1}
-  .wbr-tabs{display:flex;gap:8px;margin-top:18px;position:relative;z-index:1}
-  .wbr-tabs span{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:12px;font-weight:700;padding:10px 4px;border-radius:12px;background:#F6F7FA;border:1px solid #EEF0F4;color:#64748B;cursor:pointer;transition:.2s}
-  .wbr-tabs span img{width:34px;height:34px;object-fit:contain;border-radius:8px;background:#fff;padding:1px}
-  .wbr-tabs span.on{background:#FFF3F0;color:#F4512F;border-color:#FFC4B5;box-shadow:0 3px 10px rgba(244,81,47,.10)}
   .wbr-body{flex:1;overflow-y:auto;background:#F5F7FB;padding:14px}
-  .wbr-list-head{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px}
-  .wbr-list-head b{font-size:15px;font-weight:800;color:#0F172A}
-  .wbr-list-head span{font-size:11px;color:#94A3B8}
-  .wbr-acts{display:flex;flex-direction:column;gap:10px;padding:0}
-  .wbr-act{background:#fff;border-radius:12px;overflow:hidden;border:1px solid #EEF1F6;cursor:pointer}
-  .wbr-act img{width:100%;display:block;object-fit:cover}
-  .wbr-nav,.wbr-dots{display:none}
-  .wbr-act-txt{padding:10px 12px}
-  .wbr-act-txt b{display:block;font-size:12.5px;color:#0F172A;font-weight:700;line-height:1.5}
-  .wbr-act-txt span{display:block;font-size:10.5px;color:#94A3B8;margin-top:4px}
-  .wbr-act-btns{display:flex;gap:8px;margin-top:9px}
-  .wbr-act-go{flex:1;display:flex;align-items:center;justify-content:center;margin-top:0;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(100deg,#FF8A5B,#F4512F);border-radius:8px;padding:8px 0;font-style:normal;cursor:pointer}
-  .wbr-act-go.wx{color:#07C160;background:#EAF8F0}
-  .wbr-empty{text-align:center;color:#94A3B8;font-size:12px;padding:40px 16px;line-height:1.7}
+  .wbr-picks{display:flex;flex-direction:column;gap:12px}
+  .wbr-pick{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #EEF1F6;border-radius:16px;padding:16px;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.04)}
+  .wbr-pick:active{transform:scale(.98)}
+  .wbr-pick>img{width:48px;height:48px;object-fit:contain;border-radius:12px;background:#F8F9FB;padding:4px;flex:none}
+  .wbr-pick-t{flex:1;min-width:0}
+  .wbr-pick-t b{display:block;font-size:15px;font-weight:800;color:#0F172A}
+  .wbr-pick-t span{display:block;font-size:11px;color:#94A3B8;margin-top:4px}
+  .wbr-pick-go{flex:none;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(100deg,#FF8A5B,#F4512F);border-radius:20px;padding:9px 16px}
   .wbr-guide{margin-top:16px;background:#fff;border-radius:16px;padding:16px;border:1px solid #EEF1F6}
   .wbr-guide-t{font-size:14px;font-weight:800;color:#0F172A;margin-bottom:12px}
   .wbr-guide-s{display:flex;align-items:center;gap:10px;font-size:12px;color:#475569;padding:7px 0}
@@ -1047,10 +1037,7 @@
   .cp-page .res-card.novel,.cp-page .res-card.drama{background:#fff;border-color:#EEF1F6}
   .cp-page .res-card:active{transform:scale(.98)}
   .cp-page .res-k{font-size:13px;font-weight:900;color:#0F172A}
-  .cp-page .res-bar{height:3px;border-radius:3px;background:#F1F5F9;margin:8px 0 6px;overflow:hidden}
-  .cp-page .res-bar i{display:block;height:100%;border-radius:3px;background:#22C55E}
-  .cp-page .drama .res-bar i{background:#EC4899}
-  .cp-page .res-sub{font-size:10px;color:#64748B}
+  .cp-page .res-sub{font-size:10px;color:#64748B;margin-top:6px}
   .cp-page .res-ico{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:22px;opacity:.9}
   .cp-page .res-ico img{width:30px;height:30px;object-fit:contain;display:block}
   /* 破解软件：游戏应用列表（参考「我的游戏」） */
@@ -1067,8 +1054,9 @@
   .cp-page .soft-card:nth-child(4) .soft-ico{background:linear-gradient(135deg,#FDA4AF,#F43F5E)}
   .cp-page .soft-card .ti{font-size:10px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
   .cp-page .soft-card .td{display:none}
-  .cp-page .soft-more .soft-ico{background:#fff;border:1px solid #E2E8F0;color:#94A3B8;font-size:20px;letter-spacing:2px;line-height:1;box-shadow:0 2px 6px rgba(15,23,42,.05)}
-  .cp-page .soft-more .ti{color:#64748B}
+  .cp-page .soft-more .soft-ico{background:#F1F5FF;border:0;display:grid;grid-template-columns:repeat(2,5px);grid-template-rows:repeat(2,5px);gap:4px;align-content:center;justify-content:center;box-shadow:none}
+  .cp-page .soft-more .soft-ico i{width:5px;height:5px;border-radius:50%;background:#4C6EF5}
+  .cp-page .soft-more .ti{color:#475569;font-weight:600}
   /* 生活娱乐：白卡容器 + 一行横滑彩色描边圆环图标 */
   .cp-page .life-wrap{background:#fff;border:1px solid #EEF1F6;border-radius:14px;padding:12px 10px}
   .cp-page .life-grid{display:flex;flex-direction:row;flex-wrap:nowrap;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
@@ -1278,32 +1266,37 @@ on(document, 'click', function(e){
       <div class="cp-hot-wrap scroll-hint"><i class="hint-l"></i><i class="hint-r"></i><div class="cp-hot" id="wfHot"></div></div>
     </div>
     <div class="wf-banner" id="wfBanner"><div class="wf-banner-track" id="wfBannerTrack"></div><div class="wf-banner-dots" id="wfBannerDots"></div></div>
-    <!-- 工具箱（原工具页整合至此） -->
-    <div class="tool-sec">
-      <div class="tool-sec-t"><span>资源搜索</span><small>发现你想找的内容</small></div>
-      <div class="tool-grid res-grid">
-        <div class="tool-card res-card novel" data-tool="4"><div class="res-k">小说库</div><div class="res-bar"><i style="width:62%"></i></div><div class="res-sub">搜小说 ›</div><span class="res-ico">📚</span></div>
-        <div class="tool-card res-card drama" data-tool="6"><div class="res-k">短剧库</div><div class="res-bar"><i style="width:38%"></i></div><div class="res-sub">搜短剧 ›</div><span class="res-ico">🎬</span></div>
-      </div>
-      <div class="tool-sec-t soft-t"><span>破解软件</span><small>实用软件 · 持续更新</small></div>
-      <div class="tool-grid soft-grid" id="wfSoftGrid"></div>
-    </div>
-    <div class="wf-sec-title" id="wfMoreTitle"><span>精选应用</span><small>软件 · 官网 · 推荐内容</small></div>
-    <div class="wf-modules" id="wfModules"></div>
-    <div class="tool-sec">
-      <div class="tool-sec-t"><span>生活娱乐</span><small>趣味 · 实用小工具</small></div>
-      <div class="life-wrap"><div class="tool-grid life-grid">
-        <div class="tool-card life-card" data-tool="14"><span class="life-ico">🔳</span><div class="ti">二维码</div></div>
-        <div class="tool-card life-card" data-tool="22"><span class="life-ico">🔗</span><div class="ti">短链生成</div></div>
-        <div class="tool-card life-card" data-tool="35"><span class="life-ico">🔮</span><div class="ti">今日运势</div></div>
-        <div class="tool-card life-card" data-tool="17"><span class="life-ico">🍽️</span><div class="ti">今天吃什么</div></div>
-        <div class="tool-card life-card" data-tool="18"><span class="life-ico">👨‍👩‍👧</span><div class="ti">亲戚计算</div></div>
-        <div class="tool-card life-card" data-tool="26"><span class="life-ico">🎨</span><div class="ti">画板</div></div>
-        <div class="tool-card life-card" data-tool="16"><span class="life-ico">📢</span><div class="ti">手持弹幕</div></div>
-        <div class="tool-card life-card" data-tool="25"><span class="life-ico">🕐</span><div class="ti">时间屏幕</div></div>
-        <div class="tool-card life-card" data-tool="24"><span class="life-ico">🪵</span><div class="ti">敲木鱼</div></div>
-        <div class="tool-card life-card" data-tool="27"><span class="life-ico">🖥️</span><div class="ti">坏点检测</div></div>
-      </div></div>
+    <div id="wfSections">
+      <section class="tool-sec wf-sec" data-sec="res">
+        <div class="tool-sec-t"><span class="sec-main">资源搜索</span><small class="sec-sub">发现你想找的内容</small></div>
+        <div class="tool-grid res-grid">
+          <div class="tool-card res-card novel" data-tool="4"><div class="res-k">小说库</div><div class="res-sub">搜小说 ›</div><span class="res-ico">📚</span></div>
+          <div class="tool-card res-card drama" data-tool="6"><div class="res-k">短剧库</div><div class="res-sub">搜短剧 ›</div><span class="res-ico">🎬</span></div>
+        </div>
+      </section>
+      <section class="tool-sec wf-sec" data-sec="soft">
+        <div class="tool-sec-t soft-t"><span class="sec-main">破解软件</span><small class="sec-sub">实用软件 · 持续更新</small></div>
+        <div class="tool-grid soft-grid" id="wfSoftGrid"></div>
+      </section>
+      <section class="wf-sec" data-sec="more">
+        <div class="wf-sec-title" id="wfMoreTitle"><span class="sec-main">精选应用</span><small class="sec-sub">好应用 · 一键直达</small></div>
+        <div class="wf-modules" id="wfModules"></div>
+      </section>
+      <section class="tool-sec wf-sec" data-sec="life">
+        <div class="tool-sec-t"><span class="sec-main">生活娱乐</span><small class="sec-sub">趣味 · 实用小工具</small></div>
+        <div class="life-wrap"><div class="tool-grid life-grid">
+          <div class="tool-card life-card" data-tool="14"><span class="life-ico">🔳</span><div class="ti">二维码</div></div>
+          <div class="tool-card life-card" data-tool="22"><span class="life-ico">🔗</span><div class="ti">短链生成</div></div>
+          <div class="tool-card life-card" data-tool="35"><span class="life-ico">🔮</span><div class="ti">今日运势</div></div>
+          <div class="tool-card life-card" data-tool="17"><span class="life-ico">🍽️</span><div class="ti">今天吃什么</div></div>
+          <div class="tool-card life-card" data-tool="18"><span class="life-ico">👨‍👩‍👧</span><div class="ti">亲戚计算</div></div>
+          <div class="tool-card life-card" data-tool="26"><span class="life-ico">🎨</span><div class="ti">画板</div></div>
+          <div class="tool-card life-card" data-tool="16"><span class="life-ico">📢</span><div class="ti">手持弹幕</div></div>
+          <div class="tool-card life-card" data-tool="25"><span class="life-ico">🕐</span><div class="ti">时间屏幕</div></div>
+          <div class="tool-card life-card" data-tool="24"><span class="life-ico">🪵</span><div class="ti">敲木鱼</div></div>
+          <div class="tool-card life-card" data-tool="27"><span class="life-ico">🖥️</span><div class="ti">坏点检测</div></div>
+        </div></div>
+      </section>
     </div>
     <div class="tool-sec" id="wfFilmToolSec" style="display:none">
       <div class="tool-sec-t"><span>榜单</span><small>热门榜单 · 一键搜索</small></div>
@@ -1798,17 +1791,15 @@ on(document, 'click', function(e){
   <div class="his-top top-flush"><div class="back"><img src="icons/back.svg" alt=""></div><h3>外卖红包领取</h3></div>
   <div class="wbr-hero">
     <div class="wbr-t">外卖红包</div>
-    <div class="wbr-s">每天可领 · 下单直接抵扣</div>
-    <div class="wbr-tabs" id="wbrTabs"><span class="on" data-p="美团外卖"><img src="icons/mtwm.png" alt="">美团外卖</span><span data-p="淘宝闪购"><img src="icons/tbsg.png" alt="">淘宝闪购</span></div>
+    <div class="wbr-s">点一下直接领 · 下单自动抵扣</div>
   </div>
   <div class="wbr-body">
-    <div class="wbr-list-head"><b>最新活动</b><span id="wbrActCount">正在加载…</span></div>
-    <div class="wbr-acts" id="wbrActs"></div>
+    <div class="wbr-picks" id="wbrPicks"></div>
     <div class="wbr-guide">
       <div class="wbr-guide-t">怎么领？</div>
-      <div class="wbr-guide-s"><span>1</span>选上面的外卖平台</div>
-      <div class="wbr-guide-s"><span>2</span>点活动图片打开对应APP</div>
-      <div class="wbr-guide-s"><span>3</span>在APP里领红包，下单自动抵扣</div>
+      <div class="wbr-guide-s"><span>1</span>点上面的平台一键领取</div>
+      <div class="wbr-guide-s"><span>2</span>在打开的 APP 里确认领红包</div>
+      <div class="wbr-guide-s"><span>3</span>下单自动抵扣</div>
     </div>
   </div>
   <div class="toast"></div><span class="tag">外卖红包领取</span>
@@ -2431,6 +2422,26 @@ on(document, 'click', function(e){
     if (t) t.textContent = (c && c.discoverTitle) || '福利中心';
     if (s) s.textContent = (c && c.discoverSub) || '搜优惠 · 领福利 · 找工具';
   }
+  function applyDiscoverLayout(c){
+    var lay = c && c.discoverLayout;
+    if (!lay || typeof lay !== 'object') return;
+    var wrap = document.getElementById('wfSections');
+    var order = Array.isArray(lay.order) ? lay.order : [];
+    if (wrap && order.length) {
+      order.forEach(function(k){
+        var sec = wrap.querySelector('.wf-sec[data-sec="' + String(k).replace(/"/g,'') + '"]');
+        if (sec) wrap.appendChild(sec);
+      });
+    }
+    var titles = lay.titles || {};
+    Array.prototype.forEach.call(document.querySelectorAll('#wfSections .wf-sec'), function(sec){
+      var t = titles[sec.getAttribute('data-sec')];
+      if (!t || typeof t !== 'object') return;
+      var main = sec.querySelector('.sec-main'), sub = sec.querySelector('.sec-sub');
+      if (main && t.t) main.textContent = t.t;
+      if (sub && typeof t.s === 'string') sub.textContent = t.s;
+    });
+  }
   function applyDiscoverConfig(c){
     var list = wfArr(c && c.discoverContent).filter(function(it){ return it && typeof it === 'object'; });
     APP_DISCOVER = list.map(function(it, i){
@@ -2462,6 +2473,19 @@ on(document, 'click', function(e){
     if (WF_DOM.novelIco) WF_DOM.novelIco.innerHTML = discoverIconHtml(d.novel || '📚');
     if (WF_DOM.dramaIco) WF_DOM.dramaIco.innerHTML = discoverIconHtml(d.drama || '🎬');
     var life = wfObj(d.life);
+    var order = Array.isArray(d.lifeOrder) ? d.lifeOrder : [];
+    var grid = WF_DOM.lifeCards.length ? WF_DOM.lifeCards[0].parentNode : null;
+    if (grid && order.length) {
+      var used = {};
+      order.forEach(function(k){
+        var el = grid.querySelector('.life-card[data-tool="' + String(k).replace(/"/g,'') + '"]');
+        if (el && !used[k]) { grid.appendChild(el); used[k] = 1; }
+      });
+      WF_DOM.lifeCards.forEach(function(el){
+        var k = el.getAttribute('data-tool');
+        if (!used[k]) grid.appendChild(el);
+      });
+    }
     WF_DOM.lifeCards.forEach(function(el){
       var key = el.getAttribute('data-tool');
       var v = life[key] || life['tool' + key] || '';
@@ -2807,7 +2831,7 @@ on(document, 'click', function(e){
   }
   function applyEatFoodsConfig(c){
     if (!c) return;
-    var foods = Array.isArray(c.eatFoods) ? c.eatFoods.slice() : [];
+    var foods = Array.isArray(c.eatFoods) ? c.eatFoods.map(eatClean).filter(function(x){ return !!x; }) : [];
     var remoteSig = eatHash(JSON.stringify(foods));
     var lastSig = null;
     try { lastSig = localStorage.getItem(EAT_REMOTE_SIG_KEY); } catch(e){}
@@ -2873,6 +2897,7 @@ on(document, 'click', function(e){
     applyCrackUnlock(c);
     applyDiscoverConfig(c);
     applyDiscoverHeader(c);
+    applyDiscoverLayout(c);
     applyBannerConfig(c);
     applyDiscoverIcons(c);
     var sloganEl = document.querySelector('.head .slogan');
@@ -3696,7 +3721,7 @@ on(document, 'click', function(e){
     var html = wfArr(list).slice(0, 4).map(function(x){
       return '<div class="tool-card soft-card" data-tool="28"><div class="soft-ico">' + wfSoftIcon(x) + '</div><div class="ti">' + escHtml(wfSoftTitle(x)) + '</div></div>';
     }).join('');
-    html += '<div class="tool-card soft-card soft-more" data-tool="28"><div class="soft-ico">•••</div><div class="ti">更多软件</div></div>';
+    html += '<div class="tool-card soft-card soft-more" data-tool="28"><div class="soft-ico"><i></i><i></i><i></i><i></i></div><div class="ti">更多软件</div></div>';
     box.innerHTML = html;
   }
   function wfLoadSoft(){
@@ -4632,24 +4657,26 @@ on(document, 'click', function(e){
   function wbrActCond(a){
     return String(a && (a.activity_name || a.activity_desc || a.activity_desc_private || '点击领取') || '点击领取');
   }
+  var WBR_PLATS = [
+    { name:'美团外卖', icon:'icons/mtwm.png' },
+    { name:'淘宝闪购', icon:'icons/tbsg.png' }
+  ];
+  var wbrBest = {};
   function wbrRender(){
-    var box = document.getElementById('wbrActs');
-    var cnt = document.getElementById('wbrActCount');
-    var acts = wbrActs[wbrPlat] || [];
-    if (cnt) cnt.textContent = acts.length ? ('共 ' + acts.length + ' 个活动') : '暂无活动';
-    if (!box) return;
-    if (!acts.length) {
-      box.innerHTML = '<div class="wbr-empty">暂时没拉到活动<br/>请检查网络或稍后再试</div>';
-      return;
-    }
-    box.innerHTML = acts.map(function(x, i){
-      var img = String(x.activity_image || '').replace(/^http:/,'https:');
-      var name = String(x.activity_name || '领取红包');
-      var desc = String(x.activity_desc || x.activity_desc_private || '');
-      return '<div class="wbr-act" data-i="' + i + '">' +
-        (img ? '<img src="' + img + '" alt="" loading="lazy">' : '') +
-        '<div class="wbr-act-txt"><b>' + name + '</b><span>' + desc + '</span><div class="wbr-act-btns">' +
-        '<i class="wbr-act-go" data-t="app">打开APP</i></div></div></div>';
+    var box = document.getElementById('wbrPicks'); if (!box) return;
+    box.innerHTML = WBR_PLATS.map(function(p){
+      var acts = wbrActs[p.name] || [], best = 0, bestVal = -1;
+      acts.forEach(function(a, i){
+        var m = String(a && (a.activity_desc || a.activity_desc_private || a.activity_name || '')).match(/\d+(?:\.\d+)?/);
+        var v = m ? parseFloat(m[0]) : 0;
+        if (v > bestVal) { bestVal = v; best = i; }
+      });
+      wbrBest[p.name] = acts.length ? best : -1;
+      var amt = acts.length ? wbrActAmount(acts[best]) : '¥红包';
+      return '<div class="wbr-pick" data-p="'+escHtml(p.name)+'">' +
+        '<img src="'+p.icon+'" alt="">' +
+        '<div class="wbr-pick-t"><b>'+escHtml(p.name)+'</b><span>最高 '+escHtml(amt)+' · 下单抵扣</span></div>' +
+        '<div class="wbr-pick-go">立即领取</div></div>';
     }).join('');
   }
   function wbrLoadActs(plat){
@@ -4657,12 +4684,6 @@ on(document, 'click', function(e){
   }
   if (wbrPhone) {
     stop(wbrPhone.querySelector('.his-top .back'), 'click', function(){ goBack(); });
-    stop(document.getElementById('wbrTabs'), 'click', function(e){
-      var t = e.target.closest('#wbrTabs span'); if (!t) return;
-      wbrPlat = t.dataset.p;
-      document.querySelectorAll('#wbrTabs span').forEach(function(x){ x.classList.toggle('on', x === t); });
-      wbrRender(); wbrLoadActs(wbrPlat);
-    });
     // mode: 'app' 打开APP（link_type=2 的 deeplink）/ 'wx' 打开微信小程序
     function wbrClaimAct(idx, mode){
       mode = mode || 'app';
@@ -4723,15 +4744,17 @@ on(document, 'click', function(e){
         toast('正在打开' + wbrPlat + ' APP', wbrPhone);
       }
     }
-    stop(document.getElementById('wbrActs'), 'click', function(e){
-      var card = e.target.closest('.wbr-act'); if (!card) return;
-      var btn = e.target.closest('.wbr-act-go');
-      var mode = btn ? (btn.dataset.t === 'wx' ? 'wx' : 'app') : 'app';
-      wbrClaimAct(Number(card.dataset.i) || 0, mode);
+    stop(document.getElementById('wbrPicks'), 'click', function(e){
+      var card = e.target.closest('.wbr-pick'); if (!card) return;
+      var plat = card.dataset.p; if (!WBR_API[plat]) return;
+      var idx = wbrBest[plat];
+      if (idx === undefined || idx < 0) { toast('暂无活动，稍后再试', wbrPhone); return; }
+      wbrPlat = plat;
+      wbrClaimAct(idx, 'app');
     });
   }
   wbrRender();
-  wbrLoadActs(wbrPlat);
+  WBR_PLATS.forEach(function(p){ wbrLoadActs(p.name); });
   (function(){
     var el = document.getElementById('cpTimer'); if (!el) return;
     var left = 1 * 3600 + 58 * 60 + 54;
@@ -5053,7 +5076,7 @@ on(document, 'click', function(e){
   function eatLoad(){
     try {
       var a = JSON.parse(localStorage.getItem(EAT_KEY) || '[]');
-      if (Array.isArray(a) && a.length) return a;
+      if (Array.isArray(a) && a.length) return a.map(eatClean).filter(function(x){ return !!x; });
     } catch(e){}
     var init = (EAT_CUSTOM && EAT_CUSTOM.length) ? EAT_CUSTOM.slice() : EAT_DEFAULT.slice();
     try { localStorage.setItem(EAT_KEY, JSON.stringify(init)); } catch(e){}
@@ -5072,7 +5095,10 @@ on(document, 'click', function(e){
   }
   // 清洗私用区图标字符（FONT AWESOME 码位）/emoji，避免 WebView 缺字体显示成 ◈ 菱形
   function eatClean(s){
-    return String(s || '').replace(/[\uE000-\uF8FF\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').trim();
+    return String(s || '')
+      .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202F\u2060-\u206F\uFEFF\uFFFD\uE000-\uF8FF\u2600-\u27BF\uFE0F]/g, '')
+      .replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '')
+      .trim();
   }
   function eatRender(){
     var box = document.getElementById('eatList'); if (!box) return;
