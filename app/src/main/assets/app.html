@@ -325,43 +325,57 @@
   .cp-hot{display:flex;gap:7px}
   .cp-hot-empty{font-size:10.5px;color:rgba(255,255,255,.75)}
   .wf-hot-item{display:inline-flex;align-items:center;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);color:#fff;font-size:10.5px;font-weight:600;padding:5px 11px;border-radius:16px;flex:none;cursor:pointer}
-  .wf-welfare{margin:0 14px 12px;background:#fff;border:1px solid #E8EDF5;border-radius:14px;padding:11px 12px;box-shadow:0 4px 14px rgba(15,23,42,.04)}
-  .wf-wl + .wf-wl{margin-top:9px;padding-top:9px;border-top:1px solid #F1F5F9}
+  /* 发现页轮播 */
+  .wf-banner{margin:8px 14px 0;border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(135deg,#FFE9D6,#FFD0C0)}
+  .wf-banner-track{display:flex;transition:transform .35s ease}
+  .wf-banner-item{flex:0 0 100%;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;cursor:pointer;background:linear-gradient(135deg,#FFE9D6,#FFD0C0)}
+  .wf-banner-item:nth-child(3n+2){background:linear-gradient(135deg,#E6E9FF,#D6DCFF)}
+  .wf-banner-item:nth-child(3n+3){background:linear-gradient(135deg,#DDF6E8,#CDEFD9)}
+  .wf-banner-tt{flex:1;min-width:0}
+  .wf-banner-tt b{display:block;font-size:15px;font-weight:900;color:#B91C1C;line-height:1.2}
+  .wf-banner-tt span{display:block;font-size:10px;color:#9A3412;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wf-banner-item:nth-child(3n+2) .wf-banner-tt b{color:#3730A3}
+  .wf-banner-item:nth-child(3n+2) .wf-banner-tt span{color:#4338CA}
+  .wf-banner-item:nth-child(3n+3) .wf-banner-tt b{color:#166534}
+  .wf-banner-item:nth-child(3n+3) .wf-banner-tt span{color:#15803D}
+  .wf-banner-go{flex:none;background:#F4512F;color:#fff;font-size:10.5px;font-weight:800;padding:7px 12px;border-radius:14px}
+  .wf-banner-dots{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:4px}
+  .wf-banner-dots i{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.7)}
+  .wf-banner-dots i.on{width:12px;background:#fff}
+  .wf-welfare{margin:0 14px 8px;background:#fff;border:1px solid #EEF1F6;border-radius:12px;padding:9px 12px}
+  .wf-wl + .wf-wl{margin-top:7px;padding-top:7px;border-top:1px solid #F5F7FA}
   .wf-wl-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .wf-wl-h b{font-size:12.5px;color:#0F172A}
-  .wf-wl-h small{font-size:9.5px;color:#94A3B8}
-  .cp-coupons{display:flex;gap:6px;margin-top:7px}
-  .cp-coupon{flex:1;min-width:0;background:#FFF7F4;border:1px solid #FFE0D6;border-radius:8px;padding:7px 3px;text-align:center;cursor:pointer}
+  .wf-wl-h b{font-size:12px;color:#0F172A}
+  .wf-wl-h small{font-size:9px;color:#94A3B8}
+  .cp-coupons{display:flex;gap:5px;margin-top:5px}
+  .cp-coupon{flex:1;min-width:0;background:#FFF7F4;border:1px solid #FFE0D6;border-radius:6px;padding:4px 2px;text-align:center;cursor:pointer}
   .cp-coupon.mid{background:#FFF7F4;border-color:#FFE0D6}
-  .cp-coupon b{display:block;font-size:14px;font-weight:900;color:#F4512F;line-height:1.1}
+  .cp-coupon b{display:inline;font-size:12px;font-weight:900;color:#F4512F;line-height:1}
   .cp-coupon.mid b{color:#F4512F}
-  .cp-coupon span{display:block;font-size:8.5px;color:#94A3B8;margin-top:2px}
+  .cp-coupon span{display:inline;font-size:8px;color:#94A3B8;margin-left:3px}
   .cp-coupon:after{content:none}
-  .cp-secs{display:flex;gap:6px;margin-top:7px}
-  .cp-sec{flex:1;min-width:0;background:#F8FAFC;border:1px solid #E8EDF5;border-radius:8px;padding:7px 3px;text-align:center;cursor:pointer}
-  .cp-sec b{display:block;font-size:13px;font-weight:900;color:#F4512F}
-  .cp-sec span{display:block;font-size:8.5px;color:#94A3B8;margin-top:2px}
+  .cp-secs{display:flex;gap:5px;margin-top:5px}
+  .cp-sec{flex:1;min-width:0;background:#F8FAFC;border:1px solid #EEF1F6;border-radius:6px;padding:4px 2px;text-align:center;cursor:pointer}
+  .cp-sec b{display:inline;font-size:11.5px;font-weight:900;color:#F4512F}
+  .cp-sec span{display:inline;font-size:8px;color:#94A3B8;margin-left:3px}
   .cp-sec i{display:none}
-  .wf-morebtn{margin-top:9px;text-align:center;background:#F5F7FB;color:#4F46E5;font-size:10.5px;font-weight:800;padding:8px;border-radius:8px;cursor:pointer}
+  .wf-morebtn{margin-top:7px;text-align:center;background:#F8FAFC;color:#4F46E5;font-size:10px;font-weight:800;padding:6px;border-radius:7px;cursor:pointer}
   .cp-timer{display:none}
   .wf-sec-title{display:flex;align-items:center;justify-content:space-between;margin:6px 16px 10px}
   .wf-sec-title span{font-size:14px;font-weight:900;color:#0F172A}
   .wf-sec-title small{font-size:10px;color:#94A3B8}
-  .wf-modules{display:grid;grid-template-columns:1fr;gap:10px;margin:0 14px 6px}
-  .wf-module{position:relative;overflow:hidden;min-height:112px;padding:14px;border-radius:16px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 6px 18px rgba(30,64,175,.06);cursor:pointer;transition:transform .15s}
-  .wf-module:active{transform:scale(.98)}
-  .wf-module[data-type="soft"]{background:linear-gradient(135deg,#EEF2FF,#DBEAFE);border-color:#C7D2FE}
-  .wf-module[data-type="link"]{background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border-color:#BBF7D0}
-  .wf-module[data-type="page"]{background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border-color:#FED7AA}
-  .wf-module[data-type="search"]{background:linear-gradient(135deg,#FDF2F8,#FCE7F3);border-color:#FBCFE8}
-  .wf-module .mi{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.82);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .wf-modules{display:flex;flex-direction:column;gap:8px;margin:0 14px 6px}
+  .wf-module{position:relative;overflow:hidden;display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:#fff;border:1px solid #EEF1F6;cursor:pointer;transition:transform .15s}
+  .wf-module:active{transform:scale(.99)}
+  .wf-module[data-type="soft"],.wf-module[data-type="link"],.wf-module[data-type="page"],.wf-module[data-type="search"]{background:#fff;border-color:#EEF1F6}
+  .wf-module .mi{grid-row:1 / 3;width:34px;height:34px;border-radius:9px;background:#F5F7FB;display:flex;align-items:center;justify-content:center}
   .wf-module .mi img{width:22px;height:22px;object-fit:contain}
-  .wf-module .mt{font-size:12.5px;font-weight:800;color:#0F172A;line-height:1.35}
-  .wf-module .md{font-size:10.5px;color:#64748B;margin-top:5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .wf-module:after{content:'›';position:absolute;right:12px;top:11px;color:#CBD5E1;font-size:16px}
+  .wf-module .mt{font-size:12.5px;font-weight:800;color:#0F172A;line-height:1.3;align-self:end}
+  .wf-module .md{font-size:10.5px;color:#94A3B8;margin-top:2px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:start}
+  .wf-module:after{content:'›';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#CBD5E1;font-size:16px}
   .wf-module.locked{border-style:dashed}
   .wf-module.locked:after{content:none}
-  .wf-module .wf-lock{position:absolute;right:10px;top:10px;z-index:2;background:rgba(15,23,42,.72);color:#fff;font-size:9px;padding:3px 7px;border-radius:8px}
+  .wf-module .wf-lock{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:2;background:rgba(15,23,42,.72);color:#fff;font-size:9px;padding:3px 7px;border-radius:8px}
   /* 优惠券搜索页 */
   .cpse-head{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;background:#fff;border-bottom:1px solid #F5F6F8;flex:none}
   .cpse-back{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;background:#F4F5F9}
@@ -1032,6 +1046,53 @@
   .tool-sec .tool-grid{margin-top:0}
   .tool-sec .tool-card{position:relative;padding-right:28px}
   .tool-sec .tool-card::after{content:'›';position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#CBD5E1;font-size:17px}
+  /* 发现页内的工具区：与"更多福利"一致的紧凑横排样式 */
+  .cp-page .tool-sec{margin:12px 14px 0}
+  .cp-page .tool-sec:first-of-type{margin-top:12px}
+  .cp-page .tool-sec-t{font-size:13px;margin-bottom:8px}
+  .cp-page .tool-grid{display:flex;flex-direction:column;gap:8px;margin-top:0}
+  .cp-page .tool-card{min-height:0;padding:9px 30px 9px 12px;border-radius:10px;border-color:#EEF1F6;box-shadow:none}
+  .cp-page .tool-card .ti{font-size:12.5px;line-height:1.3}
+  .cp-page .tool-card .td{font-size:10.5px;color:#94A3B8;margin-top:2px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cp-page .tool-sec .tool-card{padding-right:30px}
+  .cp-page .tool-sec .tool-card::after{right:11px;font-size:15px}
+  .cp-page .tool-sec .tool-card::after{content:none}
+  /* 资源搜索：两个并排特色卡片（小说库/短剧库） */
+  .cp-page .res-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+  .cp-page .res-card{min-height:88px!important;padding:12px!important;border-radius:12px!important;position:relative;overflow:hidden}
+  .cp-page .res-card.novel{background:linear-gradient(135deg,#F0FDF4,#DCFCE7)!important;border-color:#BBF7D0!important}
+  .cp-page .res-card.drama{background:linear-gradient(135deg,#FDF2F8,#FCE7F3)!important;border-color:#FBCFE8!important}
+  .cp-page .res-k{font-size:14px;font-weight:900;color:#0F172A}
+  .cp-page .res-bar{height:4px;border-radius:3px;background:rgba(255,255,255,.8);margin:12px 40px 8px 0;overflow:hidden}
+  .cp-page .res-bar i{display:block;height:100%;border-radius:3px;background:#22C55E}
+  .cp-page .drama .res-bar i{background:#EC4899}
+  .cp-page .res-sub{font-size:10.5px;color:#64748B}
+  .cp-page .res-ico{position:absolute;right:10px;top:10px;font-size:24px;opacity:.9}
+  /* 破解软件：游戏应用列表（参考「我的游戏」） */
+  .cp-page .soft-t{margin-top:16px;justify-content:space-between}
+  .cp-page .soft-t small{font-size:10px;color:#94A3B8;font-weight:500}
+  .cp-page .soft-grid{display:flex!important;flex-direction:row!important;gap:6px;background:#F7F8FA;border-radius:14px;padding:13px 10px;margin-top:0!important}
+  .cp-page .soft-card{flex:1;min-width:0;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;border-radius:0!important;text-align:center;box-shadow:none!important}
+  .cp-page .soft-ico{width:100%;aspect-ratio:1/1;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.08)}
+  .cp-page .soft-card:nth-child(1) .soft-ico{background:linear-gradient(135deg,#FFE27A,#FF9E5E)}
+  .cp-page .soft-card:nth-child(2) .soft-ico{background:linear-gradient(135deg,#FBCFE8,#F472B6)}
+  .cp-page .soft-card:nth-child(3) .soft-ico{background:linear-gradient(135deg,#A5D8FF,#4F8EF7)}
+  .cp-page .soft-card:nth-child(4) .soft-ico{background:linear-gradient(135deg,#FDA4AF,#F43F5E)}
+  .cp-page .soft-card .ti{font-size:10px!important;color:#334155!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+  .cp-page .soft-card .td{display:none}
+  .cp-page .soft-more .soft-ico{background:#EDF0F5;color:#94A3B8;font-size:30px;font-weight:300;box-shadow:none}
+  .cp-page .soft-more .ti{color:#94A3B8!important;white-space:normal!important;font-size:9.5px!important;line-height:1.4!important}
+  /* 生活娱乐：白卡容器 + 一行横滑彩色描边圆环图标 */
+  .cp-page .life-wrap{background:#fff;border:1px solid #EEF1F6;border-radius:14px;padding:12px 10px}
+  .cp-page .life-grid{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .cp-page .life-grid::-webkit-scrollbar{display:none}
+  .cp-page .life-card{width:50px!important;flex:0 0 50px!important;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;border-radius:0!important;text-align:center;box-shadow:none!important}
+  .cp-page .life-ico{width:46px;height:46px;border-radius:50%;background:#fff;border:2.5px solid #F43F5E;display:flex;align-items:center;justify-content:center;font-size:21px;margin:0 auto 6px}
+  .cp-page .life-card:nth-child(5n+2) .life-ico{border-color:#22C55E}
+  .cp-page .life-card:nth-child(5n+3) .life-ico{border-color:#F59E0B}
+  .cp-page .life-card:nth-child(5n+4) .life-ico{border-color:#EC4899}
+  .cp-page .life-card:nth-child(5n+5) .life-ico{border-color:#8B5CF6}
+  .cp-page .life-card .ti{font-size:10px!important;color:#334155!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .form-card{margin-top:16px;border:1px solid #EEF2F6;border-radius:14px;background:#fff;padding:14px;box-shadow:0 2px 10px rgba(15,23,42,.03)}
   .form-card input,.form-card textarea{width:100%;border:1px solid #E2E8F0;border-radius:10px;padding:11px 12px;font-size:12.5px;font-family:inherit;color:#0F172A;outline:0;margin-bottom:10px;background:#fff}
   .form-card textarea{min-height:130px;resize:none;line-height:1.6}
@@ -1093,7 +1154,7 @@ on(document, 'click', function(e){
     </div>
   </div>
   <div class="tabbar">
-    <div class="tab on" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab" data-go="tool"><img src="icons/gongju.svg" alt=""><span>工具</span></div><div class="tab" data-go="more"><img src="icons/shezhi.svg" alt=""><span>设置</span></div>
+    <div class="tab on" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab" data-go="more"><img src="icons/shezhi.svg" alt=""><span>设置</span></div>
   </div>
   <div class="toast"></div>
   <span class="tag">首页</span>
@@ -1148,7 +1209,7 @@ on(document, 'click', function(e){
   </div>
   <div class="ver" id="mineVer">版本 1.0</div>
   <div class="tabbar">
-    <div class="tab" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab" data-go="tool"><img src="icons/gongju.svg" alt=""><span>工具</span></div><div class="tab on" data-go="more"><img src="icons/shezhi.svg" alt=""><span>设置</span></div>
+    <div class="tab" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab on" data-go="more"><img src="icons/shezhi.svg" alt=""><span>设置</span></div>
   </div>
   <div class="toast"></div>
   <span class="tag">我的</span>
@@ -1231,23 +1292,56 @@ on(document, 'click', function(e){
       </div>
       <div class="cp-hot-wrap scroll-hint"><i class="hint-l"></i><i class="hint-r"></i><div class="cp-hot" id="wfHot"></div></div>
     </div>
-    <div class="wf-sec-title"><span>每日福利</span><small>点一下复制口令，去对应APP使用</small></div>
+    <!-- 发现页轮播（后台配置 app_banner） -->
+    <div class="wf-banner" id="wfBanner" style="display:none"><div class="wf-banner-track" id="wfBannerTrack"></div><div class="wf-banner-dots" id="wfBannerDots"></div></div>
+    <div class="wf-sec-title"><span>每日福利</span><small>点一下复制口令，去外卖APP使用</small></div>
     <div class="wf-welfare">
       <div class="wf-wl">
         <div class="wf-wl-h"><b>外卖红包</b><small>点券复制，打开外卖APP搜「红包」领取</small></div>
         <div class="cp-coupons" id="wfBenefits"></div>
       </div>
-      <div class="wf-wl">
-        <div class="wf-wl-h"><b>优惠好券</b><small>点券复制口令</small></div>
-        <div class="cp-secs" id="cpSecs"></div>
-      </div>
       <div class="wf-morebtn" id="wfAdBtn">打开外卖APP领更多红包 ›</div>
     </div>
     <div class="wf-sec-title" id="wfMoreTitle"><span>更多福利</span><small>软件下载 · 官网 · 任意内容</small></div>
     <div class="wf-modules" id="wfModules"></div>
+    <!-- 工具箱（原工具页整合至此） -->
+    <div class="tool-sec">
+      <div class="tool-sec-t">资源搜索 <small>发现你想找的内容</small></div>
+      <div class="tool-grid res-grid">
+        <div class="tool-card res-card novel" data-tool="4"><div class="res-k">小说库</div><div class="res-bar"><i style="width:62%"></i></div><div class="res-sub">搜小说 ›</div><span class="res-ico">📚</span></div>
+        <div class="tool-card res-card drama" data-tool="6"><div class="res-k">短剧库</div><div class="res-bar"><i style="width:38%"></i></div><div class="res-sub">搜短剧 ›</div><span class="res-ico">🎬</span></div>
+      </div>
+      <div class="tool-sec-t soft-t"><span>破解软件</span><small>玩个儿毛线，解压又上头！ ›</small></div>
+      <div class="tool-grid soft-grid">
+        <div class="tool-card soft-card" data-tool="28"><div class="soft-ico">🐤</div><div class="ti">我碰碰车</div></div>
+        <div class="tool-card soft-card" data-tool="28"><div class="soft-ico">🎯</div><div class="ti">跳一跳大师</div></div>
+        <div class="tool-card soft-card" data-tool="28"><div class="soft-ico">🧩</div><div class="ti">双人大搭档</div></div>
+        <div class="tool-card soft-card" data-tool="28"><div class="soft-ico">🚗</div><div class="ti">疯狂拼图</div></div>
+        <div class="tool-card soft-card soft-more" data-tool="28"><div class="soft-ico">›</div><div class="ti">更多<br/>应用</div></div>
+      </div>
+    </div>
+    <div class="tool-sec">
+      <div class="tool-sec-t">生活娱乐 <small>趣味 · 实用小工具</small></div>
+      <div class="life-wrap"><div class="tool-grid life-grid">
+        <div class="tool-card life-card" data-tool="14"><span class="life-ico">🔳</span><div class="ti">二维码</div></div>
+        <div class="tool-card life-card" data-tool="22"><span class="life-ico">🔗</span><div class="ti">短链生成</div></div>
+        <div class="tool-card life-card" data-tool="35"><span class="life-ico">🔮</span><div class="ti">今日运势</div></div>
+        <div class="tool-card life-card" data-tool="17"><span class="life-ico">🍽️</span><div class="ti">今天吃什么</div></div>
+        <div class="tool-card life-card" data-tool="18"><span class="life-ico">👨‍👩‍👧</span><div class="ti">亲戚计算</div></div>
+        <div class="tool-card life-card" data-tool="26"><span class="life-ico">🎨</span><div class="ti">画板</div></div>
+        <div class="tool-card life-card" data-tool="16"><span class="life-ico">📢</span><div class="ti">手持弹幕</div></div>
+        <div class="tool-card life-card" data-tool="25"><span class="life-ico">🕐</span><div class="ti">时间屏幕</div></div>
+        <div class="tool-card life-card" data-tool="24"><span class="life-ico">🪵</span><div class="ti">敲木鱼</div></div>
+        <div class="tool-card life-card" data-tool="27"><span class="life-ico">🖥️</span><div class="ti">坏点检测</div></div>
+      </div></div>
+    </div>
+    <div class="tool-sec" id="wfFilmToolSec" style="display:none">
+      <div class="tool-sec-t">榜单 <small>热门榜单 · 一键搜索</small></div>
+      <div class="tool-grid" id="wfFilmToolGrid"></div>
+    </div>
   </div>
   <div class="tabbar">
-    <div class="tab" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab on" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab" data-go="tool"><img src="icons/gongju.svg" alt=""><span>工具</span></div><div class="tab" data-go="more"><img src="icons/shezhi.svg" alt=""><span>设置</span></div>
+    <div class="tab" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab on" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab" data-go="more"><img src="icons/shezhi.svg" alt=""><span>设置</span></div>
   </div>
   <div class="toast"></div>
   <span class="tag">综合福利</span>
@@ -1323,7 +1417,7 @@ on(document, 'click', function(e){
     </div>
   </div></div>
   <div class="tabbar">
-    <div class="tab" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab on" data-go="tool"><img src="icons/gongju.svg" alt=""><span>工具</span></div><div class="tab" data-go="more"><img src="icons/shezhi.svg" alt=""><span>设置</span></div>
+    <div class="tab" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab" data-go="more"><img src="icons/shezhi.svg" alt=""><span>设置</span></div>
   </div>
   <div class="toast"></div>
   <span class="tag">工具箱</span>
@@ -2346,6 +2440,34 @@ on(document, 'click', function(e){
     APP_DISCOVER.forEach(function(it,i){ it._uid = 'discover:' + i + ':' + (it.title || '') + ':' + (it.target || ''); });
     wfRenderModules();
   }
+  /* 发现页轮播：后台 app_banner 配置，自动轮播 + 点击跳转 */
+  var BANNER_TIMER = null;
+  function applyBannerConfig(c){
+    var box = document.getElementById('wfBanner'), track = document.getElementById('wfBannerTrack'), dots = document.getElementById('wfBannerDots');
+    if (!box || !track || !dots) return;
+    var list = (c && Array.isArray(c.banners)) ? c.banners : [];
+    if (!list.length) { box.style.display = 'none'; if (BANNER_TIMER) clearInterval(BANNER_TIMER); return; }
+    box.style.display = '';
+    track.innerHTML = list.map(function(b){
+      return '<div class="wf-banner-item" data-type="' + escHtml(b.type || 'link') + '" data-value="' + escHtml(b.value || '') + '"><div class="wf-banner-tt"><b>' + escHtml(b.title || '') + '</b><span>' + escHtml(b.sub || '') + '</span></div><span class="wf-banner-go">去查看 ›</span></div>';
+    }).join('');
+    dots.innerHTML = list.map(function(_, i){ return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('');
+    var idx = 0, total = list.length;
+    function show(i){
+      idx = (i + total) % total;
+      track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+      Array.prototype.forEach.call(dots.children, function(d, j){ d.classList.toggle('on', j === idx); });
+    }
+    if (BANNER_TIMER) clearInterval(BANNER_TIMER);
+    if (total > 1) BANNER_TIMER = setInterval(function(){ show(idx + 1); }, 3500);
+    track.onclick = function(e){
+      var it = e.target.closest('.wf-banner-item'); if (!it) return;
+      var type = it.dataset.type, val = it.dataset.value;
+      if (type === 'page') openPage(parseInt(val, 10) || 0);
+      else if (type === 'search') { currentKw = val; doSearch(val); }
+      else if (val) nc('openUrl', [val], null);
+    };
+  }
   /* 底部菜单：后台配置的名称/图标覆盖所有 tabbar 对应位置 */
   function applyTabConfig(tabs){
     if (!tabs || !tabs.length) return;
@@ -2695,6 +2817,7 @@ on(document, 'click', function(e){
     c = c || {};
     applyCrackUnlock(c);
     applyDiscoverConfig(c);
+    applyBannerConfig(c);
     var sloganEl = document.querySelector('.head .slogan');
     if (sloganEl) { sloganEl.classList.remove('sk'); sloganEl.textContent = c.slogan || HOME_DEFAULT_SLOGAN; }
     var hp = document.querySelector('.composer .ph');
@@ -3275,18 +3398,23 @@ on(document, 'click', function(e){
     window.renderDby();
   }
 
-  /* APP 工具页：按后台配置动态生成榜单入口 */
+  /* 按后台配置动态生成榜单入口（发现页 + 原工具页） */
   function renderFilmTools(pages){
-    var sec = document.getElementById('filmToolSec'), grid = document.getElementById('filmToolGrid');
-    if (!sec || !grid) return;
-    if (!Array.isArray(pages) || !pages.length) { sec.style.display = 'none'; return; }
-    sec.style.display = '';
-    grid.innerHTML = pages.map(function(p){
-      var slug = String(p.slug || '').replace(/"/g, '&quot;');
-      var title = escHtml(p.title || p.slug || '榜单');
-      var desc = escHtml(p.toolDesc || p.desc || '查看榜单');
-      return '<div class="tool-card" data-film-slug="'+slug+'"><div class="ti">'+title+'</div><div class="td">'+desc+'</div></div>';
-    }).join('');
+    var html = '';
+    if (Array.isArray(pages) && pages.length) {
+      html = pages.map(function(p){
+        var slug = String(p.slug || '').replace(/"/g, '&quot;');
+        var title = escHtml(p.title || p.slug || '榜单');
+        var desc = escHtml(p.toolDesc || p.desc || '查看榜单');
+        return '<div class="tool-card" data-film-slug="'+slug+'"><div class="ti">'+title+'</div><div class="td">'+desc+'</div></div>';
+      }).join('');
+    }
+    [['filmToolSec','filmToolGrid'], ['wfFilmToolSec','wfFilmToolGrid']].forEach(function(pair){
+      var sec = document.getElementById(pair[0]), grid = document.getElementById(pair[1]);
+      if (!sec || !grid) return;
+      sec.style.display = html ? '' : 'none';
+      grid.innerHTML = html;
+    });
   }
   /* 打开指定 slug 的榜单页（影视榜单页作为通用模板） */
   function openFilmPage(slug){

@@ -30,6 +30,7 @@ data class CrackUnlockConfig(
 )
 data class DiscoverContent(val type: String = "", val title: String = "", val desc: String = "", val target: String = "", val icon: String = "", val openMode: String = "browser", val lock: Boolean = false)
 data class SplashConfig(val enable: Boolean = true, val image: String = "", val seconds: Int = 3)
+data class BannerItem(val title: String = "", val sub: String = "", val type: String = "link", val value: String = "")
 data class AppConfig(
     val greeting: String = "找资源，就用勾勾盘搜",
     val appName: String = "勾勾盘搜",
@@ -65,6 +66,7 @@ data class AppConfig(
     val splash: SplashConfig = SplashConfig(),
     val cleanKey: String = "",
     val filmPages: List<FilmPage> = emptyList(),
+    val banners: List<BannerItem> = emptyList(),
     val loaded: Boolean = true
 )
 
@@ -363,6 +365,15 @@ object Api {
                     if (slug.isNotEmpty()) filmPages.add(FilmPage(slug, o.optString("title", ""), o.optString("desc", ""), o.optString("toolDesc", "")))
                 }
             }
+            val bannerArr = j.optJSONArray("banners")
+            val banners = mutableListOf<BannerItem>()
+            if (bannerArr != null) {
+                for (i in 0 until bannerArr.length()) {
+                    val o = bannerArr.optJSONObject(i) ?: continue
+                    val title = o.optString("title", "").trim()
+                    if (title.isNotEmpty()) banners.add(BannerItem(title, o.optString("sub", ""), o.optString("type", "link"), o.optString("value", "")))
+                }
+            }
             val foodsArr = j.optJSONArray("eatFoods")
             val foods = mutableListOf<String>()
             if (foodsArr != null) {
@@ -470,7 +481,8 @@ object Api {
                 discoverContent = discoverContentList,
                 splash = splash,
                 cleanKey = j.optString("cleanKey", ""),
-                filmPages = filmPages
+                filmPages = filmPages,
+                banners = banners
             )
         } catch (e: Exception) {
             AppConfig(loaded = false)

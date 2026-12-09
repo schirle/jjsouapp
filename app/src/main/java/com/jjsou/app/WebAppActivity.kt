@@ -475,6 +475,9 @@ class WebAppActivity : AppCompatActivity() {
             val discoverArr = org.json.JSONArray()
             c.discoverContent.forEach { discoverArr.put(JSONObject().put("type", it.type).put("title", it.title).put("desc", it.desc).put("target", it.target).put("icon", it.icon).put("openMode", it.openMode).put("lock", it.lock)) }
             put("discoverContent", discoverArr)
+            val bannerArr = org.json.JSONArray()
+            c.banners.forEach { b -> bannerArr.put(JSONObject().put("title", b.title).put("sub", b.sub).put("type", b.type).put("value", b.value)) }
+            put("banners", bannerArr)
             val filmArr = org.json.JSONArray()
             c.filmPages.forEach { filmArr.put(JSONObject().put("slug", it.slug).put("title", it.title).put("desc", it.desc).put("toolDesc", it.toolDesc)) }
             put("filmPages", filmArr)
