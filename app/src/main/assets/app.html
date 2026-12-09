@@ -347,7 +347,7 @@
   .wf-sec-title{display:flex;align-items:center;justify-content:space-between;margin:6px 16px 10px}
   .wf-sec-title span{font-size:14px;font-weight:900;color:#0F172A}
   .wf-sec-title small{font-size:10px;color:#94A3B8}
-  .wf-modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 14px 6px}
+  .wf-modules{display:grid;grid-template-columns:1fr;gap:10px;margin:0 14px 6px}
   .wf-module{position:relative;overflow:hidden;min-height:112px;padding:14px;border-radius:16px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 6px 18px rgba(30,64,175,.06);cursor:pointer;transition:transform .15s}
   .wf-module:active{transform:scale(.98)}
   .wf-module[data-type="soft"]{background:linear-gradient(135deg,#EEF2FF,#DBEAFE);border-color:#C7D2FE}
@@ -2503,7 +2503,13 @@ on(document, 'click', function(e){
     var seq = ++APP_SEQ;
     APP_RESULTS = [];
     resultPhone.querySelector('.res-tabs .cnt').textContent = '正在搜索...';
-    resultPhone.querySelector('#resList').innerHTML = '<div class="empty"><span class="search-spin"></span>正在搜索中...</div>';
+    var listBox = resultPhone.querySelector('#resList');
+    listBox.innerHTML = '<div class="empty"><span class="search-spin"></span>正在搜索中...</div>';
+    // 新关键词搜索必须回到列表顶部，否则会残留上一次搜索词的结果位置
+    try { resultPhone.querySelector('.res-scroll').scrollTop = 0; } catch(e){}
+    try { resultPhone.querySelector('.phone-body').scrollTop = 0; } catch(e){}
+    listBox.scrollTop = 0;
+    if (window.scrollTo) window.scrollTo(0, 0);
     function applyResults(arr){
       if (seq !== APP_SEQ) return;
       APP_RESULTS = Array.prototype.map.call(arr || [], function(o){
@@ -2513,6 +2519,8 @@ on(document, 'click', function(e){
         };
       });
       window.renderResultList();
+      try { resultPhone.querySelector('.res-scroll').scrollTop = 0; } catch(e){}
+      try { resultPhone.querySelector('.phone-body').scrollTop = 0; } catch(e){}
     }
     if (!nc('search', [currentKw, curPlatform], function(r){
       applyResults((r && r.results) || []);
@@ -4155,8 +4163,8 @@ on(document, 'click', function(e){
     if (cpdPhone) cpdPhone.style.setProperty('--cpd', c.color);
     var picsWrap = document.getElementById('cpdPics');
     if (picsWrap) {
-      var pics = ((item.pics && item.pics.length) ? item.pics : (item.pic ? [item.pic] : []))
-        .filter(function(u){ return !!u && /^https?:\/\//i.test(String(u)); });
+      // 只显示主图：接口返回的辅助图（缩略图/占位图）经常是空白，避免轮播到无数据页
+      var pics = item.pic && /^https?:\/\//i.test(String(item.pic)) ? [item.pic] : [];
       // 用主图作为所有图的兜底，加载失败时回退主图，主图也失败就剔除该张（绝不留下空白页）
       var fallbackPic = pics[0] || '';
       picsWrap.innerHTML = (pics.length ? pics : ['']).map(function(u){
@@ -4428,8 +4436,7 @@ on(document, 'click', function(e){
       return '<div class="wbr-act" data-i="' + i + '">' +
         (img ? '<img src="' + img + '" alt="" loading="lazy">' : '') +
         '<div class="wbr-act-txt"><b>' + name + '</b><span>' + desc + '</span><div class="wbr-act-btns">' +
-        '<i class="wbr-act-go" data-t="app">打开APP</i>' +
-        '<i class="wbr-act-go wx" data-t="wx">微信小程序</i></div></div></div>';
+        '<i class="wbr-act-go" data-t="app">打开APP</i></div></div></div>';
     }).join('');
   }
   function wbrLoadActs(plat){
@@ -4851,9 +4858,13 @@ on(document, 'click', function(e){
     for (var i = 0; i < n; i++) stops.push(EAT_COLORS[i % EAT_COLORS.length] + ' ' + (i * step) + 'deg ' + ((i + 1) * step) + 'deg');
     wheel.style.background = 'conic-gradient(from -90deg,' + stops.join(',') + ')';
   }
+  // 清洗私用区图标字符（FONT AWESOME 码位）/emoji，避免 WebView 缺字体显示成 ◈ 菱形
+  function eatClean(s){
+    return String(s || '').replace(/[\uE000-\uF8FF\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').trim();
+  }
   function eatRender(){
     var box = document.getElementById('eatList'); if (!box) return;
-    box.innerHTML = eatLoad().map(function(x, i){ return '<span class="eat-item" data-i="' + i + '"><span class="et">' + escHtml(x) + '</span><span class="ex">×</span></span>'; }).join('');
+    box.innerHTML = eatLoad().map(function(x, i){ return '<span class="eat-item" data-i="' + i + '"><span class="et">' + escHtml(eatClean(x)) + '</span><span class="ex">×</span></span>'; }).join('');
     eatBuildWheel();
   }
   if (eatPhone){
@@ -4876,8 +4887,9 @@ on(document, 'click', function(e){
       wheel.style.transform = 'rotate(' + target + 'deg)';
       setTimeout(function(){
         eating = false;
-        dish.textContent = list[idx];
-        res.textContent = '就吃「' + list[idx] + '」吧！';
+        var picked = eatClean(list[idx]) || '随便吃点';
+        dish.textContent = picked;
+        res.textContent = '就吃「' + picked + '」吧！';
       }, 2450);
     });
     stop(document.getElementById('eatList'), 'click', function(e){
