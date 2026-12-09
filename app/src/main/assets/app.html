@@ -331,11 +331,10 @@
   .wf-banner{margin:8px 14px 0;border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(135deg,#FFE9D6,#FFD0C0)}
   .wf-banner-track{display:flex;transition:transform .35s ease}
   .wf-banner-item{position:relative;overflow:hidden;isolation:isolate;flex:0 0 100%;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;cursor:pointer;touch-action:manipulation;user-select:none;background:linear-gradient(135deg,#FFE9D6,#FFD0C0)}
+  .wf-banner-item.has-img{padding:0;background:#fff}
   .wf-banner-img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;display:block;z-index:-1}
-  .wf-banner-item.has-img .wf-banner-tt b{color:#0F172A;text-shadow:0 1px 3px rgba(255,255,255,.75)}
-  .wf-banner-item.has-img .wf-banner-tt span{color:#334155;text-shadow:0 1px 3px rgba(255,255,255,.75)}
-  .wf-banner-item:nth-child(3n+2){background:linear-gradient(135deg,#E6E9FF,#D6DCFF)}
-  .wf-banner-item:nth-child(3n+3){background:linear-gradient(135deg,#DDF6E8,#CDEFD9)}
+  .wf-banner-item:not(.has-img):nth-child(3n+2){background:linear-gradient(135deg,#E6E9FF,#D6DCFF)}
+  .wf-banner-item:not(.has-img):nth-child(3n+3){background:linear-gradient(135deg,#DDF6E8,#CDEFD9)}
   .wf-banner-tt{flex:1;min-width:0;position:relative;z-index:1}
   .wf-banner-tt b{display:block;font-size:15px;font-weight:900;color:#B91C1C;line-height:1.2}
   .wf-banner-tt span{display:block;font-size:10px;color:#9A3412;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -352,10 +351,10 @@
   .wf-sec-title span::before{content:'';width:4px;height:15px;border-radius:2px;background:#2563EB}
   .wf-sec-title small{font-size:10px;color:#94A3B8}
   .wf-modules{display:flex;flex-direction:column;gap:8px;margin:0 14px 6px}
-  .wf-module{position:relative;overflow:visible;display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 36px 10px 12px;border-radius:12px;background:#fff;border:1px solid #EEF1F6;box-shadow:0 2px 10px rgba(15,23,42,.03);cursor:pointer;transition:transform .15s,box-shadow .15s;touch-action:manipulation;user-select:none}
+  .wf-module{position:relative;overflow:visible;display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 36px 10px 10px;border-radius:12px;background:#fff;border:1px solid #EEF1F6;box-shadow:0 2px 10px rgba(15,23,42,.03);cursor:pointer;transition:transform .15s,box-shadow .15s;touch-action:manipulation;user-select:none}
   .wf-module:active{transform:scale(.985);box-shadow:0 1px 5px rgba(15,23,42,.05)}
-  .wf-module .mi{grid-row:1 / 3;width:36px;height:36px;border-radius:10px;background:#F5F7FB;display:flex;align-items:center;justify-content:center;font-size:22px}
-  .wf-module .mi img{width:23px;height:23px;object-fit:contain}
+  .wf-module .mi{grid-row:1 / 3;width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:34px}
+  .wf-module .mi img{width:46px;height:46px;object-fit:contain}
   .wf-module .mt{font-size:12.5px;font-weight:800;color:#0F172A;line-height:1.3;align-self:end}
   .wf-module .md{font-size:10.5px;color:#94A3B8;margin-top:2px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:start;padding-right:4px}
   .wf-module:after{content:'›';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#CBD5E1;font-size:16px}
@@ -453,24 +452,44 @@
   #cpdPhone .cpd-open:active{opacity:.92}
   #cpdPhone .cpd-open::after{content:'›';font-size:20px;line-height:1;margin-left:4px;font-weight:500}
   /* 外卖红包领取页 */
-  .wbr-hero{padding:56px 16px 22px;background:#fff;color:#1F2937;flex:none;border-bottom:1px solid #F0F2F6}
-  .wbr-t{font-size:22px;font-weight:900;position:relative;z-index:1}
-  .wbr-s{font-size:11.5px;color:#9AA3B2;margin-top:6px;position:relative;z-index:1}
-  .wbr-body{flex:1;overflow-y:auto;background:#F5F7FB;padding:14px}
-  .wbr-picks{display:flex;flex-direction:column;gap:12px}
-  .wbr-pick{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #EEF1F6;border-radius:16px;padding:16px;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.04)}
-  .wbr-pick:active{transform:scale(.98)}
-  .wbr-pick>img{width:48px;height:48px;object-fit:contain;border-radius:12px;background:#F8F9FB;padding:4px;flex:none}
-  .wbr-pick-t{flex:1;min-width:0}
-  .wbr-pick-t b{display:block;font-size:15px;font-weight:800;color:#0F172A}
-  .wbr-pick-t span{display:block;font-size:11px;color:#94A3B8;margin-top:4px}
-  .wbr-pick-go{flex:none;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(100deg,#FF8A5B,#F4512F);border-radius:20px;padding:9px 16px}
-  .wbr-guide{margin-top:16px;background:#fff;border-radius:16px;padding:16px;border:1px solid #EEF1F6}
-  .wbr-guide-t{font-size:14px;font-weight:800;color:#0F172A;margin-bottom:12px}
-  .wbr-guide-s{display:flex;align-items:center;gap:10px;font-size:12px;color:#475569;padding:7px 0}
-  .wbr-guide-s span{flex:none;width:22px;height:22px;border-radius:50%;background:#FFF0EC;color:#F4512F;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
-  .wbr-bottom{flex:none;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #F1F5F9}
-  .wbr-claim{height:50px;border-radius:25px;background:linear-gradient(100deg,#FF8A5B,#F4512F);color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(244,81,47,.28);letter-spacing:.5px}
+  .wbr-hero{padding:52px 16px 16px;background:transparent;color:#1F2937;text-align:center;flex:none}
+  .wbr-t{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:24px;font-weight:800;color:#1F2937;position:relative;z-index:1}
+  .wbr-t::before{content:'';width:24px;height:3px;border-radius:2px;background:#F4512F;flex:none}
+  .wbr-s{font-size:11.5px;color:#94A3B8;margin-top:6px;position:relative;z-index:1}
+  .wbr-picks{display:flex;align-items:stretch;gap:0;margin-top:16px;padding:4px;background:#F1F5F9;border:1px solid #E9EDF3;border-radius:18px;position:relative;z-index:1}
+  .wbr-picks::before{content:'';position:absolute;top:4px;left:4px;bottom:4px;width:calc(50% - 4px);border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(15,23,42,.08);transition:transform .28s cubic-bezier(.22,1,.36,1)}
+  .wbr-picks[data-on="1"]::before{transform:translateX(100%)}
+  .wbr-pick{flex:1;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:0;border-radius:14px;padding:11px 6px;cursor:pointer;transition:transform .2s}
+  .wbr-pick.on{background:transparent}
+  .wbr-pick:active{transform:scale(.96)}
+  .wbr-pick>img{width:32px;height:32px;object-fit:contain;border-radius:9px;background:#fff;padding:3px;flex:none;transition:transform .2s}
+  .wbr-pick.on>img{transform:scale(1.08)}
+  .wbr-pick-t b{display:block;font-size:13px;font-weight:700;text-align:center;color:#475569}
+  .wbr-pick.on .wbr-pick-t b{color:#F4512F}
+  .wbr-pick-t span,.wbr-pick-go{display:none}
+  .wbr-body{flex:1;overflow-y:auto;overflow-x:hidden;background:linear-gradient(180deg,#FFF9F6 0,#F5F7FB 150px);padding:14px;border-radius:16px 16px 0 0;position:relative;z-index:1}
+  .wbr-acts{margin-top:14px}
+  .wbr-covers{overflow:visible;position:relative;height:auto;margin:0 14px}
+  .wbr-track{position:absolute;inset:0;transition:none}
+  .wbr-dots{display:flex;justify-content:center;gap:5px;margin-top:6px}
+  .wbr-dots i{width:5px;height:5px;border-radius:3px;background:#CBD5E1;transition:width .2s,background .2s;cursor:pointer}
+  .wbr-dots i.on{width:14px;background:#F4512F}
+  .wbr-sec-t{font-size:13px;font-weight:700;color:#334155;margin:0 2px 10px}
+  .wbr-cover-card{position:absolute;left:12%;top:14px;width:76%;border-radius:14px;overflow:hidden;box-shadow:0 8px 22px rgba(15,23,42,.13);transform-origin:center center;transition:transform .45s cubic-bezier(.22,1.25,.36,1),opacity .45s ease;will-change:transform,opacity;backface-visibility:hidden}
+  .wbr-cover-card img{display:block;width:100%;height:auto}
+  @keyframes wbrDeal{
+    0%{transform:translateY(40px) rotate(18deg) scale(.86);opacity:0}
+    62%{transform:translateY(-6px) rotate(-3deg) scale(1.32);opacity:1}
+    100%{transform:translateY(0) rotate(0) scale(1.28);opacity:1}
+  }
+  .wbr-cover-card.deal{animation:wbrDeal .5s cubic-bezier(.22,1,.36,1) both}
+  .wbr-info{background:#fff;border:1px solid #F1F5F9;border-radius:16px;margin-top:12px;padding:14px;box-shadow:0 6px 18px rgba(15,23,42,.06)}
+  .wbr-info b{display:block;font-size:14px;color:#1F2937;font-weight:800;line-height:1.4}
+  .wbr-info .desc{display:block;font-size:11.5px;color:#94A3B8;margin-top:5px;line-height:1.4}
+  .wbr-act-btn{display:block;width:100%;margin-top:12px;border-radius:14px;padding:11px 4px;background:linear-gradient(100deg,#F4512F,#F86F42);color:#fff;font-size:12.5px;font-weight:700;text-align:center;cursor:pointer;box-shadow:0 6px 14px rgba(244,81,47,.18)}
+  .wbr-act-btn:active{transform:translateY(1px);box-shadow:0 3px 8px rgba(244,81,47,.18)}
+  .wbr-way{margin-top:12px;padding-top:10px;border-top:1px dashed #E2E8F0;text-align:center;font-size:11px;color:#94A3B8;line-height:1.6}
+  .wbr-way b{color:#F4512F;font-weight:600}
 
   /* 短剧搜索 + 热门影视 */
   .sd-hero{padding:30px 20px 8px;flex:none;text-align:center;background:#fff}
@@ -1653,7 +1672,7 @@ on(document, 'click', function(e){
   </div>
   <div class="muyu-modal" id="unlockModal"><div class="mm-box">
     <div class="mm-title">此福利需要解锁</div>
-    <div style="text-align:center;font-size:12.5px;color:#64748B;line-height:1.7;margin-bottom:18px">点击「去解锁」后会打开一个页面，请浏览后返回本 APP，再点一次该福利即可完成解锁。</div>
+    <div style="text-align:center;font-size:12.5px;color:#64748B;line-height:1.7;margin-bottom:18px">点击「去解锁」打开页面，浏览后返回本 APP 即自动完成解锁。</div>
     <div class="mm-start" id="unlockModalGo">去解锁</div>
     <div class="mm-cancel" id="unlockModalCancel">取消</div>
   </div></div>
@@ -1791,15 +1810,15 @@ on(document, 'click', function(e){
   <div class="his-top top-flush"><div class="back"><img src="icons/back.svg" alt=""></div><h3>外卖红包领取</h3></div>
   <div class="wbr-hero">
     <div class="wbr-t">外卖红包</div>
-    <div class="wbr-s">点一下直接领 · 下单自动抵扣</div>
+    <div class="wbr-s">天天可领 · 下单直接抵扣</div>
+    <div class="wbr-picks" id="wbrPicks"></div>
   </div>
   <div class="wbr-body">
-    <div class="wbr-picks" id="wbrPicks"></div>
-    <div class="wbr-guide">
-      <div class="wbr-guide-t">怎么领？</div>
-      <div class="wbr-guide-s"><span>1</span>点上面的平台一键领取</div>
-      <div class="wbr-guide-s"><span>2</span>在打开的 APP 里确认领红包</div>
-      <div class="wbr-guide-s"><span>3</span>下单自动抵扣</div>
+    <div class="wbr-acts" id="wbrActs">
+      <div class="wbr-covers"><div class="wbr-track" id="wbrTrack"></div></div>
+      <div class="wbr-dots" id="wbrDots"></div>
+      <div class="wbr-info" id="wbrInfo"><b id="wbrName"></b><span class="desc" id="wbrSub"></span><span class="wbr-act-btn" id="wbrGo">打开APP领取红包</span></div>
+      <div class="wbr-way" id="wbrWay"><b>领取方式</b>：点击按钮跳转对应APP领取，下单时自动抵扣</div>
     </div>
   </div>
   <div class="toast"></div><span class="tag">外卖红包领取</span>
@@ -2176,7 +2195,6 @@ on(document, 'click', function(e){
   var pageEnterHooks = {}, pageLeaveHooks = {};
   /* 顶部为渐变/图片时给状态栏取代表色；纯色元素一律读真实背景，避免改了CSS却状态栏不同步 */
   var SB_GRADIENT = [
-    ['.wbr-hero', '#F4512F', false],
     ['.muyu-stage', '#FFF8E1', true]
   ];
   function applyStatusBar(idx){
@@ -2517,7 +2535,10 @@ on(document, 'click', function(e){
     if (!list.length) list = [{ title:'外卖红包', sub:'每天可领 · 点我直达', type:'page', value:'30' }];
     track.innerHTML = list.map(function(b){
       var im = bannerImg(b.img);
-      return '<div class="wf-banner-item' + (im ? ' has-img' : '') + '" data-type="' + escHtml(b.type || 'link') + '" data-value="' + escHtml(b.value || '') + '" data-mode="' + escHtml(b.openMode || b.mode || 'browser') + '">' + (im ? '<img class="wf-banner-img" src="' + escHtml(im) + '" alt="">' : '') + '<div class="wf-banner-tt"><b>' + escHtml(b.title || '') + '</b><span>' + escHtml(b.sub || '') + '</span></div><span class="wf-banner-go">去查看 ›</span></div>';
+      var bg = !im ? String(b.bg || '').trim() : '';
+      var bgStyle = bg ? ' style="background:' + escHtml(bg) + '"' : '';
+      var inner = im ? '<img class="wf-banner-img" src="' + escHtml(im) + '" alt="">' : '<div class="wf-banner-tt"><b>' + escHtml(b.title || '') + '</b><span>' + escHtml(b.sub || '') + '</span></div><span class="wf-banner-go">去查看 ›</span>';
+      return '<div class="wf-banner-item' + (im ? ' has-img' : '') + '"' + bgStyle + ' data-type="' + escHtml(b.type || 'link') + '" data-value="' + escHtml(b.value || '') + '" data-mode="' + escHtml(b.openMode || b.mode || 'browser') + '">' + inner + '</div>';
     }).join('');
     dots.innerHTML = list.map(function(_, i){ return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('');
     BANNER_TOTAL = list.length;
@@ -2532,7 +2553,20 @@ on(document, 'click', function(e){
     show(0);
     bannerStop();
     if (APP_PAGE === 5) bannerStart();
+    var tsX = 0, tsY = 0, swiped = false;
+    track.addEventListener('touchstart', function(e){
+      if (BANNER_TOTAL < 2) return;
+      var t = e.changedTouches[0]; tsX = t.clientX; tsY = t.clientY; swiped = false; bannerStop();
+    }, { passive:true });
+    track.addEventListener('touchmove', function(e){}, { passive:true });
+    track.addEventListener('touchend', function(e){
+      if (BANNER_TOTAL < 2) return;
+      var t = e.changedTouches[0], dx = t.clientX - tsX, dy = t.clientY - tsY;
+      if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) { show(idx + (dx < 0 ? 1 : -1)); swiped = true; }
+      if (APP_PAGE === 5) bannerStart();
+    }, { passive:true });
     track.onclick = function(e){
+      if (swiped) { swiped = false; return; }
       var it = e.target.closest('.wf-banner-item'); if (!it) return;
       var type = it.dataset.type, val = it.dataset.value, mode = it.dataset.mode || 'browser';
       if (type === 'page') openPage(parseInt(val, 10) || 0);
@@ -2788,12 +2822,10 @@ on(document, 'click', function(e){
         }).catch(function(){ cpHotFailAt = Date.now(); });
     } catch (e) { cpHotFailAt = Date.now(); }
   }
-  var hotWords = [];
   var LIVE_HOT_RANK = [];
-  function renderHotWords(list, rank){
-    hotWords = list || [];
+  function renderHotWords(rank){
     var box = document.getElementById('hotRank');
-    var rankList = (Array.isArray(rank) && rank.length) ? rank : hotWords.map(function(w){ return { keyword: w.title || w.kw || '', cnt: 0 }; });
+    var rankList = Array.isArray(rank) ? rank : [];
     if (box) {
       box.innerHTML = rankList.length ? rankList.slice(0, 10).map(function(it, i){
         var kw = it.keyword || '';
@@ -2915,9 +2947,7 @@ on(document, 'click', function(e){
     var rank = document.getElementById('hotRank'); if (rank) rank.classList.remove('sk');
     var cards = (Array.isArray(c.hotCards) && c.hotCards.length) ? c.hotCards : HOME_DEFAULT_HOT_CARDS;
     renderHotCards(c.hotTitle || '热门资源', cards);
-    var words = Array.isArray(c.hotWords) ? c.hotWords : [];
-    // 实时热搜优先于配置缓存里的旧快照
-    renderHotWords(words, LIVE_HOT_RANK.length ? LIVE_HOT_RANK : c.hotList);
+    renderHotWords(LIVE_HOT_RANK.length ? LIVE_HOT_RANK : c.hotList);
     var platforms = (Array.isArray(c.platforms) && c.platforms.length) ? c.platforms : HOME_DEFAULT_PLATFORMS;
     applyPlatforms(platforms, c.defaultPlatform || platforms[0]);
   }
@@ -2941,12 +2971,11 @@ on(document, 'click', function(e){
       }
     }
   } catch(e){}
-  // 热搜榜实时拉取（与后台「热搜管理」同源 search.hot），覆盖配置缓存里的旧快照
   function loadHotRankLive(){
     nc('hotRank', [], function(list){
       if (Array.isArray(list) && list.length) {
         LIVE_HOT_RANK = list;
-        renderHotWords(hotWords, list);
+        renderHotWords(list);
       }
     });
   }
@@ -3553,16 +3582,16 @@ on(document, 'click', function(e){
       else if (u.type === 'page') label = '打开指定页面后解锁下载地址';
       else label = '访问指定页面解锁下载地址';
     }
-    return { label: label, desc: '打开后返回 APP，再点「我已访问」解锁下载地址' };
+    return { label: label, desc: '打开后返回 APP 即自动解锁下载地址' };
   }
   function unlockKey(id){ return String(id).indexOf('jjsou_') === 0 ? String(id) : UNLOCK_PREFIX + encodeURIComponent(String(id)); }
   function unlockDone(id){ return csTaskFlagGet(unlockKey(id), ''); }
   function unlockPending(id){ return csTaskFlagGet(unlockKey(id), '_pending'); }
   function unlockConfirm(id){ var k = unlockKey(id); csTaskFlag(k, '', true); csTaskFlag(k, '_pending', false); }
   function unlockStart(id, tipPhone, closeSheet){
-    var u = APP_CRACK_UNLOCK || {}, key = unlockKey(id), tip = tipPhone || csPhone;
+    var u = APP_CRACK_UNLOCK || {}, tip = tipPhone || csPhone;
     if (!u.type) { toast('后台未配置解锁目标', tip); return false; }
-    function mark(){ csTaskFlag(key, '_pending', true); if (closeSheet && csSheet) csSheet.classList.remove('open'); }
+    function mark(){ unlockConfirm(id); if (closeSheet && csSheet) csSheet.classList.remove('open'); }
     if (u.type === 'product') {
       mark();
       var plat = CPSE[u.plat] ? u.plat : '淘宝', price = parseFloat(u.price) || 0;
@@ -3572,19 +3601,19 @@ on(document, 'click', function(e){
         couponUrl: u.url || '', url: u.url || ''
       };
       cpdShow(item);
-      toast('已打开商品页，返回后点「我已访问」', tip);
+      toast('已解锁，返回后即可使用', tip);
       return true;
     }
     if (u.type === 'page') {
       var p = parseInt(u.page, 10) || 0, kw = u.kw || '';
       if (/^榜单:/.test(kw)) {
-        mark(); openFilmPage(kw.slice(3)); toast('已打开榜单页，返回后点「我已访问」', tip); return true;
+        mark(); openFilmPage(kw.slice(3)); toast('已解锁，返回后即可使用', tip); return true;
       }
       if (p >= 0 && p < phones.length) {
         mark();
         if (p === 23 && kw) { cpseKw = kw; var inp = document.getElementById('cpseInput'); if (inp) inp.value = kw; cpseRender(); }
         openPage(p);
-        toast('已打开指定页面，返回后点「我已访问」', tip);
+        toast('已解锁，返回后即可使用', tip);
         return true;
       }
       toast('后台页面编号无效', tip); return false;
@@ -3594,9 +3623,8 @@ on(document, 'click', function(e){
     var openedInApp = false;
     if ((u.openMode || 'browser') === 'app') {
       openedInApp = !!nc('openInApp', [u.url], null);
-      if (openedInApp) toast('已在 APP 内打开访问页面，返回后点「我已访问」', tip);
     }
-    if (!openedInApp) { nc('openUrl', [u.url], null); toast('已打开访问页面，返回后点「我已访问」', tip); }
+    if (!openedInApp) { nc('openUrl', [u.url], null); }
     return true;
   }
   function csTaskOpen(key){ unlockStart(key, csPhone, true); }
@@ -3613,13 +3641,12 @@ on(document, 'click', function(e){
       if (g.hidden || g.hide) {
         var key = csTaskKey(x, g);
         if (!csTaskFlagGet(key, '')) {
-          if (csTaskFlagGet(key, '_pending')) {
-            h += '<div class="cs-task done" data-gi="' + gi + '" data-state="confirm"><img class="ic" src="icons/liwu.svg" alt=""><div class="tx"><div class="n">已访问，点此解锁</div><div class="p">解锁后显示夸克 / 百度下载地址</div></div><span class="btn">点此解锁 ›</span></div>';
-          } else {
+          if (csTaskFlagGet(key, '_pending')) { csTaskFlag(key, '', true); csTaskFlag(key, '_pending', false); }
+          else {
             var t = csTaskText();
             h += '<div class="cs-task" data-gi="' + gi + '" data-state="go"><img class="ic" src="icons/liwu.svg" alt=""><div class="tx"><div class="n">' + escHtml(t.label) + '</div><div class="p">' + escHtml(t.desc) + '</div></div><span class="btn">去访问 ›</span></div>';
+            return h;
           }
-          return h;
         }
       }
       if (g.quark) h += '<div class="cs-dl kk" data-disk="夸克网盘" data-url="' + escHtml(g.quark) + '"><img class="ic" src="icons/quark.png" alt=""><div class="tx"><div class="n">夸克网盘</div></div><span class="btn">保存到夸克网盘 ›</span></div>';
@@ -3967,14 +3994,8 @@ on(document, 'click', function(e){
     if (it.lock) {
       var id = it._uid || ('discover:' + (it.title || '') + ':' + (it.target || ''));
       if (!unlockDone(id)) {
-        if (unlockPending(id)) {
-          unlockConfirm(id);
-          toast('已解锁，再点一次即可打开', wfPhone);
-          wfRenderModules();
-          return;
-        }
-        showUnlockModal(function(){ unlockStart(id, wfPhone, false); wfRenderModules(); });
-        return;
+        if (unlockPending(id)) unlockConfirm(id);
+        else { showUnlockModal(function(){ unlockStart(id, wfPhone, false); wfRenderModules(); }); return; }
       }
     }
     var t = it.type || 'link', target = it.target || '';
@@ -4010,9 +4031,10 @@ on(document, 'click', function(e){
     box.innerHTML = APP_DISCOVER.map(function(it, i){
       var icoHtml = discoverIconHtml(it.icon || wfDefaultIcon(it.type)) || '<img src="' + escHtml(wfDefaultIcon(it.type)) + '" alt="">';
       var id = it._uid || ('discover:' + i + ':' + (it.title || '') + ':' + (it.target || ''));
-      var done = unlockDone(id), pending = !done && unlockPending(id);
-      var badge = it.lock ? '<span class="wf-lock">' + (done ? '已解锁' : (pending ? '点此解锁' : '🔒 需解锁')) + '</span>' : '';
-      var desc = it.lock && !done ? (pending ? '已访问，再点一次解锁' : '点击前往解锁后查看') : (it.desc || '');
+      if (!unlockDone(id) && unlockPending(id)) unlockConfirm(id);
+      var done = unlockDone(id);
+      var badge = it.lock ? '<span class="wf-lock">' + (done ? '已解锁' : '🔒 需解锁') + '</span>' : '';
+      var desc = it.lock && !done ? '点击前往解锁后查看' : (it.desc || '');
       return '<div class="wf-module' + (it.lock && !done ? ' locked' : '') + '" data-i="' + i + '" data-type="' + escHtml(it.type || 'link') + '"><span class="mi">' + icoHtml + '</span><div class="mt">' + escHtml(it.title || '未命名') + '</div><div class="md">' + escHtml(desc) + '</div>' + badge + '</div>';
     }).join('');
   }
@@ -4642,7 +4664,7 @@ on(document, 'click', function(e){
     var key = CPSE_APIKEY();
     if (!key) return Promise.resolve([]);
     if (wbrCache[plat]) return Promise.resolve(wbrCache[plat]);
-    var url = cfg.list + '?apikey=' + encodeURIComponent(key) + '&min_id=1&back=20';
+    var url = cfg.list + '?apikey=' + encodeURIComponent(key) + '&min_id=1&back=100';
     return fetch(url, { method:'GET', cache:'no-store' })
       .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function(d){
@@ -4667,6 +4689,7 @@ on(document, 'click', function(e){
     { name:'淘宝闪购', icon:'icons/tbsg.png' }
   ];
   var wbrBest = {};
+  var wbrCurPlat = '美团外卖';
   function wbrRender(){
     var box = document.getElementById('wbrPicks'); if (!box) return;
     box.innerHTML = WBR_PLATS.map(function(p){
@@ -4678,11 +4701,82 @@ on(document, 'click', function(e){
       });
       wbrBest[p.name] = acts.length ? best : -1;
       var amt = acts.length ? wbrActAmount(acts[best]) : '¥红包';
-      return '<div class="wbr-pick" data-p="'+escHtml(p.name)+'">' +
+      var on = p.name === wbrCurPlat;
+      return '<div class="wbr-pick' + (on ? ' on' : '') + '" data-p="'+escHtml(p.name)+'">' +
         '<img src="'+p.icon+'" alt="">' +
         '<div class="wbr-pick-t"><b>'+escHtml(p.name)+'</b><span>最高 '+escHtml(amt)+' · 下单抵扣</span></div>' +
         '<div class="wbr-pick-go">立即领取</div></div>';
     }).join('');
+    box.dataset.on = String(WBR_PLATS.map(function(p){ return p.name; }).indexOf(wbrCurPlat));
+    var track = document.getElementById('wbrTrack'), dots = document.getElementById('wbrDots');
+    if (track) {
+      var acts = wbrActs[wbrCurPlat] || [];
+      if (wbrActIdx >= acts.length) wbrActIdx = 0;
+      var cardsHtml = acts.map(function(a){
+        var cover = String(a && a.activity_image || '').replace(/^http:/,'https:');
+        return '<div class="wbr-cover-card">' + (cover ? '<img src="'+cover+'" alt="" loading="lazy">' : '') + '</div>';
+      });
+      track.innerHTML = !cardsHtml.length ? '<div class="wbr-empty">暂无活动，稍后再试</div>'
+        : (cardsHtml.length > 1 ? cardsHtml[cardsHtml.length - 1] + cardsHtml.join('') + cardsHtml[0] : cardsHtml[0]);
+      if (dots) dots.innerHTML = acts.length > 1 ? acts.map(function(_, i){ return '<i' + (i === wbrActIdx ? ' class="on"' : '') + '></i>'; }).join('') : '';
+      wbrActShow(wbrActIdx);
+    }
+  }
+  var wbrActIdx = 0;
+  function wbrAppName(){
+    return wbrCurPlat === '美团外卖' ? '美团外卖APP'
+      : (wbrCurPlat === '淘宝闪购' ? '淘宝闪购APP' : wbrCurPlat + 'APP');
+  }
+  function wbrLinkApp(link){
+    var s = String(link || '');
+    if (/^imeituan:/i.test(s)) return '美团外卖APP';
+    if (/^eleme:/i.test(s)) return '淘宝闪购APP';
+    if (/^(taobao|tbopen):/i.test(s)) return '淘宝APP';
+    return wbrAppName();
+  }
+  function wbrSyncCoverHeight(){
+    var box = wbrPhone && wbrPhone.querySelector('.wbr-covers'), track = document.getElementById('wbrTrack');
+    if (!box || !track) return;
+    var cur = track.querySelectorAll('.wbr-cover-card')[wbrActIdx + 1]; if (!cur) return;
+    var img = cur.querySelector('img');
+    if (img && !img.complete) { img.onload = wbrSyncCoverHeight; return; }
+    var h = cur.offsetHeight;
+    if (h) box.style.height = Math.ceil(h * 1.28 + 20) + 'px';
+  }
+  function wbrActShow(i, silent){
+    var acts = wbrActs[wbrCurPlat] || [], n = acts.length; if (!n) return;
+    var pos = i + 1, real = (i + n) % n;
+    wbrActIdx = real;
+    var track = document.getElementById('wbrTrack');
+    if (track) {
+      var cards = track.querySelectorAll('.wbr-cover-card');
+      Array.prototype.forEach.call(cards, function(c, j){
+        var off = j - pos;
+        c.style.zIndex = String(20 - Math.abs(off));
+        if (off === 0) c.style.cssText += ';transform:translate(0,0) rotate(0) scale(1.28);opacity:1';
+        else if (off === -1) c.style.cssText += ';transform:translate(-52%,-18px) rotate(13deg) scale(.8);opacity:.95';
+        else if (off === 1) c.style.cssText += ';transform:translate(52%,-18px) rotate(-13deg) scale(.8);opacity:.95';
+        else c.style.cssText += ';transform:translate(' + (off < 0 ? -70 : 70) + '%,-22px) rotate(' + (off < 0 ? 18 : -18) + 'deg) scale(.7);opacity:0';
+      });
+      if (!silent) {
+        var cur = cards[pos];
+        if (cur) {
+          cur.classList.remove('deal'); void cur.offsetWidth; cur.classList.add('deal');
+          cur.addEventListener('animationend', function(){ cur.classList.remove('deal'); }, { once:true });
+        }
+      }
+    }
+    var dots = document.getElementById('wbrDots');
+    if (dots) Array.prototype.forEach.call(dots.children, function(d, j){ d.classList.toggle('on', j === real); });
+    var a = acts[real] || {}, nm = document.getElementById('wbrName'), sb = document.getElementById('wbrSub');
+    if (nm) nm.textContent = String(a.activity_name || '领取红包').replace(/^【[^】]*】\s*[-—]?\s*/, '');
+    if (sb) sb.textContent = String(a.activity_desc_private || a.activity_desc || '').replace(/^【[^】]*】\s*[-—]?\s*/, '');
+    var way = document.getElementById('wbrWay');
+    if (way) way.innerHTML = '<b>领取方式</b>：点击按钮跳转' + wbrAppName() + '领取，下单时自动抵扣';
+    wbrSyncCoverHeight();
+    if (n > 1 && (i < 0 || i >= n)) {
+      setTimeout(function(){ wbrActShow(real, true); }, 380);
+    }
   }
   function wbrLoadActs(plat){
     wbrActList(plat).then(function(arr){ wbrActs[plat] = arr; wbrRender(); });
@@ -4712,7 +4806,7 @@ on(document, 'click', function(e){
       } else { wbrOpenLink(null, mode, rawLink); }
     }
     function wbrOpenLink(dt, mode, rawLink){
-      var link = '';
+      var link = '', appFromData = '';
       if (dt && typeof dt === 'object') {
         if (mode === 'wx') {
           // 微信小程序：优先接口返回的 wx_appid + wx_path（淘宝闪购/饿了么）
@@ -4727,8 +4821,9 @@ on(document, 'click', function(e){
             }
           }
         } else {
-          // 打开APP：淘宝闪购接口同时返回 eleme://（饿了么APP）和 tbopen://（淘宝APP），
-          // 优先用饿了么深链，原生端会按 scheme 自动选对应 APP 包名。
+          if (dt.imeituan_url) appFromData = '美团外卖APP';
+          else if (dt.ele_scheme_url) appFromData = '淘宝闪购APP';
+          else if (dt.tb_scheme_url || dt.taobao_promotion) appFromData = '淘宝APP';
           link = dt.imeituan_url || dt.ele_scheme_url || dt.tb_scheme_url || dt.scheme_url || dt.deeplink || dt.deep_link || dt.url || dt.short_url || dt.link || '';
         }
       } else if (typeof dt === 'string') link = dt;
@@ -4745,17 +4840,67 @@ on(document, 'click', function(e){
         }
       } else {
         var scheme = link || (wbrPlat === '淘宝闪购' ? 'taobao://' : 'https://waimai.meituan.com/');
+        var appName = appFromData || wbrLinkApp(scheme);
+        var way = document.getElementById('wbrWay');
+        if (way) way.innerHTML = '<b>领取方式</b>：点击按钮跳转' + appName + '领取，下单时自动抵扣';
         openAppSmart(wbrPlat, scheme, /^https?:/i.test(scheme) ? scheme : '');
-        toast('正在打开' + wbrPlat + ' APP', wbrPhone);
+        toast('正在打开' + appName, wbrPhone);
       }
     }
     stop(document.getElementById('wbrPicks'), 'click', function(e){
       var card = e.target.closest('.wbr-pick'); if (!card) return;
       var plat = card.dataset.p; if (!WBR_API[plat]) return;
-      var idx = wbrBest[plat];
-      if (idx === undefined || idx < 0) { toast('暂无活动，稍后再试', wbrPhone); return; }
-      wbrPlat = plat;
-      wbrClaimAct(idx, 'app');
+      if (plat !== wbrCurPlat) { wbrCurPlat = plat; wbrActIdx = 0; wbrRender(); }
+    });
+    var coversBox = wbrPhone.querySelector('.wbr-covers'), actsX = 0, actsY = 0, actsMoved = false;
+    function wbrDrag(dx){
+      var track = document.getElementById('wbrTrack'); if (!track) return;
+      var acts = wbrActs[wbrCurPlat] || [], n = acts.length, w = coversBox ? coversBox.clientWidth : 0;
+      if (!n || !w) return;
+      var step = w * 0.6, prog = dx / step, pos = wbrActIdx + 1;
+      Array.prototype.forEach.call(track.querySelectorAll('.wbr-cover-card'), function(c, j){
+        var off = j - pos - prog, a = Math.abs(off);
+        var tx = off === 0 ? 0 : Math.max(-70, Math.min(70, off * 52));
+        var ty = a < .5 ? 0 : (a >= 2 ? -24 : -18);
+        var rot = off === 0 ? 0 : Math.max(-18, Math.min(18, -off * 13));
+        var sc = a >= 2 ? .66 : (a >= 1 ? .8 + .12 * (1 - a) : 1.28 - .48 * a);
+        var op = a >= 2 ? 0 : (a >= 1 ? .95 : 1 - .05 * a);
+        c.style.transition = 'none';
+        c.style.transform = 'translate(' + tx + '%,' + ty + 'px) rotate(' + rot + 'deg) scale(' + sc + ')';
+        c.style.opacity = String(op);
+      });
+    }
+    function wbrDragEnd(){
+      var track = document.getElementById('wbrTrack'); if (!track) return;
+      Array.prototype.forEach.call(track.querySelectorAll('.wbr-cover-card'), function(c){ c.style.transition = ''; });
+    }
+    if (coversBox) {
+      coversBox.addEventListener('touchstart', function(e){ actsX = e.touches[0].clientX; actsY = e.touches[0].clientY; actsMoved = false; }, { passive:true });
+      coversBox.addEventListener('touchmove', function(e){
+        var dx = e.touches[0].clientX - actsX, dy = e.touches[0].clientY - actsY;
+        if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { actsMoved = true; wbrDrag(dx); }
+      }, { passive:true });
+      coversBox.addEventListener('touchend', function(e){
+        var dx = e.changedTouches[0].clientX - actsX, dy = e.changedTouches[0].clientY - actsY;
+        wbrDragEnd();
+        if (actsMoved && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { wbrActShow(wbrActIdx + (dx < 0 ? 1 : -1)); actsMoved = true; }
+        else { wbrActShow(wbrActIdx); actsMoved = false; }
+      }, { passive:true });
+      stop(coversBox, 'click', function(e){
+        if (actsMoved) { actsMoved = false; return; }
+        var card = e.target.closest('.wbr-cover-card'); if (!card) return;
+        var i = Array.prototype.indexOf.call(card.parentNode.children, card) - 1;
+        if (i !== wbrActIdx) wbrActShow(i);
+      });
+    }
+    var dotsBox = document.getElementById('wbrDots');
+    if (dotsBox) dotsBox.addEventListener('click', function(e){
+      var d = e.target.closest('i'); if (!d) return;
+      wbrActShow(Array.prototype.indexOf.call(dotsBox.children, d));
+    });
+    stop(document.getElementById('wbrGo'), 'click', function(){
+      wbrPlat = wbrCurPlat;
+      wbrClaimAct(wbrActIdx, 'app');
     });
   }
   wbrRender();

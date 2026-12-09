@@ -441,9 +441,6 @@ class WebAppActivity : AppCompatActivity() {
             val hotListArr = org.json.JSONArray()
             c.hotList.forEach { hotListArr.put(JSONObject().put("keyword", it.keyword).put("cnt", it.cnt)) }
             put("hotList", hotListArr)
-            val arr = org.json.JSONArray()
-            c.hotWords.forEach { arr.put(JSONObject().put("title", it.title).put("kw", it.kw)) }
-            put("hotWords", arr)
             val foods = org.json.JSONArray()
             c.eatFoods.forEach { foods.put(it) }
             put("eatFoods", foods)
@@ -476,7 +473,7 @@ class WebAppActivity : AppCompatActivity() {
             c.discoverContent.forEach { discoverArr.put(JSONObject().put("type", it.type).put("title", it.title).put("desc", it.desc).put("target", it.target).put("icon", it.icon).put("openMode", it.openMode).put("lock", it.lock)) }
             put("discoverContent", discoverArr)
             val bannerArr = org.json.JSONArray()
-            c.banners.forEach { b -> bannerArr.put(JSONObject().put("title", b.title).put("sub", b.sub).put("type", b.type).put("value", b.value).put("img", b.img).put("openMode", b.openMode)) }
+            c.banners.forEach { b -> bannerArr.put(JSONObject().put("title", b.title).put("sub", b.sub).put("type", b.type).put("value", b.value).put("img", b.img).put("openMode", b.openMode).put("bg", b.bg)) }
             put("banners", bannerArr)
             if (c.discoverLayout.isNotBlank()) put("discoverLayout", JSONObject(c.discoverLayout))
             put("discoverTitle", c.discoverTitle)

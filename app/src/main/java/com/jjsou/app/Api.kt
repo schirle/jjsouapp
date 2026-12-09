@@ -10,7 +10,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
-data class HotWord(val title: String, val kw: String)
 data class HotCard(val title: String, val desc: String, val action: String)
 data class HotItem(val keyword: String, val cnt: Int)
 data class FilmPage(val slug: String, val title: String, val desc: String, val toolDesc: String = "")
@@ -30,7 +29,7 @@ data class CrackUnlockConfig(
 )
 data class DiscoverContent(val type: String = "", val title: String = "", val desc: String = "", val target: String = "", val icon: String = "", val openMode: String = "browser", val lock: Boolean = false)
 data class SplashConfig(val enable: Boolean = true, val image: String = "", val seconds: Int = 3)
-data class BannerItem(val title: String = "", val sub: String = "", val type: String = "link", val value: String = "", val img: String = "", val openMode: String = "browser")
+data class BannerItem(val title: String = "", val sub: String = "", val type: String = "link", val value: String = "", val img: String = "", val openMode: String = "browser", val bg: String = "")
 data class DiscoverIcons(val novel: String = "", val drama: String = "", val life: Map<String, String> = emptyMap(), val lifeOrder: List<String> = emptyList())
 data class AppConfig(
     val greeting: String = "找资源，就用勾勾盘搜",
@@ -49,7 +48,6 @@ data class AppConfig(
     val hotTitle: String = "热门资源",
     val hotCards: List<HotCard> = emptyList(),
     val hotList: List<HotItem> = emptyList(),
-    val hotWords: List<HotWord> = emptyList(),
     val feedbackKey: String = "",
     val downloadUrl: String = "",
     val upstreamHost: String = "",
@@ -337,14 +335,6 @@ object Api {
             val text = request("GET", "$API?action=app.config", timeoutMs = 10000)
                 ?: return@withContext AppConfig(loaded = false)
             val j = JSONObject(text)
-            val arr = j.optJSONArray("hotWords")
-            val hot = mutableListOf<HotWord>()
-            if (arr != null) {
-                for (i in 0 until arr.length()) {
-                    val o = arr.getJSONObject(i)
-                    hot.add(HotWord(o.optString("title", ""), o.optString("kw", "")))
-                }
-            }
             val cardsArr = j.optJSONArray("hotCards")
             val cards = mutableListOf<HotCard>()
             if (cardsArr != null) {
@@ -376,7 +366,7 @@ object Api {
                 for (i in 0 until bannerArr.length()) {
                     val o = bannerArr.optJSONObject(i) ?: continue
                     val title = o.optString("title", "").trim()
-                    if (title.isNotEmpty()) banners.add(BannerItem(title, o.optString("sub", ""), o.optString("type", "link"), o.optString("value", ""), o.optString("img", ""), o.optString("openMode", "browser")))
+                    if (title.isNotEmpty()) banners.add(BannerItem(title, o.optString("sub", ""), o.optString("type", "link"), o.optString("value", ""), o.optString("img", ""), o.optString("openMode", "browser"), o.optString("bg", "")))
                 }
             }
             val iconObj = j.optJSONObject("discoverIcons")
@@ -494,7 +484,6 @@ object Api {
                 hotTitle = j.optString("hotTitle", "热门资源"),
                 hotCards = cards,
                 hotList = hotList,
-                hotWords = hot,
                 feedbackKey = j.optString("feedbackKey", ""),
                 downloadUrl = j.optString("downloadUrl", ""),
                 upstreamHost = upstream,

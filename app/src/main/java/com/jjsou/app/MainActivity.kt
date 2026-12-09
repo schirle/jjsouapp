@@ -28,8 +28,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvSubtitle: TextView
     private lateinit var diskChipRow: LinearLayout
     private lateinit var historyRow: LinearLayout
-    private lateinit var hotRow: LinearLayout
-    private lateinit var hotBar: HorizontalScrollView
     private lateinit var recyclerView: RecyclerView
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private lateinit var tvEmpty: TextView
@@ -53,8 +51,6 @@ class MainActivity : AppCompatActivity() {
         tvSubtitle = findViewById(R.id.tvSubtitle)
         diskChipRow = findViewById(R.id.diskChipRow)
         historyRow = findViewById(R.id.historyRow)
-        hotRow = findViewById(R.id.hotRow)
-        hotBar = findViewById(R.id.hotBar)
         recyclerView = findViewById(R.id.recyclerView)
         swipeRefresh = findViewById(R.id.swipeRefresh)
         tvEmpty = findViewById(R.id.tvEmpty)
@@ -110,24 +106,7 @@ class MainActivity : AppCompatActivity() {
             cleanKey = cfg.cleanKey
             tvGreeting.text = cfg.greeting
             tvSubtitle.text = cfg.subtitle
-            renderHotCards(cfg.hotWords)
             Api.autoClean(cleanKey) // 配置加载后触发清理（使用后台配置的 Key）
-        }
-    }
-
-    @SuppressLint("SetTextI18n")
-    private fun renderHotCards(hot: List<HotWord>) {
-        hotRow.removeAllViews()
-        for (h in hot) {
-            if (h.title.isEmpty() || h.kw.isEmpty()) continue
-            val v = LayoutInflater.from(this).inflate(R.layout.item_hot_card, hotRow, false)
-            v.findViewById<TextView>(R.id.tvHotTitle).text = h.title
-            v.findViewById<TextView>(R.id.tvHotKw).text = h.kw
-            v.setOnClickListener {
-                etKeyword.setText(h.kw)
-                doSearch()
-            }
-            hotRow.addView(v)
         }
     }
 
@@ -139,7 +118,6 @@ class MainActivity : AppCompatActivity() {
         }
         HistoryStore.add(this, kw)
         renderHistory()
-        hotBar.visibility = View.GONE
         progressBar.visibility = View.VISIBLE
         tvEmpty.visibility = View.GONE
         swipeRefresh.isRefreshing = false
