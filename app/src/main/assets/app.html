@@ -2756,6 +2756,7 @@ on(document, 'click', function(e){
       try { resultPhone.querySelector('.phone-body').scrollTop = 0; } catch(e){}
     }
     if (!nc('search', [currentKw, curPlatform], function(r){
+      if (r && r.error) { toast(String(r.error), resultPhone); applyResults([]); return; }
       applyResults((r && r.results) || []);
     })) applyResults([]);
   }
@@ -4672,7 +4673,7 @@ on(document, 'click', function(e){
         // 好单库返回 data.red_activity + data.time_activity（不是扁平数组）
         var arr = [].concat(dt.red_activity || [], dt.time_activity || []);
         if (!arr.length && Array.isArray(dt)) arr = dt;
-        wbrCache[plat] = arr;
+        if (arr.length) wbrCache[plat] = arr; // 空结果不缓存，下次进入可重试
         return arr;
       }).catch(function(){ return []; });
   }
@@ -4714,7 +4715,8 @@ on(document, 'click', function(e){
       if (wbrActIdx >= acts.length) wbrActIdx = 0;
       var cardsHtml = acts.map(function(a){
         var cover = String(a && a.activity_image || '').replace(/^http:/,'https:');
-        return '<div class="wbr-cover-card">' + (cover ? '<img src="'+cover+'" alt="" loading="lazy">' : '') + '</div>';
+        if (!/^https:\/\//i.test(cover)) cover = '';
+        return '<div class="wbr-cover-card">' + (cover ? '<img src="'+escHtml(cover)+'" alt="" loading="lazy">' : '') + '</div>';
       });
       track.innerHTML = !cardsHtml.length ? '<div class="wbr-empty">暂无活动，稍后再试</div>'
         : (cardsHtml.length > 1 ? cardsHtml[cardsHtml.length - 1] + cardsHtml.join('') + cardsHtml[0] : cardsHtml[0]);

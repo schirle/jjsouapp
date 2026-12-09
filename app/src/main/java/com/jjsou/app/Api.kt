@@ -1,6 +1,7 @@
 package com.jjsou.app
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -249,11 +250,12 @@ object Api {
         } catch (e: Exception) { emptyList() }
     }
 
-    /** 搜索关键词：先直连上游（网页同款），失败再回退本站代理 */
+    /** 搜索关键词：上游与本地置顶并发，避免串行叠加超时 */
     suspend fun search(keyword: String, disk: String = "全部", sort: String = "hot"): SearchResult = withContext(Dispatchers.IO) {
+        val localDeferred = async(Dispatchers.IO) { searchLocal(keyword, disk) }
         val up = searchUpstream(keyword, disk)
         if (up != null) {
-            val local = searchLocal(keyword, disk)
+            val local = localDeferred.await()
             if (local.isNotEmpty()) {
                 return@withContext SearchResult(
                     results = local + up.results,
@@ -263,6 +265,7 @@ object Api {
             }
             return@withContext up
         }
+        localDeferred.cancel()
         val body = JSONObject().apply {
             put("q", keyword)
             put("cat", "全部")
@@ -274,8 +277,12 @@ object Api {
         val text = post("search", body) ?: return@withContext SearchResult(error = "网络请求失败，请检查网络或域名配置")
         try {
             val j = JSONObject(text)
-            // 后端错误统一为 {"ok":false,"error":"..."}，原条件把 ok=false 排除了，错误被吞成「没有结果」
-            val err = if (j.optBoolean("error", false)) "" else j.optString("error", "")
+            // 兼容 {"ok":false,"error":"..."} 与 {"error":true,"message":"..."} 两种错误形态
+            val err = when {
+                j.optBoolean("error", false) -> j.optString("message", j.optString("error", ""))
+                j.has("ok") && !j.optBoolean("ok", true) -> j.optString("error", j.optString("message", ""))
+                else -> j.optString("error", "")
+            }
             if (err.isNotBlank()) return@withContext SearchResult(error = err)
             val arr = j.optJSONArray("results")
             val list = mutableListOf<ResourceItem>()

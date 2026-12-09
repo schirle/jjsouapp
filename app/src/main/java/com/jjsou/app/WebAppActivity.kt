@@ -51,6 +51,8 @@ class WebAppActivity : AppCompatActivity() {
     private var sbLightIcons: Boolean = true
     private var cachedConfigJson: String = ""
     private var configJob: Job? = null
+    private var torchOn: Boolean = false
+    private var torchCameraId: String? = null
     private val configPrefs by lazy { getSharedPreferences("jjsou_config_cache", Context.MODE_PRIVATE) }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
@@ -361,7 +363,25 @@ class WebAppActivity : AppCompatActivity() {
         } catch (_: Exception) {}
     }
 
+    private fun closeTorch() {
+        if (!torchOn) return
+        try {
+            torchCameraId?.let { id ->
+                (getSystemService(Context.CAMERA_SERVICE) as? android.hardware.camera2.CameraManager)
+                    ?.setTorchMode(id, false)
+            }
+        } catch (_: Throwable) {}
+        torchOn = false
+        torchCameraId = null
+    }
+
+    override fun onStop() {
+        closeTorch()
+        super.onStop()
+    }
+
     override fun onDestroy() {
+        closeTorch()
         closeSplash()
         closeInAppWeb()
         resetBrightness()
@@ -689,6 +709,8 @@ class WebAppActivity : AppCompatActivity() {
                     as? android.hardware.camera2.CameraManager ?: return
                 val id = cm.cameraIdList.firstOrNull() ?: return
                 cm.setTorchMode(id, on)
+                torchOn = on
+                torchCameraId = if (on) id else null
             } catch (e: Throwable) {}
         }
 
@@ -892,7 +914,21 @@ class WebAppActivity : AppCompatActivity() {
                             conn.readTimeout = 15000
                             conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36 JJSouApp")
                             conn.setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
-                            conn.inputStream.use { it.readBytes() }
+                            val maxBytes = 20 * 1024 * 1024
+                            if (conn.contentLength > maxBytes) throw IllegalArgumentException("image too large")
+                            conn.inputStream.use { input ->
+                                val out = java.io.ByteArrayOutputStream()
+                                val buf = ByteArray(8192)
+                                var total = 0
+                                while (true) {
+                                    val n = input.read(buf)
+                                    if (n < 0) break
+                                    total += n
+                                    if (total > maxBytes) throw IllegalArgumentException("image too large")
+                                    out.write(buf, 0, n)
+                                }
+                                out.toByteArray()
+                            }
                         } finally {
                             conn.disconnect()
                         }
