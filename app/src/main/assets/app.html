@@ -2817,7 +2817,12 @@ on(document, 'click', function(e){
     grid.querySelectorAll('.it').forEach(function(it, i){
       var c = list[i], act = String(c.action || '');
       it.onclick = function(){
-        if (act.indexOf('页面:') === 0) { var n = parseInt(act.slice(3), 10); if (n > 0) openPage(n); }
+        if (act.indexOf('页面:') === 0) {
+          var v = act.slice(3).trim();
+          if (v.indexOf('榜单:') === 0) { openFilmPage(v.slice(3).trim()); return; }
+          var n = parseInt(v, 10); if (n > 0) openPage(n);
+        }
+        else if (act.indexOf('榜单:') === 0) { openFilmPage(act.slice(3).trim()); }
         else if (act.indexOf('搜索:') === 0) { var kw = act.slice(3).trim() || c.title; doSearch(kw, curPlatform); }
         else { doSearch(c.title, curPlatform); }
       };
