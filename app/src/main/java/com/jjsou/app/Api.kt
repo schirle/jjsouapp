@@ -98,6 +98,12 @@ object Api {
         "guangya" to "光鸭网盘", "gy" to "光鸭网盘", "aliyun" to "阿里云盘", "123" to "123网盘",
         "115" to "115网盘", "tianyi" to "天翼云盘", "mobile" to "移动云盘", "magnet" to "BT"
     )
+    /** 中文平台名 -> 上游 cloud_types 键（POST 搜索时下推给上游，拿该平台全量结果） */
+    private val DISK_TO_CHANNEL = mapOf(
+        "夸克网盘" to "quark", "百度网盘" to "baidu", "迅雷网盘" to "xunlei", "UC网盘" to "uc",
+        "光鸭网盘" to "guangya", "阿里云盘" to "aliyun", "123网盘" to "123", "115网盘" to "115",
+        "天翼云盘" to "tianyi", "移动云盘" to "mobile", "BT" to "magnet"
+    )
 
     /** 网盘中文名 -> 上游 channel（筛选时用），与前端 api.js 的 DISK_CHANNEL 一致 */
     val DISK_CHANNELS = listOf("全部", "夸克网盘", "百度网盘", "UC网盘", "迅雷网盘", "阿里云盘", "123网盘", "115网盘", "天翼云盘", "BT")
@@ -167,15 +173,21 @@ object Api {
         )
     }
 
-    /** 网页同款：直连上游 GET 检索，解析 merged_by_type；失败或无结果返回 null */
+    /** 网页同款：直连上游 POST 检索，解析 merged_by_type；失败或无结果返回 null
+     *  指定平台时带 cloud_types——上游对该分类全量返回；不带则每类只给默认6条。 */
     private suspend fun searchUpstream(keyword: String, disk: String): SearchResult? = withContext(Dispatchers.IO) {
         try {
-            // 与网页端 searchDirect 一致：不带 cloud_types，上游返回全部；
-            // 网盘筛选交给 APP 端 result 过滤（查不到该盘则保留全部，避免误判暂无数据）。
-            val url = StringBuilder(upstreamUrl()).append("?kw=").append(URLEncoder.encode(keyword, "UTF-8"))
+            val channel = DISK_TO_CHANNEL[disk] ?: ""
+            val body = JSONObject().apply {
+                put("kw", keyword)
+                if (channel.isNotEmpty()) put("cloud_types", channel)
+            }.toString()
             val text = request(
-                method = "GET", url = url.toString(), timeoutMs = 20000,
-                headers = mapOf("Accept" to "application/json")
+                method = "POST", url = upstreamUrl(), body = body, timeoutMs = 20000,
+                headers = mapOf(
+                    "Content-Type" to "application/json;charset=utf-8",
+                    "Accept" to "application/json"
+                )
             ) ?: return@withContext null
             val j = JSONObject(text)
             if (j.optInt("code", -1) != 0) return@withContext null

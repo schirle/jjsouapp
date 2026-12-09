@@ -2100,25 +2100,22 @@ on(document, 'click', function(e){
   var TAB_MAP = { home:0, welfare:5, tool:8, more:2 };
   [0, 2, 5].forEach(function(i){ phones[i].classList.add('has-tabbar'); });
   var pageEnterHooks = {}, pageLeaveHooks = {};
-  /* 顶部为渐变/图片等取不到纯色时，用代表色给状态栏染色；键为顶部元素选择器 */
+  /* 顶部为渐变/图片时给状态栏取代表色；纯色元素一律读真实背景，避免改了CSS却状态栏不同步 */
   var SB_GRADIENT = [
-    ['.cp-hero', '#FF6451', false],
     ['.wbr-hero', '#F4512F', false],
     ['.muyu-stage', '#FFF8E1', true]
   ];
   function applyStatusBar(idx){
     var p = phones[idx]; if (!p) return;
-    var color = '', light = true;
-    // 1) 渐变/图片顶部：用映射代表色（翻页后立即生效，不依赖布局高度）
+    var color = '', light = true, fromGradient = false;
+    // 1) 仅渐变/图片顶部用代表色；纯色（如 .cp-hero）走后面的真实采样
     for (var i=0;i<SB_GRADIENT.length;i++){
       var g = SB_GRADIENT[i], el = p.querySelector(g[0]);
       if (el && !el.closest('.hidden') && el.getClientRects().length) {
         var bgImg = '';
         try { bgImg = getComputedStyle(el).backgroundImage || ''; } catch(e){}
         var gm = bgImg.match(/rgba?\([^)]*\)/);
-        color = gm ? gm[0] : g[1];
-        light = g[2];
-        break;
+        if (gm) { color = gm[0]; light = g[2]; fromGradient = true; break; }
       }
     }
     // 2) 取页面顶部真实渲染色：从页面内顶部几个采样点向上找第一个非透明背景
@@ -2162,8 +2159,7 @@ on(document, 'click', function(e){
       else color = '#FFFFFF';
     }
     // 3) 亮度判断图标深浅（白底->深色图标）
-    if (color === '#F4512F' || color === '#4F46E5') light = false;
-    else if (!SB_GRADIENT.some(function(g){ return p.querySelector(g[0]); })) {
+    if (!fromGradient) {
       var r=parseInt(color.slice(1,3),16),g3=parseInt(color.slice(3,5),16),b2=parseInt(color.slice(5,7),16);
       light = (r*299+g3*587+b2*114)/1000 > 150;
     }
@@ -2631,15 +2627,19 @@ on(document, 'click', function(e){
     var lastSig = null;
     try { lastSig = localStorage.getItem(EAT_REMOTE_SIG_KEY); } catch(e){}
     EAT_CUSTOM = foods;
-    if (lastSig !== remoteSig) {
+    // 后台配了清单就以它为准：缓存签名即使相同也覆盖一次，避免旧缓存（含 emoji）一直占用
+    if (!foods.length) {
+      // 后台没配：只在从未初始化过时写默认，保留用户在 APP 内的编辑
       try {
-        if (foods.length) {
-          localStorage.setItem(EAT_KEY, JSON.stringify(foods));
-          localStorage.setItem(EAT_SIG_KEY, remoteSig);
-        } else {
-          localStorage.removeItem(EAT_KEY);
-          localStorage.removeItem(EAT_SIG_KEY);
-        }
+        if (!localStorage.getItem(EAT_KEY)) localStorage.removeItem(EAT_SIG_KEY);
+        localStorage.setItem(EAT_REMOTE_SIG_KEY, remoteSig);
+      } catch(e){}
+    } else if (lastSig !== remoteSig || (function(){
+      try { return JSON.parse(localStorage.getItem(EAT_KEY) || '[]').join('|') !== foods.join('|'); } catch(e){ return true; }
+    })()) {
+      try {
+        localStorage.setItem(EAT_KEY, JSON.stringify(foods));
+        localStorage.setItem(EAT_SIG_KEY, remoteSig);
         localStorage.setItem(EAT_REMOTE_SIG_KEY, remoteSig);
       } catch(e){}
     }
@@ -4155,31 +4155,36 @@ on(document, 'click', function(e){
     if (cpdPhone) cpdPhone.style.setProperty('--cpd', c.color);
     var picsWrap = document.getElementById('cpdPics');
     if (picsWrap) {
-      var pics = (item.pics && item.pics.length) ? item.pics : (item.pic ? [item.pic] : []);
-      // 用主图作为所有图的兜底，加载失败时回退主图，绝不显示占位字
+      var pics = ((item.pics && item.pics.length) ? item.pics : (item.pic ? [item.pic] : []))
+        .filter(function(u){ return !!u && /^https?:\/\//i.test(String(u)); });
+      // 用主图作为所有图的兜底，加载失败时回退主图，主图也失败就剔除该张（绝不留下空白页）
       var fallbackPic = pics[0] || '';
       picsWrap.innerHTML = (pics.length ? pics : ['']).map(function(u){
         return '<div class="slide"><img src="' + escHtml(u) + '" data-src="' + escHtml(u) + '" alt=""></div>';
       }).join('');
       picsWrap.querySelectorAll('img').forEach(function(img){
         img.setAttribute('draggable', 'false');
-        function useFallback(){
-          if (img.dataset.done === '1') return;
-          // 回退主图，主图自己也失败则剔除该张
-          if (fallbackPic && img.getAttribute('data-src') !== fallbackPic) {
-            img.dataset.done = '1';
-            img.setAttribute('data-src', fallbackPic); img.src = fallbackPic; return;
-          }
+        function dropSlide(){
           var slide = img.parentNode, wrap = slide ? slide.parentNode : null;
           if (wrap && wrap.children.length > 1) {
             wrap.removeChild(slide);
             cpdSetPic(Math.min(cpdPicIdx, wrap.children.length - 1), true);
-          } else { img.style.display = 'none'; }
+          } else { img.style.removeProperty('display'); img.style.opacity = '0'; }
+        }
+        function useFallback(){
+          if (img.dataset.done === '1') return;
+          // 第一次失败：回退主图；主图自己再失败：剔除该张，避免滑到空白
+          if (fallbackPic && img.getAttribute('data-src') !== fallbackPic) {
+            img.dataset.tries = '1';
+            img.setAttribute('data-src', fallbackPic); img.src = fallbackPic; return;
+          }
+          dropSlide();
         }
         img.addEventListener('load', function(){ img.dataset.done = '1'; });
         img.addEventListener('error', function(){ useFallback(); });
-        // 请求挂起（既不 load 也不 error）时 3.5s 后回退主图
-        setTimeout(function(){ if (!img.complete || img.naturalWidth === 0) useFallback(); }, 3500);
+        // 请求挂起（既不 load 也不 error）时 2s 回退主图，4s 仍无图则剔除
+        setTimeout(function(){ if (!img.complete || img.naturalWidth === 0) useFallback(); }, 2000);
+        setTimeout(function(){ if (!img.complete || img.naturalWidth === 0) dropSlide(); }, 4000);
       });
       cpdSetPic(0, true);
     }
@@ -4280,6 +4285,7 @@ on(document, 'click', function(e){
       viewerUrls = [];
       for (var i = 0; i < slides.length; i++){
         var im = slides[i].querySelector('img');
+        if (im && im.dataset.done !== '1') continue; // 加载失败的图不进大图查看器
         var raw = im ? (im.getAttribute('data-src') || im.src) : '';
         if (raw) viewerUrls.push(raw);
       }

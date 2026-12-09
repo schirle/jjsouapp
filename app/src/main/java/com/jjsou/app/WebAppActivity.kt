@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -236,10 +237,16 @@ class WebAppActivity : AppCompatActivity() {
         } catch (_: Exception) {}
     }
 
+    private var webPrevSbColor: Int? = null
+    private var webPrevSbLight: Boolean? = null
+
     private fun openInAppWeb(url: String) {
         if (url.isBlank()) return
         try {
             closeInAppWeb()
+            // 记录进入网页前的状态栏配色，关闭网页时恢复（否则复用发现页颜色）
+            webPrevSbColor = sbColor
+            webPrevSbLight = sbLightIcons
             val web = WebView(this)
             web.settings.apply {
                 javaScriptEnabled = true
@@ -250,6 +257,33 @@ class WebAppActivity : AppCompatActivity() {
                 userAgentString = "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36 JJSouApp"
             }
             web.webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    // 识别网页顶部背景色，让状态栏与网页一致
+                    view?.evaluateJavascript(
+                        "(function(){var els=[document.body,document.documentElement," +
+                        "document.querySelector('header'),document.querySelector('nav'),document.querySelector('.header')];" +
+                        "for(var i=0;i<els.length;i++){var e=els[i];if(!e)continue;var c=getComputedStyle(e).backgroundColor;" +
+                        "if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;}return '#FFFFFF';})()"
+                    ) { raw ->
+                        try {
+                            var hex = raw?.trim()?.trim('"') ?: "#FFFFFF"
+                            val m = Regex("rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)").find(hex)
+                            if (m != null) {
+                                val r = m.groupValues[1].toInt(); val g = m.groupValues[2].toInt(); val b = m.groupValues[3].toInt()
+                                hex = "#" + listOf(r, g, b).joinToString("") { "%02X".format(it) }
+                            }
+                            val c = Color.parseColor(hex)
+                            val lum = (Color.red(c) * 299 + Color.green(c) * 587 + Color.blue(c) * 114) / 1000f
+                            val light = lum > 150
+                            sbColor = c; sbLightIcons = light
+                            runOnUiThread {
+                                window.statusBarColor = c
+                                WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = light
+                            }
+                        } catch (_: Exception) {}
+                    }
+                }
                 override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
                     if (url.isNullOrBlank()) return false
                     val lower = url.lowercase()
@@ -295,6 +329,17 @@ class WebAppActivity : AppCompatActivity() {
             web.destroy()
         }
         inAppWeb = null
+        // 关闭网页后恢复进入前的状态栏配色（主页面自己会再按当前页刷新）
+        webPrevSbColor?.let { c ->
+            sbColor = c
+            sbLightIcons = webPrevSbLight ?: true
+            runOnUiThread {
+                window.statusBarColor = c
+                WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = sbLightIcons
+            }
+        }
+        webPrevSbColor = null
+        webPrevSbLight = null
     }
 
     override fun onBackPressed() {
