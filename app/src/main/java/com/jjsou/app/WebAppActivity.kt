@@ -452,7 +452,7 @@ class WebAppActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 var out = "[]"
                 try {
-                    val text = Api.getRaw("$API?action=search.hot&limit=10")
+                    val text = Api.getRaw("${Api.BASE_URL}/api/index.php?action=search.hot&limit=10")
                     if (!text.isNullOrEmpty()) {
                         val j = JSONObject(text)
                         val arr = j.optJSONArray("hotList") ?: j.optJSONArray("list") ?: j.optJSONArray("data")
