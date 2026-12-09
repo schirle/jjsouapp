@@ -50,6 +50,7 @@ data class AppConfig(
     val hotWords: List<HotWord> = emptyList(),
     val feedbackKey: String = "",
     val downloadUrl: String = "",
+    val upstreamHost: String = "",
     val searchPlaceholder: String = "搜索网盘资源",
     val resultPlaceholder: String = "输入关键词搜索",
     val eatFoods: List<String> = emptyList(),
@@ -79,15 +80,19 @@ object Api {
     private const val API = "$BASE_URL/api/index.php"
     private const val UA = "JJSou-Android/1.0"
 
-    /** 网页端同款上游检索 API（直连，失败再回退本站代理） */
+    /** 网页端同款上游检索 API（直连，失败再回退本站代理）。后台「资源接口」可覆盖，默认同网页端 */
     private const val UPSTREAM_URL = "https://jjsou.pages.dev/api/search"
+    @Volatile
+    private var upstreamOverride: String = ""
 
-    /** 与前端 api.js 一致的 channel 映射 */
-    private val DISK_TO_CHANNEL = mapOf(
-        "夸克网盘" to "quark", "百度网盘" to "baidu", "迅雷网盘" to "xunlei", "UC网盘" to "uc",
-        "阿里云盘" to "aliyun", "123网盘" to "123", "115网盘" to "115",
-        "天翼云盘" to "tianyi", "移动云盘" to "mobile", "BT" to "magnet"
-    )
+    /** 由 app.config 下发的上游域名覆盖（后台配置，跟随网页端） */
+    fun setUpstream(url: String) {
+        val u = url.trim()
+        upstreamOverride = if (u.startsWith("http", ignoreCase = true)) u.trimEnd('/') else ""
+    }
+
+    private fun upstreamUrl(): String = upstreamOverride.ifEmpty { UPSTREAM_URL }
+
     private val CHANNEL_TO_DISK = mapOf(
         "quark" to "夸克网盘", "baidu" to "百度网盘", "xunlei" to "迅雷网盘", "uc" to "UC网盘",
         "guangya" to "光鸭网盘", "gy" to "光鸭网盘", "aliyun" to "阿里云盘", "123" to "123网盘",
@@ -165,9 +170,9 @@ object Api {
     /** 网页同款：直连上游 GET 检索，解析 merged_by_type；失败或无结果返回 null */
     private suspend fun searchUpstream(keyword: String, disk: String): SearchResult? = withContext(Dispatchers.IO) {
         try {
-            val ct = DISK_TO_CHANNEL[disk]
-            val url = StringBuilder(UPSTREAM_URL).append("?kw=").append(URLEncoder.encode(keyword, "UTF-8"))
-            if (ct != null) url.append("&cloud_types=").append(ct)
+            // 与网页端 searchDirect 一致：不带 cloud_types，上游返回全部；
+            // 网盘筛选交给 APP 端 result 过滤（查不到该盘则保留全部，避免误判暂无数据）。
+            val url = StringBuilder(upstreamUrl()).append("?kw=").append(URLEncoder.encode(keyword, "UTF-8"))
             val text = request(
                 method = "GET", url = url.toString(), timeoutMs = 20000,
                 headers = mapOf("Accept" to "application/json")
@@ -417,6 +422,8 @@ object Api {
                 image = sp?.optString("image", "") ?: "",
                 seconds = (sp?.optInt("seconds", 3) ?: 3).coerceIn(1, 10)
             )
+            val upstream = j.optString("upstreamHost", "")
+            setUpstream(upstream)
             AppConfig(
                 greeting = j.optString("greeting", "想搜点什么？"),
                 appName = j.optString("appName", "勾勾盘搜"),
@@ -437,6 +444,7 @@ object Api {
                 hotWords = hot,
                 feedbackKey = j.optString("feedbackKey", ""),
                 downloadUrl = j.optString("downloadUrl", ""),
+                upstreamHost = upstream,
                 searchPlaceholder = j.optString("searchPlaceholder", "搜索网盘资源"),
                 resultPlaceholder = j.optString("resultPlaceholder", "输入关键词搜索"),
                 eatFoods = foods,

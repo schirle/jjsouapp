@@ -307,55 +307,42 @@
   .nd-reader .ft div.full{background:linear-gradient(135deg,#F59E0B,#EA580C);color:#fff;flex:none}
   .nd-reader .ft span{font-size:11px;color:#A79E8B}
 
-  /* 全网优惠券搜索（发现页） */
-  .cp-page{background:#F4F5F9}
-  .wf-list{flex:1;overflow-y:auto;padding:0 0 20px;background:#F4F5F9}
-  .cp-hero{background:#FF6451;padding:calc(env(safe-area-inset-top) + 12px) 16px 16px;flex:none;color:#fff;border-radius:0 0 22px 22px}
-  .cp-top{display:flex;align-items:center;justify-content:center;height:32px}
-  .cp-back{width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-  .cp-back img{width:15px;height:15px;filter:brightness(0) invert(1)}
-  .cp-title{font-size:16px;font-weight:800;letter-spacing:.5px}
-  .cp-mine{font-size:11.5px;cursor:pointer;min-width:28px;text-align:right}
-  .cp-search{margin-top:12px;height:42px;background:#fff;border-radius:22px;display:flex;align-items:center;padding:0 4px 0 14px;box-shadow:0 6px 16px rgba(178,42,30,.16)}
+  /* 福利中心（发现页）：综合福利入口，弱化商城感 */
+  .cp-page{background:#F5F7FB}
+  .wf-list{flex:1;overflow-y:auto;padding:0 0 20px;background:#F5F7FB}
+  .cp-hero{background:linear-gradient(135deg,#4F46E5,#2563EB);padding:calc(env(safe-area-inset-top) + 14px) 16px 18px;flex:none;color:#fff;border-radius:0 0 22px 22px}
+  .cp-top{display:flex;align-items:center;justify-content:center;height:30px}
+  .cp-title{font-size:17px;font-weight:800;letter-spacing:.5px}
+  .cp-sub{text-align:center;font-size:11px;color:rgba(255,255,255,.82);margin-top:2px}
+  .cp-search{margin-top:14px;height:42px;background:#fff;border-radius:11px;display:flex;align-items:center;padding:0 4px 0 13px;box-shadow:0 6px 16px rgba(15,23,42,.12)}
   .cp-search .ic{color:#94A3B8;flex:none;display:flex}
   .cp-search .ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
   .cp-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:12.5px;color:#0F172A;padding:0 8px;font-family:inherit}
   .cp-search input::placeholder{color:#CBD5E1}
-  .cp-go{flex:none;background:linear-gradient(100deg,#FF8A5B,#F4512F);color:#fff;font-size:11.5px;font-weight:800;padding:9px 16px;border-radius:20px;cursor:pointer}
+  .cp-go{flex:none;background:#2563EB;color:#fff;font-size:11.5px;font-weight:800;padding:9px 14px;border-radius:8px;cursor:pointer}
   .cp-hot-wrap{margin-top:12px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
   .cp-hot-wrap::-webkit-scrollbar{display:none}
   .cp-hot{display:flex;gap:7px}
   .cp-hot-empty{font-size:10.5px;color:rgba(255,255,255,.75)}
-  .wf-hot-item{display:inline-flex;align-items:center;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:10.5px;font-weight:600;padding:5px 11px;border-radius:16px;flex:none;cursor:pointer}
-  .wf-hot-item .n,.wf-hot-item .a{display:none}
-  .cp-stats{display:flex;align-items:center;background:#fff;border-radius:14px;margin:12px 14px;padding:16px 6px;flex:none;box-shadow:0 4px 14px rgba(15,23,42,.05)}
-  .cp-stats .s{flex:1;text-align:center}
-  .cp-stats .s b{display:block;font-size:18px;color:#F4512F;font-weight:900;line-height:1.2}
-  .cp-stats .s span{display:block;font-size:10.5px;color:#94A3B8;margin-top:7px}
-  .cp-stats .sep{width:1px;height:26px;background:#F1F5F9}
-  .cp-card{border-radius:16px;margin:0 14px 12px;padding:16px;flex:none;overflow:hidden;position:relative}
-  .cp-takeout{background:linear-gradient(135deg,#FF8359,#F4512F);color:#fff;box-shadow:0 8px 20px rgba(244,81,47,.22)}
-  .cp-ch{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}
-  .cp-ch svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:1.8;flex:none}
-  .cp-cd{font-size:10.5px;opacity:.92;margin-top:7px}
-  .cp-coupons{display:flex;gap:8px;margin-top:14px;position:relative;z-index:1}
-  .cp-coupon{flex:1;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.36);border-radius:10px;padding:11px 4px 10px;text-align:center;cursor:pointer}
-  .cp-coupon.mid{background:#fff;color:#F4512F;border-color:#fff}
-  .cp-coupon b{display:block;font-size:19px;font-weight:900;line-height:1.1}
-  .cp-coupon span{display:block;font-size:9.5px;opacity:.92;margin-top:4px}
-  .cp-claim{margin-top:14px;display:inline-block;background:#fff;color:#F4512F;font-size:11px;font-weight:800;padding:9px 15px;border-radius:20px;cursor:pointer;position:relative;z-index:1}
-  .cp-deco{position:absolute;right:-34px;top:34px;width:150px;height:150px;border:12px solid rgba(255,255,255,.12);border-radius:18px;transform:rotate(-18deg);pointer-events:none}
-  .cp-deco::after{content:'';position:absolute;left:32px;top:32px;width:46px;height:46px;border-radius:50%;background:rgba(255,180,80,.36)}
-  .cp-seckill{background:linear-gradient(135deg,#6D3A70,#452049);color:#fff}
-  .cp-sh{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:800}
-  .cp-sh svg{width:16px;height:16px;fill:#FFD166;stroke:none;vertical-align:-2px;margin-right:3px}
-  .cp-timer{font-size:10px;font-weight:600;opacity:.92}
-  .cp-timer b{display:inline-block;background:rgba(0,0,0,.3);padding:3px 5px;border-radius:5px;font-variant-numeric:tabular-nums;margin-left:3px}
-  .cp-secs{display:flex;gap:8px;margin-top:14px}
-  .cp-sec{flex:1;background:rgba(255,255,255,.1);border-radius:10px;padding:12px 4px 10px;text-align:center}
-  .cp-sec b{display:block;font-size:17px;font-weight:900}
-  .cp-sec span{display:block;font-size:9px;opacity:.78;margin-top:4px}
-  .cp-sec i{display:block;font-style:normal;background:#fff;color:#6D3A70;font-size:10px;font-weight:800;border-radius:12px;padding:6px 0;margin-top:9px;cursor:pointer}
+  .wf-hot-item{display:inline-flex;align-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:10.5px;font-weight:600;padding:5px 11px;border-radius:16px;flex:none;cursor:pointer}
+  .wf-welfare{margin:0 14px 12px;background:#fff;border:1px solid #E8EDF5;border-radius:14px;padding:11px 12px;box-shadow:0 4px 14px rgba(15,23,42,.04)}
+  .wf-wl + .wf-wl{margin-top:9px;padding-top:9px;border-top:1px solid #F1F5F9}
+  .wf-wl-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .wf-wl-h b{font-size:12.5px;color:#0F172A}
+  .wf-wl-h small{font-size:9.5px;color:#94A3B8}
+  .cp-coupons{display:flex;gap:7px;margin-top:8px}
+  .cp-coupon{flex:1;background:#F8FAFC;border:1px solid #E8EDF5;border-radius:8px;padding:7px 3px 6px;text-align:center;cursor:pointer}
+  .cp-coupon.mid{background:#EEF2FF;border-color:#C7D2FE}
+  .cp-coupon b{display:block;font-size:15px;font-weight:900;line-height:1.1;color:#4F46E5}
+  .cp-coupon.mid b{color:#4338CA}
+  .cp-coupon span{display:block;font-size:8.5px;color:#64748B;margin-top:2px}
+  .cp-secs{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+  .cp-sec{flex:1;min-width:0;background:#F8FAFC;border:1px solid #E8EDF5;border-radius:8px;padding:7px 3px 6px;text-align:center;cursor:pointer}
+  .cp-sec b{display:block;font-size:14px;font-weight:900;color:#0F172A}
+  .cp-sec span{display:block;font-size:8.5px;color:#94A3B8;margin-top:2px}
+  .cp-sec i{display:block;font-style:normal;color:#4F46E5;font-size:9.5px;font-weight:800;margin-top:4px}
+  .wf-morebtn{margin-top:9px;text-align:center;background:#F5F7FB;color:#4F46E5;font-size:10.5px;font-weight:800;padding:8px;border-radius:8px;cursor:pointer}
+  .cp-timer{display:none}
   .wf-sec-title{display:flex;align-items:center;justify-content:space-between;margin:6px 16px 10px}
   .wf-sec-title span{font-size:14px;font-weight:900;color:#0F172A}
   .wf-sec-title small{font-size:10px;color:#94A3B8}
@@ -427,10 +414,17 @@
   #cpdPhone .cpd-pic{height:320px;margin:0 -10px;background:#F8F9FB;position:relative;overflow:hidden;border-radius:0 0 12px 12px}
   #cpdPhone .cpd-pics{height:100%;width:100%;display:flex;overflow:hidden;touch-action:pan-y;will-change:transform;user-select:none}
   #cpdPhone .cpd-pics .slide{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center}
-  #cpdPhone .cpd-pics .slide img{width:100%;height:100%;object-fit:contain;padding:20px;box-sizing:border-box;user-select:none;-webkit-user-drag:none}
+  #cpdPhone .cpd-pics .slide img{width:100%;height:100%;object-fit:contain;padding:20px;box-sizing:border-box;user-select:none;-webkit-user-drag:none;pointer-events:none}
+  #cpdPhone .cpd-pics .slide{background:linear-gradient(135deg,#fff,#f6f8fb)}
   #cpdPhone .cpd-pics .slide .ph{font-size:80px;font-weight:900}
+  #cpdPhone .cpd-arrow{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:rgba(15,23,42,.34);color:#fff;font-size:20px;line-height:30px;text-align:center;z-index:3;cursor:pointer;user-select:none}
+  #cpdPhone .cpd-arrow.prev{left:8px}
+  #cpdPhone .cpd-arrow.next{right:8px}
   #cpdPhone .cpd-pic .cpd-count{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.5);color:#fff;font-size:10px;border-radius:10px;padding:3px 9px;pointer-events:none}
-  #cpdPhone .cpd-plat,#cpdPhone .cpd-rib,#cpdPhone .cpd-steps{display:none!important}
+  #cpdPhone .cpd-plat,#cpdPhone .cpd-rib{display:none!important}
+  #cpdPhone .cpd-steps{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:10px}
+  #cpdPhone .cpd-steps span{font-size:11px;color:#64748b;background:#f1f5f9;border-radius:6px;padding:4px 8px}
+  #cpdPhone .cpd-steps i{font-style:normal;color:#94a3b8;font-size:12px}
   #cpdPhone .cpd-main{background:#fff;margin:0 0 8px;padding:14px 12px;border-radius:10px}
   #cpdPhone .cpd-price{padding:0;display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
   #cpdPhone .cpd-price .lab{font-size:11px;color:#fff;background:var(--cpd);border-radius:4px;padding:2px 5px;font-weight:800}
@@ -458,25 +452,43 @@
   #cpdPhone .cpd-open:active{opacity:.92}
   #cpdPhone .cpd-open::after{content:'›';font-size:20px;line-height:1;margin-left:4px;font-weight:500}
   /* 外卖红包领取页 */
-  .wbr-hero{padding:16px 14px 20px;background:linear-gradient(135deg,#FF8359,#F4512F);color:#fff;flex:none}
-  .wbr-t{font-size:20px;font-weight:900}
-  .wbr-s{font-size:11px;opacity:.9;margin-top:5px}
-  .wbr-tabs{display:flex;gap:8px;margin-top:16px}
-  .wbr-tabs span{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;text-align:center;font-size:12px;font-weight:700;padding:9px 0;border-radius:20px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);cursor:pointer}
-  .wbr-tabs span img{width:18px;height:18px;object-fit:contain;border-radius:4px;background:#fff;padding:1px}
-  .wbr-tabs span.on{background:#fff;color:#F4512F;border-color:#fff}
-  .wbr-body{flex:1;overflow-y:auto;background:#F4F5F9;padding:14px}
-  .wbr-card{background:#fff;border-radius:16px;padding:24px 16px 18px;text-align:center;border:1px solid #FEE2E2}
-  .wbr-amt{font-size:40px;font-weight:900;color:#F4512F;line-height:1}
-  .wbr-cond{font-size:12px;color:#64748B;margin-top:8px}
-  .wbr-line{border-top:1px dashed #FECACA;margin:16px 0 12px}
-  .wbr-tip{font-size:11px;color:#94A3B8}
-  .wbr-more{display:flex;gap:10px;margin-top:12px}
-  .wbr-mini{flex:1;background:#fff;border-radius:12px;padding:12px 6px;text-align:center;border:1px solid #F1F5F9}
-  .wbr-mini b{display:block;font-size:18px;color:#F4512F;font-weight:900}
-  .wbr-mini span{display:block;font-size:10px;color:#94A3B8;margin-top:4px}
-  .wbr-bottom{flex:none;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #F1F5F9}
-  .wbr-claim{height:46px;border-radius:23px;background:linear-gradient(100deg,#FF8A5B,#F4512F);color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .wbr-hero{padding:56px 16px 22px;background:linear-gradient(135deg,#FF8A5B,#F4512F 60%,#E43D2B);color:#fff;flex:none;position:relative;overflow:hidden;border-radius:0 0 24px 24px}
+  .wbr-hero::before{content:"";position:absolute;right:-40px;top:-50px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.1)}
+  .wbr-hero::after{content:"";position:absolute;left:-30px;bottom:-60px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .wbr-t{font-size:22px;font-weight:900;position:relative;z-index:1}
+  .wbr-s{font-size:11.5px;opacity:.92;margin-top:6px;position:relative;z-index:1}
+  .wbr-tabs{display:flex;gap:8px;margin-top:18px;position:relative;z-index:1}
+  .wbr-tabs span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:11.5px;font-weight:700;padding:9px 4px;border-radius:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);cursor:pointer;transition:.2s}
+  .wbr-tabs span img{width:22px;height:22px;object-fit:contain;border-radius:7px;background:#fff;padding:2px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+  .wbr-tabs span[data-p="美团外卖"] img{background:#FFD100}
+  .wbr-tabs span[data-p="淘宝闪购"] img{background:#FF4400}
+  .wbr-tabs span[data-p="京东外卖"] img{background:#E1251B}
+  .wbr-tabs span.on{background:#fff;color:#F4512F;border-color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+  .wbr-body{flex:1;overflow-y:auto;background:#F5F7FB;padding:14px}
+  .wbr-list-head{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px}
+  .wbr-list-head b{font-size:15px;font-weight:800;color:#0F172A}
+  .wbr-list-head span{font-size:11px;color:#94A3B8}
+  .wbr-acts{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 14px 14px;margin:0 -14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .wbr-acts::-webkit-scrollbar{display:none}
+  .wbr-act{flex:0 0 80%;scroll-snap-align:center;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #EEF1F6;box-shadow:0 6px 20px rgba(15,23,42,.08);cursor:pointer;transition:transform .25s ease,box-shadow .25s ease;transform:scale(.94);opacity:.72}
+  .wbr-act.on{transform:scale(1);opacity:1;box-shadow:0 10px 28px rgba(244,81,47,.16)}
+  .wbr-act img{width:100%;display:block;object-fit:cover}
+  .wbr-dots{display:flex;justify-content:center;gap:6px;margin:2px 0 4px}
+  .wbr-dots i{width:6px;height:6px;border-radius:50%;background:#D8DEE9;transition:.2s}
+  .wbr-dots i.on{width:16px;border-radius:4px;background:#F4512F}
+  .wbr-act-txt{padding:10px 12px}
+  .wbr-act-txt b{display:block;font-size:12.5px;color:#0F172A;font-weight:700;line-height:1.5}
+  .wbr-act-txt span{display:block;font-size:10.5px;color:#94A3B8;margin-top:4px}
+  .wbr-act-btns{display:flex;gap:8px;margin-top:9px}
+  .wbr-act-go{flex:1;display:flex;align-items:center;justify-content:center;margin-top:0;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(100deg,#FF8A5B,#F4512F);border-radius:8px;padding:8px 0;font-style:normal;cursor:pointer}
+  .wbr-act-go.wx{color:#07C160;background:#EAF8F0}
+  .wbr-empty{text-align:center;color:#94A3B8;font-size:12px;padding:40px 16px;line-height:1.7}
+  .wbr-guide{margin-top:16px;background:#fff;border-radius:16px;padding:16px;border:1px solid #EEF1F6}
+  .wbr-guide-t{font-size:14px;font-weight:800;color:#0F172A;margin-bottom:12px}
+  .wbr-guide-s{display:flex;align-items:center;gap:10px;font-size:12px;color:#475569;padding:7px 0}
+  .wbr-guide-s span{flex:none;width:22px;height:22px;border-radius:50%;background:#FFF0EC;color:#F4512F;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .wbr-bottom{flex:none;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #F1F5F9}
+  .wbr-claim{height:50px;border-radius:25px;background:linear-gradient(100deg,#FF8A5B,#F4512F);color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(244,81,47,.28);letter-spacing:.5px}
 
   /* 短剧搜索 + 热门影视 */
   .sd-hero{padding:30px 20px 8px;flex:none;text-align:center;background:#fff}
@@ -1212,35 +1224,32 @@ on(document, 'click', function(e){
   <span class="tag">小说搜索</span>
 </div>
 
-<!-- 发现页（全网优惠券搜索 + 综合福利） -->
+<!-- 发现页（福利中心） -->
 <div class="phone cp-page">
   <div class="wf-list">
     <div class="cp-hero">
       <div class="cp-top">
-        <div class="cp-title">全网优惠券搜索</div>
+        <div class="cp-title">福利中心</div>
       </div>
+      <div class="cp-sub">搜优惠 · 领福利 · 找工具</div>
       <div class="cp-search">
         <span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg></span>
-        <input id="cpInput" placeholder="搜索淘宝/京东/拼多多/唯品会优惠券" />
-        <span class="cp-go" id="cpGo">搜索</span>
+        <input id="cpInput" placeholder="搜商品名，找隐藏优惠券" />
+        <span class="cp-go" id="cpGo">搜券</span>
       </div>
       <div class="cp-hot-wrap scroll-hint"><i class="hint-l"></i><i class="hint-r"></i><div class="cp-hot" id="wfHot"></div></div>
     </div>
-    <div class="cp-stats">
-      <div class="s"><b>6张</b><span>可用优惠券</span></div><i class="sep"></i>
-      <div class="s"><b>128</b><span>积分</span></div><i class="sep"></i>
-      <div class="s"><b>¥36</b><span>本月已省</span></div>
-    </div>
-    <div class="cp-card cp-takeout">
-      <div class="cp-ch"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>外卖红包·天天领</div>
-      <div class="cp-cd">每天可领 3 次，下单直接抵扣</div>
-      <div class="cp-coupons" id="wfBenefits"></div>
-      <div class="cp-claim" id="wfAdBtn">一键领取 · 最高省38元 ›</div>
-      <div class="cp-deco"></div>
-    </div>
-    <div class="cp-card cp-seckill">
-      <div class="cp-sh"><span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>整点秒杀</span><span class="cp-timer">距结束 <b id="cpTimer">01:58:54</b></span></div>
-      <div class="cp-secs" id="cpSecs"></div>
+    <div class="wf-sec-title"><span>每日福利</span><small>点一下复制口令，去对应APP使用</small></div>
+    <div class="wf-welfare">
+      <div class="wf-wl">
+        <div class="wf-wl-h"><b>外卖红包</b><small>点券复制，打开外卖APP搜「红包」领取</small></div>
+        <div class="cp-coupons" id="wfBenefits"></div>
+      </div>
+      <div class="wf-wl">
+        <div class="wf-wl-h"><b>优惠好券</b><small>点券复制口令</small></div>
+        <div class="cp-secs" id="cpSecs"></div>
+      </div>
+      <div class="wf-morebtn" id="wfAdBtn">打开外卖APP领更多红包 ›</div>
     </div>
     <div class="wf-sec-title" id="wfMoreTitle"><span>更多福利</span><small>软件下载 · 官网 · 任意内容</small></div>
     <div class="wf-modules" id="wfModules"></div>
@@ -1704,14 +1713,14 @@ on(document, 'click', function(e){
 <div class="phone" id="cpdPhone">
   <div class="his-top top-flush"><div class="back"><img src="icons/back.svg" alt=""></div></div>
   <div class="cpd-wrap">
-    <div class="cpd-pic"><div class="cpd-pics" id="cpdPics"></div><span class="cpd-plat" id="cpdPlat"></span><span class="cpd-rib" id="cpdRib">领券立减</span><span class="cpd-count" id="cpdCount" style="display:none">1/1</span></div>
+    <div class="cpd-pic"><div class="cpd-pics" id="cpdPics"></div><span class="cpd-arrow prev" id="cpdPicPrev">‹</span><span class="cpd-arrow next" id="cpdPicNext">›</span><span class="cpd-plat" id="cpdPlat"></span><span class="cpd-rib" id="cpdRib">领券立减</span><span class="cpd-count" id="cpdCount" style="display:none">1/1</span></div>
     <div class="cpd-main">
       <div class="cpd-price"><span class="lab">抢购价</span><span class="cur">¥</span><b id="cpdPrice">0</b><em id="cpdSave"></em><del id="cpdOrig"></del><span class="sold" id="cpdSold"></span></div>
       <div class="cpd-title" id="cpdTitle"></div>
       <div class="cpd-coupon" id="cpdCoupon"></div>
     </div>
     <div class="cpd-shop" id="cpdShop"></div>
-    <div class="cpd-promo"><div class="h">打开APP查看更多优惠</div><div class="t" id="cpdPromo"></div><div class="cpd-steps"><span>复制标题</span><i>›</i><span>打开APP</span><i>›</i><span>领券下单</span></div></div>
+    <div class="cpd-promo"><div class="h">怎么用？三步拿优惠</div><div class="t" id="cpdPromo"></div><div class="cpd-steps"><span>① 点下方按钮</span><i>›</i><span>② 直达购买页/领券页</span><i>›</i><span>③ 领券下单</span></div></div>
   </div>
   <div class="cpd-bottom">
     <div class="cpd-act" id="cpdShare"><img src="icons/fenxiang.svg" alt="">分享</div>
@@ -1736,15 +1745,16 @@ on(document, 'click', function(e){
     <div class="wbr-tabs" id="wbrTabs"><span class="on" data-p="美团外卖"><img src="icons/mtwm.png" alt="">美团外卖</span><span data-p="淘宝闪购"><img src="icons/tbsg.png" alt="">淘宝闪购</span><span data-p="京东外卖"><img src="icons/jdwm.png" alt="">京东外卖</span></div>
   </div>
   <div class="wbr-body">
-    <div class="wbr-card">
-      <div class="wbr-amt" id="wbrAmt">¥20</div>
-      <div class="wbr-cond" id="wbrCond">满25可用 · 美团外卖</div>
-      <div class="wbr-line"></div>
-      <div class="wbr-tip">领取后自动发放至账户，下单时可直接抵扣</div>
+    <div class="wbr-list-head"><b>最新活动</b><span id="wbrActCount">正在加载…</span></div>
+    <div class="wbr-acts" id="wbrActs"></div>
+    <div class="wbr-dots" id="wbrDots"></div>
+    <div class="wbr-guide">
+      <div class="wbr-guide-t">怎么领？</div>
+      <div class="wbr-guide-s"><span>1</span>选上面的外卖平台</div>
+      <div class="wbr-guide-s"><span>2</span>点活动图片打开对应APP</div>
+      <div class="wbr-guide-s"><span>3</span>在APP里领红包，下单自动抵扣</div>
     </div>
-    <div class="wbr-more" id="wbrMore"></div>
   </div>
-  <div class="wbr-bottom"><div class="wbr-claim" id="wbrClaim">领取红包 · 打开APP</div></div>
   <div class="toast"></div><span class="tag">外卖红包领取</span>
 </div>
 
@@ -2440,7 +2450,9 @@ on(document, 'click', function(e){
   window.renderResultList = function(){
     var list = resultPhone.querySelector('#resList');
     var cntEl = resultPhone.querySelector('.res-tabs .cnt');
-    resRows = APP_RESULTS.filter(function(r){ return r.disk === curPlatform; });
+    // 与网页端一致：先按当前网盘筛选；若该网盘无结果则保留全部，避免误判「暂无数据」
+    var picked = APP_RESULTS.filter(function(r){ return normDisk(r.disk) === normDisk(curPlatform); });
+    resRows = picked.length ? picked : APP_RESULTS;
     resShown = 0;
     cntEl.textContent = '共 ' + resRows.length + ' 条';
     list.innerHTML = '';
@@ -2581,6 +2593,7 @@ on(document, 'click', function(e){
     } catch (e) {}
   }
   var hotWords = [];
+  var LIVE_HOT_RANK = [];
   function renderHotWords(list, rank){
     hotWords = list || [];
     var box = document.getElementById('hotRank');
@@ -2694,7 +2707,8 @@ on(document, 'click', function(e){
     var cards = (Array.isArray(c.hotCards) && c.hotCards.length) ? c.hotCards : HOME_DEFAULT_HOT_CARDS;
     renderHotCards(c.hotTitle || '热门资源', cards);
     var words = Array.isArray(c.hotWords) ? c.hotWords : [];
-    renderHotWords(words, c.hotList);
+    // 实时热搜优先于配置缓存里的旧快照
+    renderHotWords(words, LIVE_HOT_RANK.length ? LIVE_HOT_RANK : c.hotList);
     var platforms = (Array.isArray(c.platforms) && c.platforms.length) ? c.platforms : HOME_DEFAULT_PLATFORMS;
     applyPlatforms(platforms, c.defaultPlatform || platforms[0]);
   }
@@ -2715,6 +2729,16 @@ on(document, 'click', function(e){
       }
     }
   } catch(e){}
+  // 热搜榜实时拉取（与后台「热搜管理」同源 search.hot），覆盖配置缓存里的旧快照
+  function loadHotRankLive(){
+    nc('hotRank', [], function(list){
+      if (Array.isArray(list) && list.length) {
+        LIVE_HOT_RANK = list;
+        renderHotWords(hotWords, list);
+      }
+    });
+  }
+  loadHotRankLive();
   nc('config', [], function(c){
     if (!c) return;
     HOME_CONFIG_DONE = true;
@@ -3740,10 +3764,10 @@ on(document, 'click', function(e){
     { b:'¥16', s:'满20可用', text:'外卖红包 ¥16（满20可用）：打开外卖APP搜索「红包」领取' }
   ];
   var WF_SECKILL = [
-    { b:'¥5',  s:'满10可用', text:'整点秒杀券 ¥5（满10可用）' },
-    { b:'¥10', s:'满20可用', text:'整点秒杀券 ¥10（满20可用）' },
-    { b:'¥20', s:'满50可用', text:'整点秒杀券 ¥20（满50可用）' },
-    { b:'¥30', s:'满99可用', text:'整点秒杀券 ¥30（满99可用）' }
+    { b:'¥5',  s:'满10可用', text:'优惠券 ¥5（满10可用）' },
+    { b:'¥10', s:'满20可用', text:'优惠券 ¥10（满20可用）' },
+    { b:'¥20', s:'满50可用', text:'优惠券 ¥20（满50可用）' },
+    { b:'¥30', s:'满99可用', text:'优惠券 ¥30（满99可用）' }
   ];
   function wfRenderBenefits(){
     var box = document.getElementById('wfBenefits');
@@ -3752,7 +3776,7 @@ on(document, 'click', function(e){
     }).join('');
     var secs = document.getElementById('cpSecs');
     if (secs) secs.innerHTML = WF_SECKILL.map(function(c, i){
-      return '<div class="cp-sec" data-i="' + i + '"><b>' + c.b + '</b><span>' + c.s + '</span><i>马上抢</i></div>';
+      return '<div class="cp-sec" data-i="' + i + '"><b>' + c.b + '</b><span>' + c.s + '</span><i>复制口令</i></div>';
     }).join('');
   }
   stop(document.getElementById('wfAdBtn'), 'click', function(){ openPage(30); });
@@ -3764,7 +3788,7 @@ on(document, 'click', function(e){
     var it = e.target.closest('.cp-sec'); if (!it) return;
     var c = WF_SECKILL[+it.dataset.i]; if (!c) return;
     nc('copy', [c.text], null);
-    toast('已复制：' + c.b + ' 秒杀券', wfPhone);
+    toast('已复制：' + c.b + ' 优惠券口令', wfPhone);
   });
   var cpGo = document.getElementById('cpGo'), cpInput = document.getElementById('cpInput');
   function cpSearch(){
@@ -3928,14 +3952,14 @@ on(document, 'click', function(e){
     });
     var seen = {}, res = [];
     out.forEach(function(u){
-      u = String(u || '').trim().replace(/^["'\[\]]+|["'\[\]]+$/g, '').replace(/^http:/,'https:');
+      u = String(u || '').trim().replace(/^["'\[\]]+|["'\[\]]+$/g, '');
       if (/^https?:/i.test(u) && !seen[u]) { seen[u] = 1; res.push(u); }
     });
     return res;
   }
   function cpseNormalize(raw, plat){
     var c = CPSE[plat] || CPSE['淘宝'];
-    var pic = String(cpsePick(raw.itempic, raw.pdd_image, raw.white_image, raw.jd_image, raw.pict_url) || '').replace(/^http:/,'https:');
+    var pic = String(cpsePick(raw.itempic, raw.pdd_image, raw.white_image, raw.jd_image, raw.pict_url) || '');
     return {
       plat: plat, id: String(cpsePick(raw.itemid, raw.goodsid, raw.goods_id) || ''),
       title: String(cpsePick(raw.itemshorttitle, raw.itemtitle, raw.goodsnameshort, raw.goodsname, raw.title) || '未命名商品'),
@@ -4128,6 +4152,9 @@ on(document, 'click', function(e){
       count.style.display = total > 1 ? '' : 'none';
       count.textContent = (cpdPicIdx + 1) + '/' + total;
     }
+    var pv = document.getElementById('cpdPicPrev'), nx = document.getElementById('cpdPicNext');
+    if (pv) pv.style.display = total > 1 && cpdPicIdx > 0 ? '' : 'none';
+    if (nx) nx.style.display = total > 1 && cpdPicIdx < total - 1 ? '' : 'none';
   }
   function cpdShow(item){
     cpdItem = item;
@@ -4138,10 +4165,31 @@ on(document, 'click', function(e){
     var picsWrap = document.getElementById('cpdPics');
     if (picsWrap) {
       var pics = (item.pics && item.pics.length) ? item.pics : (item.pic ? [item.pic] : []);
+      // 用主图作为所有图的兜底，加载失败时回退主图，绝不显示占位字
+      var fallbackPic = pics[0] || '';
       picsWrap.innerHTML = (pics.length ? pics : ['']).map(function(u){
-        return '<div class="slide">' + (u ? '<img src="' + escHtml(u) + '" alt="">' : '<span class="ph" style="color:' + c.color + '">' + escHtml(item.title.charAt(0)) + '</span>') + '</div>';
+        return '<div class="slide"><img src="' + escHtml(u) + '" data-src="' + escHtml(u) + '" alt=""></div>';
       }).join('');
-      picsWrap.querySelectorAll('img').forEach(function(img){ img.setAttribute('draggable', 'false'); });
+      picsWrap.querySelectorAll('img').forEach(function(img){
+        img.setAttribute('draggable', 'false');
+        function useFallback(){
+          if (img.dataset.done === '1') return;
+          // 回退主图，主图自己也失败则剔除该张
+          if (fallbackPic && img.getAttribute('data-src') !== fallbackPic) {
+            img.dataset.done = '1';
+            img.setAttribute('data-src', fallbackPic); img.src = fallbackPic; return;
+          }
+          var slide = img.parentNode, wrap = slide ? slide.parentNode : null;
+          if (wrap && wrap.children.length > 1) {
+            wrap.removeChild(slide);
+            cpdSetPic(Math.min(cpdPicIdx, wrap.children.length - 1), true);
+          } else { img.style.display = 'none'; }
+        }
+        img.addEventListener('load', function(){ img.dataset.done = '1'; });
+        img.addEventListener('error', function(){ useFallback(); });
+        // 请求挂起（既不 load 也不 error）时 3.5s 后回退主图
+        setTimeout(function(){ if (!img.complete || img.naturalWidth === 0) useFallback(); }, 3500);
+      });
       cpdSetPic(0, true);
     }
     var platTag = document.getElementById('cpdPlat'); if (platTag) platTag.textContent = c.appName;
@@ -4167,7 +4215,7 @@ on(document, 'click', function(e){
       }
     }
     var promo = document.getElementById('cpdPromo');
-    if (promo) promo.textContent = '点击底部按钮，自动转链生成你的专属' + c.appName + '链接，并打开APP' + (coupon > 0 ? '领取 ¥' + cpseMoney(coupon) + ' 优惠券。' : '查看价格下单。');
+    if (promo) promo.textContent = '点下方「打开APP」按钮 → 直接跳转到' + c.appName + '的商品购买页' + (coupon > 0 ? '/领券页 → 先领 ¥' + cpseMoney(coupon) + ' 券 → 再下单更省。' : ' → 直接下单即可。');
     var openBtn = document.getElementById('cpdOpen');
     if (openBtn) openBtn.textContent = coupon > 0 ? '打开' + c.appName + 'APP领取优惠券' : '打开' + c.appName + 'APP购买';
     openPage(29);
@@ -4183,24 +4231,28 @@ on(document, 'click', function(e){
       if (!cpdPicDrag || !picsWrap) return;
       cpdPicDrag.dx = x - cpdPicDrag.x;
       var dy = y - cpdPicDrag.y;
-      if (!cpdPicDrag.locked && Math.abs(cpdPicDrag.dx) > 8 && Math.abs(cpdPicDrag.dx) > Math.abs(dy) * 1.2) cpdPicDrag.locked = true;
+      if (!cpdPicDrag.locked && Math.abs(cpdPicDrag.dx) > 6 && Math.abs(cpdPicDrag.dx) > Math.abs(dy) * 1.2) cpdPicDrag.locked = true;
       if (!cpdPicDrag.locked) return;
       if (e && e.cancelable) e.preventDefault();
       picsWrap.style.transition = 'none';
-      picsWrap.style.transform = 'translate3d(' + (-cpdPicIdx * 100) + '%,0,0) translateX(' + (cpdPicDrag.dx * .35) + 'px)';
+      // 跟手位移用 0.8 倍，滑动更自然（原来 0.35 感觉滑不动）
+      picsWrap.style.transform = 'translate3d(' + (-cpdPicIdx * 100) + '%,0,0) translateX(' + (cpdPicDrag.dx * .8) + 'px)';
     }
     function cpdPicEnd(){
       if (!cpdPicDrag) return;
       var dx = cpdPicDrag.dx, locked = cpdPicDrag.locked;
       cpdPicDrag = null;
-      if (locked && Math.abs(dx) > 40) {
+      if (locked && Math.abs(dx) > 18) {
         cpdPicSwiped = true;
         cpdSetPic(cpdPicIdx + (dx < 0 ? 1 : -1));
-        setTimeout(function(){ cpdPicSwiped = false; }, 350);
+        // 只有在真的补发了 click 时才清标志；兜底 500ms 防止残留吞掉下次点击
+        setTimeout(function(){ cpdPicSwiped = false; }, 500);
       } else {
         cpdSetPic(cpdPicIdx);
       }
     }
+    on(document.getElementById('cpdPicPrev'), 'click', function(e){ e.stopPropagation(); cpdSetPic(cpdPicIdx - 1); });
+    on(document.getElementById('cpdPicNext'), 'click', function(e){ e.stopPropagation(); cpdSetPic(cpdPicIdx + 1); });
     if (picsWrap) {
       picsWrap.addEventListener('touchstart', function(e){
         if (e.touches.length !== 1) return;
@@ -4232,17 +4284,46 @@ on(document, 'click', function(e){
     function cpdViewerClose(){ if (viewer) viewer.classList.remove('show'); }
     if (picsWrap) picsWrap.addEventListener('click', function(e){
       if (cpdPicSwiped) { cpdPicSwiped = false; return; }
-      var img = e.target.closest('.slide img'); if (!img) return;
+      if (!e.target.closest('.slide')) return;
       var slides = picsWrap.querySelectorAll('.slide');
       viewerUrls = [];
-      for (var i = 0; i < slides.length; i++){ var im = slides[i].querySelector('img'); if (im && im.src) viewerUrls.push(im.src); }
+      for (var i = 0; i < slides.length; i++){
+        var im = slides[i].querySelector('img');
+        var raw = im ? (im.getAttribute('data-src') || im.src) : '';
+        if (raw) viewerUrls.push(raw);
+      }
       if (!viewerUrls.length) return;
       cpdViewerShow(Math.min(Math.max(cpdPicIdx, 0), viewerUrls.length - 1));
     });
-    stop(document.getElementById('cpdViewerClose'), 'click', cpdViewerClose);
-    stop(document.getElementById('cpdViewer'), 'click', function(e){ if (e.target === viewer || e.target === viewerImg) cpdViewerClose(); });
-    stop(document.getElementById('cpdViewerPrev'), 'click', function(e){ e.stopPropagation(); cpdViewerShow(viewerIdx - 1); });
-    stop(document.getElementById('cpdViewerNext'), 'click', function(e){ e.stopPropagation(); cpdViewerShow(viewerIdx + 1); });
+    var vSwiped = false;
+    on(document.getElementById('cpdViewerClose'), 'click', function(e){ e.stopPropagation(); cpdViewerClose(); });
+    on(document.getElementById('cpdViewerPrev'), 'click', function(e){ e.stopPropagation(); cpdViewerShow(viewerIdx - 1); });
+    on(document.getElementById('cpdViewerNext'), 'click', function(e){ e.stopPropagation(); cpdViewerShow(viewerIdx + 1); });
+    // 点图片/空白处关闭；滑动切图后不误关（用 vSwiped 抑制补发的 click）
+    on(viewer, 'click', function(e){
+      if (vSwiped) { vSwiped = false; return; }
+      if (e.target === viewer || e.target === viewerImg) cpdViewerClose();
+    });
+    // 全屏查看器支持左右滑动切图
+    if (viewer) {
+      var vTouch = null;
+      viewer.addEventListener('touchstart', function(e){
+        if (e.touches.length !== 1) return;
+        vTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        vSwiped = false;
+      }, { passive:true });
+      viewer.addEventListener('touchend', function(e){
+        if (!vTouch || !e.changedTouches || !e.changedTouches.length) return;
+        var dx = e.changedTouches[0].clientX - vTouch.x;
+        var dy = e.changedTouches[0].clientY - vTouch.y;
+        vTouch = null;
+        if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          vSwiped = true; cpdViewerShow(viewerIdx + (dx < 0 ? 1 : -1));
+          setTimeout(function(){ vSwiped = false; }, 400);
+        }
+      }, { passive:true });
+      viewer.addEventListener('touchcancel', function(){ vTouch = null; }, { passive:true });
+    }
     document.getElementById('cpdShare').addEventListener('click', function(){
       function txt(id){ var el = document.getElementById(id); return el ? String(el.textContent || '').trim() : ''; }
       var title = (cpdItem && cpdItem.title) || txt('cpdTitle') || '商品优惠';
@@ -4293,19 +4374,95 @@ on(document, 'click', function(e){
     });
   }
 
-  /* ===== 外卖红包领取（三平台切换 + 打开对应 APP） ===== */
+  /* ===== 外卖红包领取（好单库活动 API + 三平台切换） ===== */
   var wbrPhone = phones[30], wbrPlat = '美团外卖';
-  var WBR = {
-    '美团外卖': { amt:'¥20', cond:'满25可用', scheme:'https://waimai.meituan.com/', more:[['¥18','无门槛'],['¥16','满20可用']] },
-    '淘宝闪购': { amt:'¥22', cond:'满30可用', scheme:'taobao://',                     more:[['¥15','满20可用'],['¥10','无门槛']] },
-    '京东外卖': { amt:'¥25', cond:'满35可用', scheme:'openapp.jdmobile://',            more:[['¥18','满25可用'],['¥12','满20可用']] }
+  // 好单库外卖活动接口：列表 GET + 转链 POST（活动 ID 优先，没有则用 link）
+  var WBR_API = {
+    '美团外卖': { list:'https://v3.api.haodanku.com/meituan_activity_list', transfer:'https://v3.api.haodanku.com/meituan_ratesurl' },
+    '淘宝闪购': { list:'https://v3.api.haodanku.com/elm_activity_list',     transfer:'https://v3.api.haodanku.com/elm_activity_ratesurl' },
+    '京东外卖': { list:'', transfer:'https://v3.api.haodanku.com/unify_jditems_link' }
   };
+  var WBR_FALLBACK = {
+    '美团外卖': { amt:'¥20', cond:'满25可用', more:[['¥18','无门槛'],['¥16','满20可用']] },
+    '淘宝闪购': { amt:'¥22', cond:'满30可用', more:[['¥15','满20可用'],['¥10','无门槛']] },
+    '京东外卖': { amt:'¥25', cond:'满35可用', more:[['¥18','满25可用'],['¥12','满20可用']] }
+  };
+  var wbrActs = { '美团外卖':[], '淘宝闪购':[], '京东外卖':[] };
+  var wbrCache = {};
+  // 好单库没有京东外卖「活动列表」接口，只有转链接口；这里用官方活动链接做固定入口
+  var JD_FIXED_ACTS = [
+    { activity_name:'京东外卖 · 领券入口', activity_desc:'天天领券，下单立减',
+      activity_image:'icons/jdwm.png', link:'https://pro.m.jd.com/mall/active/4CJHY4qpm4nemqxqC2TBUJp2e9Q/index.html' },
+    { activity_name:'京东外卖 · 下单会场', activity_desc:'外卖下单更划算',
+      activity_image:'icons/jdwm.png', link:'https://daojia.jd.com/activity/union/middlePage/index.html?channel=wm38094' }
+  ];
+
+  function wbrActList(plat){
+    var cfg = WBR_API[plat];
+    if (!cfg || !cfg.list) return Promise.resolve(plat === '京东外卖' ? JD_FIXED_ACTS : []);
+    var key = CPSE_APIKEY();
+    if (!key) return Promise.resolve([]);
+    if (wbrCache[plat]) return Promise.resolve(wbrCache[plat]);
+    var url = cfg.list + '?apikey=' + encodeURIComponent(key) + '&min_id=1&back=20';
+    return fetch(url, { method:'GET', cache:'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(d){
+        var dt = d.data || {};
+        // 好单库返回 data.red_activity + data.time_activity（不是扁平数组）
+        var arr = [].concat(dt.red_activity || [], dt.time_activity || []);
+        if (!arr.length && Array.isArray(dt)) arr = dt;
+        wbrCache[plat] = arr;
+        return arr;
+      }).catch(function(){ return []; });
+  }
+  function wbrActAmount(a){
+    var s = String(a && (a.activity_desc || a.activity_desc_private || a.activity_name || '') || '');
+    var m = s.match(/(\d+(?:\.\d+)?)/);
+    return m ? '¥' + m[1] : '¥红包';
+  }
+  function wbrActCond(a){
+    return String(a && (a.activity_name || a.activity_desc || a.activity_desc_private || '点击领取') || '点击领取');
+  }
   function wbrRender(){
-    var c = WBR[wbrPlat]; if (!c) return;
-    var a = document.getElementById('wbrAmt'); if (a) a.textContent = c.amt;
-    var cond = document.getElementById('wbrCond'); if (cond) cond.textContent = c.cond + ' · ' + wbrPlat;
-    var m = document.getElementById('wbrMore');
-    if (m) m.innerHTML = c.more.map(function(x){ return '<div class="wbr-mini"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
+    var box = document.getElementById('wbrActs');
+    var cnt = document.getElementById('wbrActCount');
+    var acts = wbrActs[wbrPlat] || [];
+    if (cnt) cnt.textContent = acts.length ? ('共 ' + acts.length + ' 个活动') : '暂无活动';
+    if (!box) return;
+    if (!acts.length) {
+      box.innerHTML = '<div class="wbr-empty">暂时没拉到活动<br/>请检查网络或稍后再试</div>';
+      var d0 = document.getElementById('wbrDots'); if (d0) d0.innerHTML = '';
+      return;
+    }
+    box.innerHTML = acts.map(function(x, i){
+      var img = String(x.activity_image || '').replace(/^http:/,'https:');
+      var name = String(x.activity_name || '领取红包');
+      var desc = String(x.activity_desc || x.activity_desc_private || '');
+      return '<div class="wbr-act" data-i="' + i + '">' +
+        (img ? '<img src="' + img + '" alt="" loading="lazy">' : '') +
+        '<div class="wbr-act-txt"><b>' + name + '</b><span>' + desc + '</span><div class="wbr-act-btns">' +
+        '<i class="wbr-act-go" data-t="app">打开APP</i>' +
+        '<i class="wbr-act-go wx" data-t="wx">微信小程序</i></div></div></div>';
+    }).join('');
+    // 圆点指示器 + 滚动高亮当前卡片
+    var dots = document.getElementById('wbrDots');
+    if (dots) dots.innerHTML = acts.map(function(_, i){ return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('');
+    var cards = box.querySelectorAll('.wbr-act');
+    if (cards.length) cards[0].classList.add('on');
+    function syncActive(){
+      var mid = box.scrollLeft + box.clientWidth / 2, best = 0, bestD = 1e9;
+      cards.forEach(function(c, i){
+        var d = Math.abs((c.offsetLeft + c.offsetWidth / 2) - mid);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      cards.forEach(function(c, i){ c.classList.toggle('on', i === best); });
+      if (dots) Array.prototype.forEach.call(dots.children, function(d, i){ d.classList.toggle('on', i === best); });
+    }
+    box.onscroll = syncActive;
+    setTimeout(syncActive, 30);
+  }
+  function wbrLoadActs(plat){
+    wbrActList(plat).then(function(arr){ wbrActs[plat] = arr; wbrRender(); });
   }
   if (wbrPhone) {
     stop(wbrPhone.querySelector('.his-top .back'), 'click', function(){ goBack(); });
@@ -4313,15 +4470,71 @@ on(document, 'click', function(e){
       var t = e.target.closest('#wbrTabs span'); if (!t) return;
       wbrPlat = t.dataset.p;
       document.querySelectorAll('#wbrTabs span').forEach(function(x){ x.classList.toggle('on', x === t); });
-      wbrRender();
+      wbrRender(); wbrLoadActs(wbrPlat);
     });
-    stop(document.getElementById('wbrClaim'), 'click', function(){
-      var c = WBR[wbrPlat]; if (!c) return;
-      openAppSmart(wbrPlat, c.scheme, c.scheme.indexOf('http') === 0 ? c.scheme : '');
-      toast('正在打开' + wbrPlat + ' APP', wbrPhone);
+    // mode: 'app' 打开APP（link_type=2 的 deeplink）/ 'wx' 打开微信小程序
+    function wbrClaimAct(idx, mode){
+      mode = mode || 'app';
+      var cfg = WBR_API[wbrPlat]; if (!cfg) return;
+      var acts = wbrActs[wbrPlat] || [];
+      var act = acts[idx] || null;
+      var rawLink = act ? (act.link || act.url || act.activity_url || '') : '';
+      if (act && cfg.transfer) {
+        var p = { apikey: CPSE_APIKEY() };
+        if (wbrPlat === '京东外卖') p.material_id = act.material_id || rawLink || act.id || act.activity_id || '';
+        else {
+          p.activity_id = act.activity_id || act.id || '';
+          if (rawLink) p.link = rawLink;
+          // 美团：link_type=2 拿 APP deeplink，link_type=4 拿微信小程序路径
+          if (wbrPlat === '美团外卖') p.link_type = mode === 'wx' ? 4 : 2;
+        }
+        var body = [];
+        Object.keys(p).forEach(function(k){ if (p[k] !== undefined && p[k] !== null && p[k] !== '') body.push(encodeURIComponent(k) + '=' + encodeURIComponent(p[k])); });
+        toast('正在获取活动链接…', wbrPhone);
+        fetch(cfg.transfer, { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:body.join('&') })
+          .then(function(r){ return r.json(); })
+          .then(function(d){ wbrOpenLink(d.data || d, mode, rawLink); })
+          .catch(function(){ wbrOpenLink(null, mode, rawLink); });
+      } else { wbrOpenLink(null, mode, rawLink); }
+    }
+    function wbrOpenLink(dt, mode, rawLink){
+      var link = '';
+      if (dt && typeof dt === 'object') {
+        if (mode === 'wx') {
+          // 微信小程序：优先 wx_appid + wx_path（淘宝闪购），其次小程序 scheme / link_type=4 返回的 url
+          if (dt.wx_appid && dt.wx_path) {
+            link = 'weixin://dl/business/?appid=' + encodeURIComponent(dt.wx_appid) + '&path=' + encodeURIComponent(dt.wx_path);
+          } else {
+            link = dt.url || dt.mini_url || dt.wx_url || '';
+          }
+        } else {
+          // 打开APP：优先 deeplink（imeituan:// / eleme:// / tbopen:// / tb_scheme_url）
+          link = dt.imeituan_url || dt.ele_scheme_url || dt.tb_scheme_url || dt.scheme_url || dt.deeplink || dt.deep_link || dt.url || dt.short_url || dt.link || '';
+        }
+      } else if (typeof dt === 'string') link = dt;
+      if (!link) link = rawLink || '';
+      if (mode === 'wx') {
+        if (!link) { toast('该活动暂无微信小程序链接', wbrPhone); return; }
+        if (link.charAt(0) === '/' && link.charAt(1) !== '/') link = 'https://h5.waimai.meituan.com' + link; // 美团相对路径补域名
+        if (/^https?:/i.test(link)) nc('openUrl', [link], null);
+        else if (/^(weixin|wechat):/i.test(link)) openAppSmart('微信', link, '');
+        else { toast('该活动暂不支持直接打开微信小程序', wbrPhone); return; }
+        toast('正在打开微信小程序…', wbrPhone);
+      } else {
+        var scheme = link || (wbrPlat === '京东外卖' ? 'openapp.jdmobile://' : wbrPlat === '淘宝闪购' ? 'taobao://' : 'https://waimai.meituan.com/');
+        openAppSmart(wbrPlat, scheme, /^https?:/i.test(scheme) ? scheme : '');
+        toast('正在打开' + wbrPlat + ' APP', wbrPhone);
+      }
+    }
+    stop(document.getElementById('wbrActs'), 'click', function(e){
+      var card = e.target.closest('.wbr-act'); if (!card) return;
+      var btn = e.target.closest('.wbr-act-go');
+      var mode = btn ? (btn.dataset.t === 'wx' ? 'wx' : 'app') : 'app';
+      wbrClaimAct(Number(card.dataset.i) || 0, mode);
     });
   }
   wbrRender();
+  wbrLoadActs(wbrPlat);
   (function(){
     var el = document.getElementById('cpTimer'); if (!el) return;
     var left = 1 * 3600 + 58 * 60 + 54;

@@ -39,6 +39,7 @@ class WebAppActivity : AppCompatActivity() {
     private lateinit var wv: WebView
     private var inAppWeb: WebView? = null
     private var splashView: View? = null
+    private var splashIv: android.widget.ImageView? = null
     private var schemeUri: String? = null
     private lateinit var bridge: Bridge
     private var pendingSave: Pair<String, String>? = null
@@ -141,9 +142,60 @@ class WebAppActivity : AppCompatActivity() {
         showSplashFromCache()
     }
 
+    private var splashTimer: Job? = null
+
     private fun closeSplash() {
+        splashTimer?.cancel(); splashTimer = null
         splashView?.let { v -> (v.parent as? ViewGroup)?.removeView(v) }
         splashView = null
+        splashIv = null
+    }
+
+    /** 开屏停留 seconds 秒后自动关闭；每次换图都重新计时，保证配图完整展示 */
+    private fun armSplashTimer(seconds: Int) {
+        splashTimer?.cancel()
+        splashTimer = lifecycleScope.launch {
+            kotlinx.coroutines.delay(seconds * 1000L)
+            closeSplash()
+        }
+    }
+
+    private fun loadSplashImage(image: String, iv: android.widget.ImageView) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val bmp = java.net.URL(image).openStream().use { android.graphics.BitmapFactory.decodeStream(it) }
+                withContext(Dispatchers.Main) {
+                    if (splashIv === iv && bmp != null) {
+                        iv.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                        iv.setImageBitmap(bmp)
+                    }
+                }
+            } catch (_: Exception) {
+                // 配图加载失败时回退默认图标，不留白屏
+                withContext(Dispatchers.Main) {
+                    if (splashIv === iv) iv.setImageResource(R.mipmap.ic_launcher)
+                }
+            }
+        }
+    }
+
+    /** 配置拉取回来后刷新开屏：换成后台配图并按配置秒数重新计时 */
+    private fun refreshSplashFromCache() {
+        splashView ?: return
+        val iv = splashIv ?: return
+        val sp = try { JSONObject(cachedConfigJson).optJSONObject("splash") } catch (_: Exception) { null } ?: return
+        if (!sp.optBoolean("enable", true)) { closeSplash(); return }
+        val image = sp.optString("image", "")
+        val seconds = sp.optInt("seconds", 3).coerceIn(1, 10)
+        if (image.startsWith("http", ignoreCase = true)) {
+            val sid = resources.getIdentifier("status_bar_height", "dimen", "android")
+            val statusH = if (sid > 0) resources.getDimensionPixelSize(sid) else 0
+            iv.layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            ).apply { setMargins(0, statusH, 0, 0) }
+            loadSplashImage(image, iv)
+        }
+        armSplashTimer(seconds)
     }
 
     private fun showSplashFromCache() {
@@ -169,33 +221,18 @@ class WebAppActivity : AppCompatActivity() {
                     .apply { setMargins(0, statusH, 0, 0) }
             }
             box.addView(iv, ivLp)
-            val skip = android.widget.TextView(this).apply {
-                text = "跳过"
-                setTextColor(android.graphics.Color.WHITE)
-                textSize = 13f
-                setBackgroundColor(android.graphics.Color.parseColor("#99000000"))
-                setPadding(18, 8, 18, 8)
-                gravity = android.view.Gravity.CENTER
-                setOnClickListener { closeSplash() }
-            }
-            box.addView(skip, FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                android.view.Gravity.TOP or android.view.Gravity.END
-            ).apply { setMargins(0, statusH + 24, 20, 0) })
             root.addView(box, FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             splashView = box
+            splashIv = iv
             if (hasImage) {
-                lifecycleScope.launch(Dispatchers.IO) {
-                    try {
-                        val bmp = java.net.URL(image).openStream().use { android.graphics.BitmapFactory.decodeStream(it) }
-                        withContext(Dispatchers.Main) {
-                            if (splashView === box && bmp != null) iv.setImageBitmap(bmp)
-                        }
-                    } catch (_: Exception) {}
-                }
+                loadSplashImage(image, iv)
+                armSplashTimer(seconds)
+            } else {
+                // 缓存无配图：等线上配置回来刷新（refreshSplashFromCache 会用配置秒数重新计时）。
+                // 兜底 12 秒（大于配置请求 10 秒超时）：确保配图总能等到，接口彻底失败也能自动关闭。
+                armSplashTimer(12)
             }
-            box.postDelayed({ closeSplash() }, seconds * 1000L)
         } catch (_: Exception) {}
     }
 
@@ -294,7 +331,10 @@ class WebAppActivity : AppCompatActivity() {
             try {
                 val c = Api.appConfig()
                 // 网络失败返回的是默认对象，不能覆盖已有的线上配置缓存
-                if (c.loaded) saveConfigJson(buildConfigJson(c).toString())
+                if (c.loaded) {
+                    saveConfigJson(buildConfigJson(c).toString())
+                    withContext(Dispatchers.Main) { refreshSplashFromCache() }
+                }
             } catch (e: Exception) {
                 android.util.Log.w("JJSouConfig", "加载失败 ${e.message}")
             }
@@ -338,6 +378,7 @@ class WebAppActivity : AppCompatActivity() {
             put("tbSearchPid", c.tbSearchPid)
             put("feedbackKey", c.feedbackKey)
             put("downloadUrl", c.downloadUrl)
+            put("upstreamHost", c.upstreamHost)
             put("searchPlaceholder", c.searchPlaceholder)
             put("resultPlaceholder", c.resultPlaceholder)
             put("serverVersionCode", c.versionCode)
@@ -402,6 +443,33 @@ class WebAppActivity : AppCompatActivity() {
                     val body = org.json.JSONObject().put("q", kw).put("source", "app")
                     Api.postRaw("search.log", body)
                 } catch (_: Exception) {}
+            }
+        }
+
+        /** 实时热搜榜：与后台「热搜管理」同源（search.hot），不受 app.config 缓存影响 */
+        @JavascriptInterface
+        fun hotRank(cb: String) {
+            lifecycleScope.launch {
+                var out = "[]"
+                try {
+                    val text = Api.getRaw("$API?action=search.hot&limit=10")
+                    if (!text.isNullOrEmpty()) {
+                        val j = JSONObject(text)
+                        val arr = j.optJSONArray("hotList") ?: j.optJSONArray("list") ?: j.optJSONArray("data")
+                        if (arr != null) {
+                            val outArr = org.json.JSONArray()
+                            for (i in 0 until arr.length()) {
+                                val o = arr.optJSONObject(i) ?: continue
+                                outArr.put(JSONObject().apply {
+                                    put("keyword", o.optString("keyword", ""))
+                                    put("cnt", o.optInt("cnt", 0))
+                                })
+                            }
+                            out = outArr.toString()
+                        }
+                    }
+                } catch (_: Exception) {}
+                call(cb, out)
             }
         }
 
@@ -846,6 +914,8 @@ class WebAppActivity : AppCompatActivity() {
                         Pair("com.achievo.vipshop", "vipshop://")
                     disk.contains("美团") || d.contains("meituan") || d.contains("waimai") ->
                         Pair("com.meituan.waimai", "meituanwaimai://waimai.meituan.com/")
+                    disk.contains("微信") || d.contains("weixin") || d.contains("wechat") ->
+                        Pair("com.tencent.mm", "weixin://")
                     disk.contains("百度") || d.contains("baidu") ->
                         Pair("com.baidu.netdisk", "baiduboxapp://")
                     disk.contains("夸克") || d.contains("quark") ->
