@@ -476,9 +476,10 @@ class WebAppActivity : AppCompatActivity() {
             c.discoverContent.forEach { discoverArr.put(JSONObject().put("type", it.type).put("title", it.title).put("desc", it.desc).put("target", it.target).put("icon", it.icon).put("openMode", it.openMode).put("lock", it.lock)) }
             put("discoverContent", discoverArr)
             val bannerArr = org.json.JSONArray()
-            c.banners.forEach { b -> bannerArr.put(JSONObject().put("title", b.title).put("sub", b.sub).put("type", b.type).put("value", b.value).put("bg", b.bg).put("img", b.img)) }
+            c.banners.forEach { b -> bannerArr.put(JSONObject().put("title", b.title).put("sub", b.sub).put("type", b.type).put("value", b.value).put("img", b.img).put("openMode", b.openMode)) }
             put("banners", bannerArr)
-            put("bannerBg", c.bannerBg)
+            put("discoverTitle", c.discoverTitle)
+            put("discoverSub", c.discoverSub)
             val lifeIconObj = JSONObject()
             c.discoverIcons.life.forEach { (k, v) -> lifeIconObj.put(k, v) }
             put("discoverIcons", JSONObject()

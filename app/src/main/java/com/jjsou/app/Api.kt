@@ -30,7 +30,7 @@ data class CrackUnlockConfig(
 )
 data class DiscoverContent(val type: String = "", val title: String = "", val desc: String = "", val target: String = "", val icon: String = "", val openMode: String = "browser", val lock: Boolean = false)
 data class SplashConfig(val enable: Boolean = true, val image: String = "", val seconds: Int = 3)
-data class BannerItem(val title: String = "", val sub: String = "", val type: String = "link", val value: String = "", val bg: String = "", val img: String = "")
+data class BannerItem(val title: String = "", val sub: String = "", val type: String = "link", val value: String = "", val img: String = "", val openMode: String = "browser")
 data class DiscoverIcons(val novel: String = "", val drama: String = "", val life: Map<String, String> = emptyMap())
 data class AppConfig(
     val greeting: String = "找资源，就用勾勾盘搜",
@@ -68,7 +68,8 @@ data class AppConfig(
     val cleanKey: String = "",
     val filmPages: List<FilmPage> = emptyList(),
     val banners: List<BannerItem> = emptyList(),
-    val bannerBg: String = "",
+    val discoverTitle: String = "",
+    val discoverSub: String = "",
     val discoverIcons: DiscoverIcons = DiscoverIcons(),
     val loaded: Boolean = true
 )
@@ -374,7 +375,7 @@ object Api {
                 for (i in 0 until bannerArr.length()) {
                     val o = bannerArr.optJSONObject(i) ?: continue
                     val title = o.optString("title", "").trim()
-                    if (title.isNotEmpty()) banners.add(BannerItem(title, o.optString("sub", ""), o.optString("type", "link"), o.optString("value", ""), o.optString("bg", ""), o.optString("img", "")))
+                    if (title.isNotEmpty()) banners.add(BannerItem(title, o.optString("sub", ""), o.optString("type", "link"), o.optString("value", ""), o.optString("img", ""), o.optString("openMode", "browser")))
                 }
             }
             val iconObj = j.optJSONObject("discoverIcons")
@@ -502,7 +503,8 @@ object Api {
                 cleanKey = j.optString("cleanKey", ""),
                 filmPages = filmPages,
                 banners = banners,
-                bannerBg = j.optString("bannerBg", ""),
+                discoverTitle = j.optString("discoverTitle", ""),
+                discoverSub = j.optString("discoverSub", ""),
                 discoverIcons = discoverIcons
             )
         } catch (e: Exception) {

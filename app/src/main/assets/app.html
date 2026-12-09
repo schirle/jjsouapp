@@ -310,6 +310,8 @@
   /* 福利中心（发现页）：综合福利入口，弱化商城感 */
   .cp-page{background:#F5F7FB}
   .wf-list{flex:1;overflow-y:auto;padding:0 0 20px;background:#F5F7FB}
+  .wf-bottom-egg{text-align:center;color:#94A3B8;font-size:12px;font-weight:600;letter-spacing:1px;padding:26px 0 34px;opacity:.75}
+  .wf-bottom-egg:before,.wf-bottom-egg:after{content:'';display:inline-block;width:18px;height:1px;background:#CBD5E1;vertical-align:middle;margin:0 8px}
   .cp-hero{background:#2563EB;padding:calc(env(safe-area-inset-top) + 14px) 16px 18px;flex:none;color:#fff;border-radius:0 0 22px 22px}
   .cp-top{display:flex;align-items:center;justify-content:center;height:30px}
   .cp-title{font-size:17px;font-weight:800;letter-spacing:.5px;color:#fff}
@@ -346,10 +348,11 @@
   .wf-banner-dots i{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.7)}
   .wf-banner-dots i.on{width:12px;background:#fff}
   .wf-sec-title{display:flex;align-items:center;justify-content:space-between;margin:8px 16px 10px}
-  .wf-sec-title span{font-size:14px;font-weight:900;color:#0F172A}
+  .wf-sec-title span{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;color:#0F172A}
+  .wf-sec-title span::before{content:'';width:4px;height:15px;border-radius:2px;background:#2563EB}
   .wf-sec-title small{font-size:10px;color:#94A3B8}
   .wf-modules{display:flex;flex-direction:column;gap:8px;margin:0 14px 6px}
-  .wf-module{position:relative;overflow:hidden;display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 36px 10px 12px;border-radius:12px;background:#fff;border:1px solid #EEF1F6;box-shadow:0 2px 10px rgba(15,23,42,.03);cursor:pointer;transition:transform .15s,box-shadow .15s;touch-action:manipulation;user-select:none}
+  .wf-module{position:relative;overflow:visible;display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 36px 10px 12px;border-radius:12px;background:#fff;border:1px solid #EEF1F6;box-shadow:0 2px 10px rgba(15,23,42,.03);cursor:pointer;transition:transform .15s,box-shadow .15s;touch-action:manipulation;user-select:none}
   .wf-module:active{transform:scale(.985);box-shadow:0 1px 5px rgba(15,23,42,.05)}
   .wf-module .mi{grid-row:1 / 3;width:36px;height:36px;border-radius:10px;background:#F5F7FB;display:flex;align-items:center;justify-content:center;font-size:22px}
   .wf-module .mi img{width:23px;height:23px;object-fit:contain}
@@ -358,7 +361,7 @@
   .wf-module:after{content:'›';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#CBD5E1;font-size:16px}
   .wf-module.locked{border-style:dashed}
   .wf-module.locked:after{content:none}
-  .wf-module .wf-lock{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:2;background:rgba(15,23,42,.72);color:#fff;font-size:9px;padding:3px 7px;border-radius:8px}
+  .wf-module .wf-lock{position:absolute;left:-8px;right:auto;top:50%;transform:translateY(-50%);z-index:3;background:#F59E0B;color:#fff;font-size:9px;font-weight:700;padding:3px 6px;border-radius:9px;white-space:nowrap;box-shadow:0 2px 6px rgba(245,158,11,.28)}
   /* 优惠券搜索页 */
   .cpse-head{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;background:#fff;border-bottom:1px solid #F5F6F8;flex:none}
   .cpse-back{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;background:#F4F5F9}
@@ -582,7 +585,7 @@
   .sheet .it{padding:11px 0;border-bottom:1px solid #F1F5F9;font-size:13px;color:#475569;cursor:pointer}
   .sheet .it:last-child{border:0}
   .tag{position:absolute;top:16px;right:20px;font-size:10.5px;color:#CBD5E1;font-weight:600}
-  .toast{position:absolute;bottom:90px;left:50%;transform:translate(-50%,14px);background:rgba(15,23,42,.9);color:#fff;font-size:12px;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;z-index:8;transition:opacity .26s,transform .26s;white-space:nowrap}
+  .toast{position:absolute;bottom:90px;left:50%;transform:translate(-50%,14px);background:rgba(15,23,42,.9);color:#fff;font-size:12px;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;z-index:200;transition:opacity .26s,transform .26s;white-space:nowrap}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .tabbar{position:absolute;left:0;right:0;bottom:0;height:62px;background:#fff;border-top:1px solid #EEF2F6;display:flex;align-items:center;justify-content:space-around;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
   .tabbar .tab{flex:1;text-align:center;color:#94A3B8;font-size:10.5px;line-height:1.3;cursor:pointer}
@@ -761,7 +764,7 @@
   .img-preview.show{opacity:1;visibility:visible;pointer-events:auto}
   .img-preview img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:6px}
   .img-preview .ip-close,.img-preview .ip-copy{position:absolute;bottom:30px;font-size:12px;font-weight:700;padding:9px 20px;border-radius:20px;cursor:pointer}
-  .img-preview .ip-close{left:20px;background:#fff;color:#334155}
+  .img-preview .ip-close{left:50%;transform:translateX(-50%);background:#fff;color:#334155}
   .img-preview .ip-copy{right:20px;background:#2563EB;color:#fff}
   .img-preview .ip-prev,.img-preview .ip-next{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:38px;text-align:center;cursor:pointer;user-select:none}
   .img-preview .ip-prev{left:12px}
@@ -1024,8 +1027,9 @@
   .tool-sec{margin-top:20px}
   .tool-sec:first-child{margin-top:4px}
   .tool-sec-t{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#0F172A;margin-bottom:12px}
-  .tool-sec-t::before{content:'';width:4px;height:15px;border-radius:2px;background:#2563EB}
-  .tool-sec-t small{font-size:10px;font-weight:500;color:#94A3B8}
+  .tool-sec-t::before{content:'';width:4px;height:15px;border-radius:2px;background:#2563EB;flex:none}
+  .tool-sec-t span{margin-right:auto;font-size:inherit;font-weight:inherit}
+  .tool-sec-t small{margin-left:auto;font-size:10px;font-weight:500;color:#94A3B8}
   .tool-sec .tool-grid{margin-top:0}
   .tool-sec .tool-card{position:relative;padding-right:28px}
   .tool-sec .tool-card::after{content:'›';position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#CBD5E1;font-size:17px}
@@ -1039,17 +1043,16 @@
   .cp-page .tool-sec .tool-card::after{content:none}
   /* 资源搜索：两个并排特色卡片（小说库/短剧库） */
   .cp-page .res-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .cp-page .res-card{min-height:88px;padding:12px;border-radius:12px;position:relative;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.03)}
-  .cp-page .res-card.novel{background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border-color:#BBF7D0}
-  .cp-page .res-card.drama{background:linear-gradient(135deg,#FDF2F8,#FCE7F3);border-color:#FBCFE8}
+  .cp-page .res-card{min-height:66px;padding:10px 54px 10px 12px;border-radius:12px;position:relative;overflow:hidden;background:#fff;border-color:#EEF1F6;box-shadow:0 2px 10px rgba(15,23,42,.03)}
+  .cp-page .res-card.novel,.cp-page .res-card.drama{background:#fff;border-color:#EEF1F6}
   .cp-page .res-card:active{transform:scale(.98)}
-  .cp-page .res-k{font-size:14px;font-weight:900;color:#0F172A}
-  .cp-page .res-bar{height:4px;border-radius:3px;background:rgba(255,255,255,.8);margin:12px 40px 8px 0;overflow:hidden}
+  .cp-page .res-k{font-size:13px;font-weight:900;color:#0F172A}
+  .cp-page .res-bar{height:3px;border-radius:3px;background:#F1F5F9;margin:8px 0 6px;overflow:hidden}
   .cp-page .res-bar i{display:block;height:100%;border-radius:3px;background:#22C55E}
   .cp-page .drama .res-bar i{background:#EC4899}
-  .cp-page .res-sub{font-size:10.5px;color:#64748B}
-  .cp-page .res-ico{position:absolute;right:10px;top:10px;font-size:24px;opacity:.9}
-  .cp-page .res-ico img{width:34px;height:34px;object-fit:contain;display:block}
+  .cp-page .res-sub{font-size:10px;color:#64748B}
+  .cp-page .res-ico{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:22px;opacity:.9}
+  .cp-page .res-ico img{width:30px;height:30px;object-fit:contain;display:block}
   /* 破解软件：游戏应用列表（参考「我的游戏」） */
   .cp-page .soft-t{margin-top:16px;justify-content:space-between}
   .cp-page .soft-t small{font-size:10px;color:#94A3B8;font-weight:500}
@@ -1064,20 +1067,16 @@
   .cp-page .soft-card:nth-child(4) .soft-ico{background:linear-gradient(135deg,#FDA4AF,#F43F5E)}
   .cp-page .soft-card .ti{font-size:10px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
   .cp-page .soft-card .td{display:none}
-  .cp-page .soft-more .soft-ico{background:#EDF0F5;color:#94A3B8;font-size:11px;font-weight:800;line-height:1.35;box-shadow:none;flex-direction:column;gap:4px}
-  .cp-page .soft-more .soft-more-arw{width:16px;height:16px;border-radius:50%;background:#fff;color:#94A3B8;font-size:11px;display:flex;align-items:center;justify-content:center}
+  .cp-page .soft-more .soft-ico{background:#fff;border:1px solid #E2E8F0;color:#94A3B8;font-size:20px;letter-spacing:2px;line-height:1;box-shadow:0 2px 6px rgba(15,23,42,.05)}
+  .cp-page .soft-more .ti{color:#64748B}
   /* 生活娱乐：白卡容器 + 一行横滑彩色描边圆环图标 */
   .cp-page .life-wrap{background:#fff;border:1px solid #EEF1F6;border-radius:14px;padding:12px 10px}
   .cp-page .life-grid{display:flex;flex-direction:row;flex-wrap:nowrap;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
   .cp-page .life-grid::-webkit-scrollbar{display:none}
   .cp-page .life-card{width:50px;flex:0 0 50px;min-height:0;padding:0;border:0;background:transparent;border-radius:0;text-align:center;box-shadow:none;scroll-snap-align:start}
   .cp-page .life-card:active{transform:scale(.95)}
-  .cp-page .life-ico{width:46px;height:46px;border-radius:50%;background:#fff;border:2.5px solid #F43F5E;display:flex;align-items:center;justify-content:center;font-size:21px;margin:0 auto 6px}
+  .cp-page .life-ico{width:46px;height:46px;border-radius:50%;background:#F5F7FB;border:0;display:flex;align-items:center;justify-content:center;font-size:21px;margin:0 auto 6px}
   .cp-page .life-ico img{width:100%;height:100%;border-radius:50%;object-fit:contain;display:block}
-  .cp-page .life-card:nth-child(5n+2) .life-ico{border-color:#22C55E}
-  .cp-page .life-card:nth-child(5n+3) .life-ico{border-color:#F59E0B}
-  .cp-page .life-card:nth-child(5n+4) .life-ico{border-color:#EC4899}
-  .cp-page .life-card:nth-child(5n+5) .life-ico{border-color:#8B5CF6}
   .cp-page .life-card .ti{font-size:10px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .form-card{margin-top:16px;border:1px solid #EEF2F6;border-radius:14px;background:#fff;padding:14px;box-shadow:0 2px 10px rgba(15,23,42,.03)}
   .form-card input,.form-card textarea{width:100%;border:1px solid #E2E8F0;border-radius:10px;padding:11px 12px;font-size:12.5px;font-family:inherit;color:#0F172A;outline:0;margin-bottom:10px;background:#fff}
@@ -1140,7 +1139,7 @@ on(document, 'click', function(e){
     </div>
   </div>
   <div class="tabbar">
-    <div class="tab on" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab" data-go="more"><img src="icons/shezhi.svg" alt=""><span>设置</span></div>
+    <div class="tab on" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab" data-go="more"><img src="icons/gongju.svg" alt=""><span>更多</span></div>
   </div>
   <div class="toast"></div>
   <span class="tag">首页</span>
@@ -1195,7 +1194,7 @@ on(document, 'click', function(e){
   </div>
   <div class="ver" id="mineVer">版本 1.0</div>
   <div class="tabbar">
-    <div class="tab" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab on" data-go="more"><img src="icons/shezhi.svg" alt=""><span>设置</span></div>
+    <div class="tab" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab on" data-go="more"><img src="icons/gongju.svg" alt=""><span>更多</span></div>
   </div>
   <div class="toast"></div>
   <span class="tag">我的</span>
@@ -1268,9 +1267,9 @@ on(document, 'click', function(e){
   <div class="wf-list">
     <div class="cp-hero">
       <div class="cp-top">
-        <div class="cp-title">福利中心</div>
+        <div class="cp-title" id="cpTitle">福利中心</div>
       </div>
-      <div class="cp-sub">搜优惠 · 领福利 · 找工具</div>
+      <div class="cp-sub" id="cpSub">搜优惠 · 领福利 · 找工具</div>
       <div class="cp-search">
         <span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg></span>
         <input id="cpInput" placeholder="搜商品名，找隐藏优惠券" />
@@ -1278,21 +1277,21 @@ on(document, 'click', function(e){
       </div>
       <div class="cp-hot-wrap scroll-hint"><i class="hint-l"></i><i class="hint-r"></i><div class="cp-hot" id="wfHot"></div></div>
     </div>
+    <div class="wf-banner" id="wfBanner"><div class="wf-banner-track" id="wfBannerTrack"></div><div class="wf-banner-dots" id="wfBannerDots"></div></div>
     <!-- 工具箱（原工具页整合至此） -->
     <div class="tool-sec">
-      <div class="tool-sec-t">资源搜索 <small>发现你想找的内容</small></div>
+      <div class="tool-sec-t"><span>资源搜索</span><small>发现你想找的内容</small></div>
       <div class="tool-grid res-grid">
         <div class="tool-card res-card novel" data-tool="4"><div class="res-k">小说库</div><div class="res-bar"><i style="width:62%"></i></div><div class="res-sub">搜小说 ›</div><span class="res-ico">📚</span></div>
         <div class="tool-card res-card drama" data-tool="6"><div class="res-k">短剧库</div><div class="res-bar"><i style="width:38%"></i></div><div class="res-sub">搜短剧 ›</div><span class="res-ico">🎬</span></div>
       </div>
-      <div class="wf-banner" id="wfBanner"><div class="wf-banner-track" id="wfBannerTrack"></div><div class="wf-banner-dots" id="wfBannerDots"></div></div>
-      <div class="tool-sec-t soft-t"><span>破解软件</span><small>玩个儿毛线，解压又上头！ ›</small></div>
+      <div class="tool-sec-t soft-t"><span>破解软件</span><small>实用软件 · 持续更新</small></div>
       <div class="tool-grid soft-grid" id="wfSoftGrid"></div>
     </div>
     <div class="wf-sec-title" id="wfMoreTitle"><span>精选应用</span><small>软件 · 官网 · 推荐内容</small></div>
     <div class="wf-modules" id="wfModules"></div>
     <div class="tool-sec">
-      <div class="tool-sec-t">生活娱乐 <small>趣味 · 实用小工具</small></div>
+      <div class="tool-sec-t"><span>生活娱乐</span><small>趣味 · 实用小工具</small></div>
       <div class="life-wrap"><div class="tool-grid life-grid">
         <div class="tool-card life-card" data-tool="14"><span class="life-ico">🔳</span><div class="ti">二维码</div></div>
         <div class="tool-card life-card" data-tool="22"><span class="life-ico">🔗</span><div class="ti">短链生成</div></div>
@@ -1307,12 +1306,13 @@ on(document, 'click', function(e){
       </div></div>
     </div>
     <div class="tool-sec" id="wfFilmToolSec" style="display:none">
-      <div class="tool-sec-t">榜单 <small>热门榜单 · 一键搜索</small></div>
+      <div class="tool-sec-t"><span>榜单</span><small>热门榜单 · 一键搜索</small></div>
       <div class="tool-grid" id="wfFilmToolGrid"></div>
     </div>
+    <div class="wf-bottom-egg">我也是有底线的！</div>
   </div>
   <div class="tabbar">
-    <div class="tab" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab on" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab" data-go="more"><img src="icons/shezhi.svg" alt=""><span>设置</span></div>
+    <div class="tab" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab on" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab" data-go="more"><img src="icons/gongju.svg" alt=""><span>更多</span></div>
   </div>
   <div class="toast"></div>
   <span class="tag">综合福利</span>
@@ -1360,7 +1360,7 @@ on(document, 'click', function(e){
 <div class="phone has-tabbar scroll-page no-header">
   <div class="body"><div class="tool-page">
     <div class="tool-sec">
-      <div class="tool-sec-t">资源搜索 <small>发现你想找的内容</small></div>
+      <div class="tool-sec-t"><span>资源搜索</span><small>发现你想找的内容</small></div>
       <div class="tool-grid">
         <div class="tool-card" data-tool="4"><div class="ti">小说搜索</div><div class="td">按书名发现精彩小说</div></div>
         <div class="tool-card" data-tool="6"><div class="ti">短剧搜索</div><div class="td">按剧名发现热门短剧</div></div>
@@ -1368,7 +1368,7 @@ on(document, 'click', function(e){
       </div>
     </div>
     <div class="tool-sec">
-      <div class="tool-sec-t">生活娱乐 <small>趣味 · 实用小工具</small></div>
+      <div class="tool-sec-t"><span>生活娱乐</span><small>趣味 · 实用小工具</small></div>
       <div class="tool-grid">
         <div class="tool-card" data-tool="14"><div class="ti">二维码工具</div><div class="td">生成二维码 / 扫码识别</div></div>
         <div class="tool-card" data-tool="22"><div class="ti">短链生成</div><div class="td">把长链接缩短，方便分享</div></div>
@@ -1383,12 +1383,12 @@ on(document, 'click', function(e){
       </div>
     </div>
     <div class="tool-sec" id="filmToolSec" style="display:none">
-      <div class="tool-sec-t">榜单 <small>热门榜单 · 一键搜索</small></div>
+      <div class="tool-sec-t"><span>榜单</span><small>热门榜单 · 一键搜索</small></div>
       <div class="tool-grid" id="filmToolGrid"></div>
     </div>
   </div></div>
   <div class="tabbar">
-    <div class="tab" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab" data-go="more"><img src="icons/shezhi.svg" alt=""><span>设置</span></div>
+    <div class="tab" data-go="home"><img src="icons/shouye.svg" alt=""><span>搜索</span></div><div class="tab" data-go="welfare"><img src="icons/dianzan.svg" alt=""><span>发现</span></div><div class="tab" data-go="more"><img src="icons/gongju.svg" alt=""><span>更多</span></div>
   </div>
   <div class="toast"></div>
   <span class="tag">工具箱</span>
@@ -1788,7 +1788,7 @@ on(document, 'click', function(e){
     <div class="ip-prev" id="cpdViewerPrev">‹</div>
     <div class="ip-next" id="cpdViewerNext">›</div>
     <div class="ip-count" id="cpdViewerCount">1/1</div>
-    <div class="ip-close" id="cpdViewerClose">关闭</div>
+    <div class="ip-close" id="cpdViewerDownload">下载图片</div>
   </div>
   <div class="toast"></div><span class="tag">商品信息</span>
 </div>
@@ -2426,6 +2426,11 @@ on(document, 'click', function(e){
   }
   function wfArr(v){ return Array.isArray(v) ? v : []; }
   function wfObj(v){ return v && typeof v === 'object' ? v : {}; }
+  function applyDiscoverHeader(c){
+    var t = document.getElementById('cpTitle'), s = document.getElementById('cpSub');
+    if (t) t.textContent = (c && c.discoverTitle) || '福利中心';
+    if (s) s.textContent = (c && c.discoverSub) || '搜优惠 · 领福利 · 找工具';
+  }
   function applyDiscoverConfig(c){
     var list = wfArr(c && c.discoverContent).filter(function(it){ return it && typeof it === 'object'; });
     APP_DISCOVER = list.map(function(it, i){
@@ -2465,12 +2470,6 @@ on(document, 'click', function(e){
       if (ico) ico.innerHTML = discoverIconHtml(v);
     });
   }
-  function bannerBg(v){
-    var s = String(v || '').trim();
-    if (!s) return '';
-    if (/^(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|linear-gradient\(.+\))$/i.test(s)) return s;
-    return '';
-  }
   function bannerImg(v){
     var s = String(v || '').trim();
     if (!s) return '';
@@ -2492,11 +2491,9 @@ on(document, 'click', function(e){
     if (!box || !track || !dots) return;
     var list = wfArr(c && c.banners).filter(function(b){ return b && typeof b === 'object'; });
     if (!list.length) list = [{ title:'外卖红包', sub:'每天可领 · 点我直达', type:'page', value:'30' }];
-    var globalBg = bannerBg(c && c.bannerBg);
-    box.style.background = globalBg || '';
     track.innerHTML = list.map(function(b){
-      var st = bannerBg(b.bg) || globalBg, im = bannerImg(b.img);
-      return '<div class="wf-banner-item' + (im ? ' has-img' : '') + '"' + (st ? ' style="background:' + st + '"' : '') + ' data-type="' + escHtml(b.type || 'link') + '" data-value="' + escHtml(b.value || '') + '">' + (im ? '<img class="wf-banner-img" src="' + escHtml(im) + '" alt="">' : '') + '<div class="wf-banner-tt"><b>' + escHtml(b.title || '') + '</b><span>' + escHtml(b.sub || '') + '</span></div><span class="wf-banner-go">去查看 ›</span></div>';
+      var im = bannerImg(b.img);
+      return '<div class="wf-banner-item' + (im ? ' has-img' : '') + '" data-type="' + escHtml(b.type || 'link') + '" data-value="' + escHtml(b.value || '') + '" data-mode="' + escHtml(b.openMode || b.mode || 'browser') + '">' + (im ? '<img class="wf-banner-img" src="' + escHtml(im) + '" alt="">' : '') + '<div class="wf-banner-tt"><b>' + escHtml(b.title || '') + '</b><span>' + escHtml(b.sub || '') + '</span></div><span class="wf-banner-go">去查看 ›</span></div>';
     }).join('');
     dots.innerHTML = list.map(function(_, i){ return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('');
     BANNER_TOTAL = list.length;
@@ -2513,15 +2510,20 @@ on(document, 'click', function(e){
     if (APP_PAGE === 5) bannerStart();
     track.onclick = function(e){
       var it = e.target.closest('.wf-banner-item'); if (!it) return;
-      var type = it.dataset.type, val = it.dataset.value;
+      var type = it.dataset.type, val = it.dataset.value, mode = it.dataset.mode || 'browser';
       if (type === 'page') openPage(parseInt(val, 10) || 0);
       else if (type === 'search') { currentKw = val; doSearch(val); }
-      else if (val) nc('openUrl', [val], null);
+      else if (val) {
+        var openedInApp = mode === 'app' && !!nc('openInApp', [val], null);
+        if (!openedInApp) nc('openUrl', [val], null);
+      }
     };
   }
   /* 底部菜单：后台配置的名称/图标覆盖所有 tabbar 对应位置 */
-  function applyTabConfig(tabs){
-    if (!tabs || !tabs.length) return;
+  function applyTabConfig(list){
+    var tabs = Array.isArray(list) ? list.filter(function(t){ return t && typeof t === 'object'; }) : [];
+    if (!tabs.length) return;
+    if (tabs.length > 3) tabs = [tabs[0], tabs[1], tabs[tabs.length - 1]];
     document.querySelectorAll('.tabbar').forEach(function(bar){
       var items = bar.querySelectorAll('.tab');
       for (var i=0;i<items.length && i<tabs.length;i++){
@@ -2870,6 +2872,7 @@ on(document, 'click', function(e){
     c = c || {};
     applyCrackUnlock(c);
     applyDiscoverConfig(c);
+    applyDiscoverHeader(c);
     applyBannerConfig(c);
     applyDiscoverIcons(c);
     var sloganEl = document.querySelector('.head .slogan');
@@ -3693,7 +3696,7 @@ on(document, 'click', function(e){
     var html = wfArr(list).slice(0, 4).map(function(x){
       return '<div class="tool-card soft-card" data-tool="28"><div class="soft-ico">' + wfSoftIcon(x) + '</div><div class="ti">' + escHtml(wfSoftTitle(x)) + '</div></div>';
     }).join('');
-    html += '<div class="tool-card soft-card soft-more" data-tool="28"><div class="soft-ico">更多<br/>游戏<span class="soft-more-arw">⌄</span></div></div>';
+    html += '<div class="tool-card soft-card soft-more" data-tool="28"><div class="soft-ico">•••</div><div class="ti">更多软件</div></div>';
     box.innerHTML = html;
   }
   function wfLoadSoft(){
@@ -3990,7 +3993,7 @@ on(document, 'click', function(e){
   var cpGo = document.getElementById('cpGo'), cpInput = document.getElementById('cpInput');
   function cpSearch(){
     var v = cpInput ? (cpInput.value || '').trim() : '';
-    if (!v) { toast('请输入要搜索的优惠券', wfPhone); return; }
+    if (!v) { toast('请输入商品名称', wfPhone); return; }
     var inp = document.getElementById('cpseInput');
     if (inp) inp.value = v;
     cpseKw = v; cpseRender();
@@ -4481,6 +4484,10 @@ on(document, 'click', function(e){
       viewerIdx = (i + viewerUrls.length) % viewerUrls.length;
       viewerImg.src = viewerUrls[viewerIdx];
       var cnt = document.getElementById('cpdViewerCount'); if (cnt) cnt.textContent = (viewerIdx + 1) + '/' + viewerUrls.length;
+      var pv = document.getElementById('cpdViewerPrev'), nx = document.getElementById('cpdViewerNext');
+      var multi = viewerUrls.length > 1;
+      if (pv) pv.style.display = multi ? '' : 'none';
+      if (nx) nx.style.display = multi ? '' : 'none';
       viewer.classList.add('show');
     }
     function cpdViewerClose(){ if (viewer) viewer.classList.remove('show'); }
@@ -4499,7 +4506,15 @@ on(document, 'click', function(e){
       cpdViewerShow(Math.min(Math.max(cpdPicIdx, 0), viewerUrls.length - 1));
     });
     var vSwiped = false;
-    on(document.getElementById('cpdViewerClose'), 'click', function(e){ e.stopPropagation(); cpdViewerClose(); });
+    on(document.getElementById('cpdViewerDownload'), 'click', function(e){
+      e.stopPropagation();
+      var url = viewerUrls[viewerIdx] || ''; if (!url) return;
+      var done = function(ok){
+        var good = ok === true || ok === 'true' || ok === 1 || ok === '1';
+        toast(good ? '图片已保存到相册' : '保存失败，请重试', cpdPhone);
+      };
+      if (!nc('saveImage', [url], done)) toast('当前环境不支持保存图片', cpdPhone);
+    });
     on(document.getElementById('cpdViewerPrev'), 'click', function(e){ e.stopPropagation(); cpdViewerShow(viewerIdx - 1); });
     on(document.getElementById('cpdViewerNext'), 'click', function(e){ e.stopPropagation(); cpdViewerShow(viewerIdx + 1); });
     // 点图片/空白处关闭；滑动切图后不误关（用 vSwiped 抑制补发的 click）
