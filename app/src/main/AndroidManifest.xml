@@ -24,6 +24,8 @@
         <package android:name="com.meituan.waimai" />
         <package android:name="com.meituan" />
         <package android:name="com.sankuai.meituan" />
+        <package android:name="com.tencent.mm" />
+        <package android:name="me.ele" />
     </queries>
 
     <application

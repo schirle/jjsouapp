@@ -902,8 +902,18 @@ class WebAppActivity : AppCompatActivity() {
                 var done = false
                 fun finish(ok: Boolean) { if (!done) { done = true; call(cb, if (ok) "true" else "false") } }
                 val d = disk.lowercase()
-                // 平台 → 包名 / 唤起 scheme
+                val u = url.lowercase()
+                // 深链 scheme 已明确目标 APP 时，优先按 scheme 选包，避免被平台名绑错
+                // （淘宝闪购接口同时返回 tbopen:// 淘宝APP 和 eleme:// 饿了么APP）
                 val (pkg, homeScheme) = when {
+                    u.startsWith("weixin://") || u.startsWith("wechat://") ->
+                        Pair("com.tencent.mm", "weixin://")
+                    u.startsWith("eleme://") || u.startsWith("ele://") ->
+                        Pair("me.ele", "eleme://")
+                    u.startsWith("tbopen://") || u.startsWith("taobao://") ->
+                        Pair("com.taobao.taobao", "taobao://")
+                    u.startsWith("imeituan://") || u.startsWith("meituanwaimai://") ->
+                        Pair("com.meituan.waimai", "meituanwaimai://waimai.meituan.com/")
                     disk.contains("淘宝") || disk.contains("闪购") || d.contains("taobao") ->
                         Pair("com.taobao.taobao", "taobao://")
                     disk.contains("京东") || d.contains("jd") || d.contains("jingdong") ->
@@ -934,13 +944,27 @@ class WebAppActivity : AppCompatActivity() {
                     if (intent.resolveActivity(pm) != null) { act.startActivity(intent); true } else false
                 } catch (_: Exception) { false }
 
-                // 1) 已有 scheme（电商转链生成的深链）：优先限定目标 APP 包，避免被浏览器抢走
+                // 1) 已有 scheme（电商转链生成的深链）
+                // 微信/饿了么/淘宝/美团深链先不带包名直接 ACTION_VIEW，让系统按 scheme 匹配目标 APP；
+                // setPackage 可能因 Android 11 包可见性或 APP 未声明该 scheme 而 resolveActivity=null。
                 if (url.isNotEmpty() && !url.startsWith("http", ignoreCase = true)) {
+                    val byScheme = u.startsWith("weixin://") || u.startsWith("wechat://") ||
+                            u.startsWith("eleme://") || u.startsWith("ele://") ||
+                            u.startsWith("tbopen://") || u.startsWith("taobao://") ||
+                            u.startsWith("imeituan://")
                     val i = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                         .addCategory(Intent.CATEGORY_BROWSABLE)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    if (installed && pkg.isNotEmpty()) i.setPackage(pkg)
+                    if (!byScheme && installed && pkg.isNotEmpty()) i.setPackage(pkg)
                     if (tryStart(i)) { finish(true); return@runOnUiThread }
+                    // 系统按 scheme 匹配失败时，再试显式限定目标包
+                    if (byScheme && installed && pkg.isNotEmpty()) {
+                        val i2 = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                            .addCategory(Intent.CATEGORY_BROWSABLE)
+                            .setPackage(pkg)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        if (tryStart(i2)) { finish(true); return@runOnUiThread }
+                    }
                 }
                 // 2) 已安装：显式 setPackage 拉起该 APP（最稳，避开 scheme 匹配歧义）
                 if (installed && url.isNotEmpty()) {
