@@ -30,7 +30,7 @@ data class CrackUnlockConfig(
 )
 data class DiscoverContent(val type: String = "", val title: String = "", val desc: String = "", val target: String = "", val icon: String = "", val openMode: String = "browser", val lock: Boolean = false)
 data class SplashConfig(val enable: Boolean = true, val image: String = "", val seconds: Int = 3)
-data class BannerItem(val title: String = "", val sub: String = "", val type: String = "link", val value: String = "", val img: String = "", val openMode: String = "browser", val bg: String = "")
+data class BannerItem(val title: String = "", val sub: String = "", val type: String = "link", val value: String = "", val img: String = "", val openMode: String = "browser", val bg: String = "", val cfg: String = "")
 data class DiscoverIcons(val novel: String = "", val drama: String = "", val life: Map<String, String> = emptyMap(), val lifeOrder: List<String> = emptyList())
 data class AppConfig(
     val greeting: String = "找资源，就用勾勾盘搜",
@@ -252,23 +252,16 @@ object Api {
         } catch (e: Exception) { emptyList() }
     }
 
-    /** 搜索关键词：上游与本地置顶并发，避免串行叠加超时 */
+    /** 搜索关键词：后台自定义资源优先直出，未命中再走上游 */
     suspend fun search(keyword: String, disk: String = "全部", sort: String = "hot"): SearchResult = withContext(Dispatchers.IO) {
         Stats.add("search", kw = keyword, disk = disk)
-        val localDeferred = async(Dispatchers.IO) { searchLocal(keyword, disk) }
-        val up = searchUpstream(keyword, disk)
-        if (up != null) {
-            val local = localDeferred.await()
-            if (local.isNotEmpty()) {
-                return@withContext SearchResult(
-                    results = local + up.results,
-                    total = local.size + up.results.size,
-                    source = up.source
-                )
-            }
-            return@withContext up
+        // 后台自定义资源优先：本地命中就不再等上游，避免慢加载；也不需要转存
+        val local = searchLocal(keyword, disk)
+        if (local.isNotEmpty()) {
+            return@withContext SearchResult(results = local, total = local.size, source = "local")
         }
-        localDeferred.cancel()
+        val up = searchUpstream(keyword, disk)
+        if (up != null) return@withContext up
         val body = JSONObject().apply {
             put("q", keyword)
             put("cat", "全部")
@@ -377,7 +370,7 @@ object Api {
                 for (i in 0 until bannerArr.length()) {
                     val o = bannerArr.optJSONObject(i) ?: continue
                     val title = o.optString("title", "").trim()
-                    if (title.isNotEmpty()) banners.add(BannerItem(title, o.optString("sub", ""), o.optString("type", "link"), o.optString("value", ""), o.optString("img", ""), o.optString("openMode", "browser"), o.optString("bg", "")))
+                    if (title.isNotEmpty()) banners.add(BannerItem(title, o.optString("sub", ""), o.optString("type", "link"), o.optString("value", ""), o.optString("img", ""), o.optString("openMode", "browser"), o.optString("bg", ""), o.optString("cfg", "")))
                 }
             }
             val iconObj = j.optJSONObject("discoverIcons")
