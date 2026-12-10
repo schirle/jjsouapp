@@ -380,6 +380,16 @@ class WebAppActivity : AppCompatActivity() {
         super.onStop()
     }
 
+    override fun onResume() {
+        super.onResume()
+        Stats.onAppResume("webview")
+    }
+
+    override fun onPause() {
+        Stats.onAppPause()
+        super.onPause()
+    }
+
     override fun onDestroy() {
         closeTorch()
         closeSplash()
@@ -391,6 +401,15 @@ class WebAppActivity : AppCompatActivity() {
     inner class Bridge(private val ctx: Context) {
         @JavascriptInterface
         fun configCached(): String = cachedConfigJson
+
+        /** H5 埋点：app.html 页面进入 / 破解软件等事件 */
+        @JavascriptInterface
+        fun stat(ev: String, page: String, kw: String, disk: String, extra: String) {
+            try {
+                Stats.add(ev, page, kw, disk, extra)
+                if (ev == "page" || ev == "cs") Stats.flush()
+            } catch (_: Exception) {}
+        }
 
         private suspend fun loadConfigOnce() {
             try {
@@ -1020,7 +1039,8 @@ class WebAppActivity : AppCompatActivity() {
                     disk.contains("微信") || d.contains("weixin") || d.contains("wechat") ->
                         Pair("com.tencent.mm", "weixin://")
                     disk.contains("百度") || d.contains("baidu") ->
-                        Pair("com.baidu.netdisk", "baiduboxapp://")
+                        // 百度网盘自己的 scheme 是 bdnetdisk://；baiduboxapp:// 属于「百度 APP」，会把网盘分享链接带偏
+                        Pair("com.baidu.netdisk", "bdnetdisk://")
                     disk.contains("夸克") || d.contains("quark") ->
                         Pair("com.quark.browser", "quark://")
                     d.contains("uc") -> Pair("com.UCMobile", "uc://")
@@ -1061,6 +1081,19 @@ class WebAppActivity : AppCompatActivity() {
                 }
                 // 2) 已安装：显式 setPackage 拉起该 APP（最稳，避开 scheme 匹配歧义）
                 if (installed && url.isNotEmpty()) {
+                    // ②a 百度网盘：必须先走官方业务深链 bdnetdisk://n/action.SHARE_LINK。
+                    //     直接用 https + setPackage，App Link 只会把 App 首页拉起来（有时还会在首页
+                    //     弹一个「识别到链接」的小窗），根本落不到分享/转存页。
+                    if (pkg == "com.baidu.netdisk") {
+                        val deep = NetdiskLinks.baiduShareDeepLink(url)
+                        if (!deep.isNullOrEmpty()) {
+                            val di = Intent(Intent.ACTION_VIEW, Uri.parse(deep))
+                                .addCategory(Intent.CATEGORY_BROWSABLE)
+                                .setPackage(pkg)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            if (tryStart(di)) { finish(true); return@runOnUiThread }
+                        }
+                    }
                     val i = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                         .addCategory(Intent.CATEGORY_BROWSABLE)
                         .setPackage(pkg)
@@ -1068,7 +1101,8 @@ class WebAppActivity : AppCompatActivity() {
                     if (tryStart(i)) { finish(true); return@runOnUiThread }
                     // 网盘分享页不一定接受普通 https ACTION_VIEW，再试各网盘自有 scheme
                     val deepLinks = when (pkg) {
-                        "com.baidu.netdisk" -> listOf("baidupcs://", "baiduboxapp://")
+                        // 百度网盘只有 bdnetdisk://；baidupcs:// 未注册、baiduboxapp:// 属于「百度 APP」
+                        "com.baidu.netdisk" -> listOf("bdnetdisk://")
                         "com.quark.browser" -> listOf("quark://")
                         "com.UCMobile" -> listOf("uc://")
                         "com.xunlei.downloadprovider" -> listOf("xunlei://")

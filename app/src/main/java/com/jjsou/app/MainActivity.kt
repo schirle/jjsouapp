@@ -4,8 +4,6 @@ import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -172,12 +170,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        Stats.onAppResume("main")
+    }
+
+    override fun onPause() {
+        Stats.onAppPause()
+        super.onPause()
+    }
+
     private fun onItemAction(item: ResourceItem, action: String) {
         when (action) {
             "open" -> {
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.url)))
-                } catch (e: Exception) {
+                // 百度分享链接走官方深链直达转存页；其他网盘保持系统默认处理
+                if (!NetdiskLinks.openShare(this, item.url)) {
                     Toast.makeText(this, "没有可打开链接的应用", Toast.LENGTH_SHORT).show()
                 }
             }
@@ -215,8 +222,10 @@ class MainActivity : AppCompatActivity() {
                 .setTitle("资源获取成功")
                 .setMessage("$msg\n\n链接：$shareUrl\n提取码：$shareCode\n\n链接已复制到剪贴板")
                 .setPositiveButton("打开链接") { _, _ ->
-                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(shareUrl))) }
-                    catch (e: Exception) { Toast.makeText(this@MainActivity, "没有可打开链接的应用", Toast.LENGTH_SHORT).show() }
+                    // 百度分享链接走官方深链直达转存页（否则只会把 App 首页拉起来）
+                    if (!NetdiskLinks.openShare(this@MainActivity, shareUrl)) {
+                        Toast.makeText(this@MainActivity, "没有可打开链接的应用", Toast.LENGTH_SHORT).show()
+                    }
                 }
                 .setNegativeButton("关闭", null)
                 .show()

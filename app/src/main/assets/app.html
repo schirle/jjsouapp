@@ -2257,8 +2257,9 @@ on(document, 'click', function(e){
     }
     nc('setStatusBar', [color, !!light]);
   }
-  function go(idx){
+  function go(idx, noStat){
     if (idx < 0 || idx >= phones.length) return;
+    if (!noStat) nc('stat', ['page', (phones[idx] && phones[idx].id) || ('p' + idx), '', '', 'from=auto'], null);
     if (typeof closeAllOverlays === 'function') closeAllOverlays();
     // 切页时强制收起输入法状态，避免 kb-open 残留导致 tabbar 被永久隐藏
     try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch(e){}
@@ -2283,9 +2284,11 @@ on(document, 'click', function(e){
   function openPage(idx, from){
     if (idx < 0 || idx >= phones.length) return;
     if (from === undefined) from = APP_PAGE;
-    if (TAB_IDX.indexOf(idx) >= 0) { go(idx); return; }
+    // APP 统计：页面访问（页面 id 作为 page，来源放 extra）
+    nc('stat', ['page', (phones[idx] && phones[idx].id) || ('p' + idx), '', '', 'from=' + from], null);
+    if (TAB_IDX.indexOf(idx) >= 0) { go(idx, true); return; }
     pageFrom[idx] = from;
-    go(idx);
+    go(idx, true);
   }
   function goBack(){
     var from = pageFrom[APP_PAGE];

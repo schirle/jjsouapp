@@ -134,6 +134,8 @@ object Api {
             c.connectTimeout = timeoutMs
             c.readTimeout = timeoutMs
             c.setRequestProperty("User-Agent", UA)
+            val did = Stats.did()
+            if (did.isNotEmpty()) c.setRequestProperty("X-JJSou-DID", did)
             headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             if (body != null) {
                 c.doOutput = true
@@ -252,6 +254,7 @@ object Api {
 
     /** 搜索关键词：上游与本地置顶并发，避免串行叠加超时 */
     suspend fun search(keyword: String, disk: String = "全部", sort: String = "hot"): SearchResult = withContext(Dispatchers.IO) {
+        Stats.add("search", kw = keyword, disk = disk)
         val localDeferred = async(Dispatchers.IO) { searchLocal(keyword, disk) }
         val up = searchUpstream(keyword, disk)
         if (up != null) {
@@ -315,6 +318,7 @@ object Api {
 
     /** 一键转存（转存到站长网盘账号，生成新分享链接） */
     suspend fun transfer(url: String, code: String, disk: String): TransferResult = withContext(Dispatchers.IO) {
+        Stats.add("transfer", disk = disk)
         val body = JSONObject().apply {
             put("url", url)
             put("code", code)
