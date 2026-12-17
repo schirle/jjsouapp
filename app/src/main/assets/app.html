@@ -1180,7 +1180,7 @@ on(document, 'click', function(e){
   <div class="body">
     <div class="list" id="resList"></div>
   </div>
-  <div class="fetching"><div class="box"><div class="x">×</div><div class="t">正在验证数据</div><div class="bar"><div class="fill"></div></div><div class="d">通常需要 2～7 秒，请稍候 <span class="dots">●●●</span></div></div></div>
+  <div class="fetching"><div class="box"><div class="x">×</div><div class="t">正在验证数据</div><div class="bar"><div class="fill"></div></div><div class="d">预计 3~8 秒，请稍候 <span class="dots">●●●</span></div></div></div>
   <div class="okmodal"><div class="box">
     <div class="ttl">资源获取成功</div>
     <div class="rname"></div>
@@ -1876,10 +1876,10 @@ on(document, 'click', function(e){
   const openBtn = okmodal.querySelector('.open');
   let cdTimer = null, curPlatform = '百度网盘';
 
-  /* 获取进度：2-7 秒假进度，真实结果返回后再补满并切到成功弹窗 */
+  /* 获取进度：3~8 秒假进度，真实结果返回后再补满并切到成功弹窗（与网页端一致） */
   var fetchTick = null, fetchSeq = 0;
   function fetchStart(){
-    var seq = ++fetchSeq, total = 2200 + Math.floor(Math.random() * 4800), start = Date.now();
+    var seq = ++fetchSeq, total = 3000 + Math.floor(Math.random() * 5000), start = Date.now();
     var fill = fetching.querySelector('.fill');
     fill.style.width = '0%';
     fetching.classList.add('show');

@@ -182,13 +182,17 @@ object Api {
     }
 
     /** 网页同款：直连上游 POST 检索，解析 merged_by_type；失败或无结果返回 null
-     *  指定平台时带 cloud_types——上游对该分类全量返回；不带则每类只给默认6条。 */
+     *  指定平台时带 cloud_types——上游对该分类全量返回；不带则每类只给默认6条。
+     *  请求体四键固定（kw, cloud_types, key, type）：与网页端 api.js / 后端 lib/zjapi.php 完全一致
+     *  （上游按请求体缓存，键或顺序变了缓存就不命中；key/type 是新参数名，两套并存上游按哪套都能用）。 */
     private suspend fun searchUpstream(keyword: String, disk: String): SearchResult? = withContext(Dispatchers.IO) {
         try {
             val channel = DISK_TO_CHANNEL[disk] ?: ""
             val body = JSONObject().apply {
                 put("kw", keyword)
-                if (channel.isNotEmpty()) put("cloud_types", channel)
+                put("cloud_types", channel)
+                put("key", keyword)
+                put("type", channel)
             }.toString()
             val text = request(
                 method = "POST", url = upstreamUrl(), body = body, timeoutMs = 20000,
