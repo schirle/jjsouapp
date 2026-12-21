@@ -15,8 +15,16 @@ android {
         applicationId = "com.jjsou.app"
         minSdk = 21
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        // APP 版本号：统一从 gradle.properties 读取（appVersionName / appVersionCode）
+        // appVersionName 必须和后台「APP 设置 → 最新版本号」保持一致，
+        // 否则用户装上新包后仍会一直弹「发现新版本」
+        // appVersionCode 必须严格递增，否则 Android 不允许覆盖安装
+        val appVerName = (project.findProperty("appVersionName") as? String)?.trim().orEmpty()
+            .ifEmpty { "1.2" }
+        val appVerCode = (project.findProperty("appVersionCode") as? String)?.trim()?.toIntOrNull()
+            ?.takeIf { it > 0 } ?: 3
+        versionCode = appVerCode
+        versionName = appVerName
 
         // Microsoft Clarity 项目 ID：优先取 gradle.properties 的 clarityProjectId，
         // 没配则用下面的默认值（Clarity 后台 → 设置页 → 项目 ID）
