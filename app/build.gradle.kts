@@ -17,6 +17,20 @@ android {
         targetSdk = 34
         versionCode = 2
         versionName = "1.1"
+
+        // Microsoft Clarity 项目 ID：优先取 gradle.properties 的 clarityProjectId，
+        // 没配则用下面的默认值（Clarity 后台 → 设置页 → 项目 ID）
+        val clarityId = (project.findProperty("clarityProjectId") as? String)?.trim().orEmpty()
+            .ifEmpty { "zv32anvydxl" }
+        buildConfigField("String", "CLARITY_PROJECT_ID", "\"$clarityId\"")
+
+        // Clarity 日志级别：None(默认) / Verbose / Debug / Info / Warning / Error
+        // 调试期把 gradle.properties 的 clarityLogLevel 改成 Verbose，出包后即可看 Logcat
+        val clarityLog = (project.findProperty("clarityLogLevel") as? String)?.trim()
+            ?.takeIf { it.isNotEmpty() }?.replaceFirstChar { it.uppercase() }
+            ?.let { if (it in setOf("None", "Verbose", "Debug", "Info", "Warning", "Error")) it else null }
+            ?: "None"
+        buildConfigField("String", "CLARITY_LOG_LEVEL", "\"$clarityLog\"")
     }
 
     signingConfigs {
@@ -60,4 +74,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    // Microsoft Clarity：APP 端会话录制 / 热图 / 漏斗（官方要求 API 29+ 才上传数据，低版本自动跳过）
+    implementation("com.microsoft.clarity:clarity:3.11.0")
 }

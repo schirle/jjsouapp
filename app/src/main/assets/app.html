@@ -2295,9 +2295,15 @@ on(document, 'click', function(e){
     }
     nc('setStatusBar', [color, !!light]);
   }
+  /* 页面名：取该页 .tag 里的中文名（首页/搜索结果/小说搜索…），没有则退回 p+序号 */
+  function pageLabel(idx){
+    var el = phones[idx] && phones[idx].querySelector('.tag');
+    var t = el ? (el.textContent||'').trim() : '';
+    return t || ('p' + idx);
+  }
   function go(idx, noStat){
     if (idx < 0 || idx >= phones.length) return;
-    if (!noStat) nc('stat', ['page', (phones[idx] && phones[idx].id) || ('p' + idx), '', '', 'from=auto'], null);
+    if (!noStat) nc('stat', ['page', pageLabel(idx), '', '', 'from=auto'], null);
     if (typeof closeAllOverlays === 'function') closeAllOverlays();
     // 切页时强制收起输入法状态，避免 kb-open 残留导致 tabbar 被永久隐藏
     try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch(e){}
@@ -2323,7 +2329,7 @@ on(document, 'click', function(e){
     if (idx < 0 || idx >= phones.length) return;
     if (from === undefined) from = APP_PAGE;
     // APP 统计：页面访问（页面 id 作为 page，来源放 extra）
-    nc('stat', ['page', (phones[idx] && phones[idx].id) || ('p' + idx), '', '', 'from=' + from], null);
+    nc('stat', ['page', pageLabel(idx), '', '', 'from=' + from], null);
     if (TAB_IDX.indexOf(idx) >= 0) { go(idx, true); return; }
     pageFrom[idx] = from;
     go(idx, true);

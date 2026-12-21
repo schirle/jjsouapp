@@ -104,6 +104,12 @@ class MainActivity : AppCompatActivity() {
             cleanKey = cfg.cleanKey
             tvGreeting.text = cfg.greeting
             tvSubtitle.text = cfg.subtitle
+            // Clarity 项目 ID / 日志级别：后台「APP 设置」可配，存本地缓存后下次启动生效
+            try {
+                ClarityTracker.applyRemoteConfig(cfg.clarityProjectId, cfg.clarityLogLevel)
+            } catch (e: Exception) {
+                android.util.Log.w("JJSouClarity", "应用后台 Clarity 配置失败 ${e.message}")
+            }
             Api.autoClean(cleanKey) // 配置加载后触发清理（使用后台配置的 Key）
         }
     }
@@ -116,6 +122,7 @@ class MainActivity : AppCompatActivity() {
         }
         HistoryStore.add(this, kw)
         renderHistory()
+        ClarityTracker.event("search")
         progressBar.visibility = View.VISIBLE
         tvEmpty.visibility = View.GONE
         swipeRefresh.isRefreshing = false
@@ -173,6 +180,9 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         Stats.onAppResume("main")
+        ClarityTracker.screen("MainActivity")
+        ClarityTracker.setUser(Stats.did())
+        ClarityTracker.reportSessionUrl()
     }
 
     override fun onPause() {
@@ -211,6 +221,7 @@ class MainActivity : AppCompatActivity() {
         }
         val btnText = "转存中…"
         Toast.makeText(this, btnText, Toast.LENGTH_SHORT).show()
+        ClarityTracker.event("transfer")
         lifecycleScope.launch {
             val r = Api.transfer(item.url, item.code, item.disk)
             // 前台统一提示：无论成功失败都给绿色成功文案（与网站一致），失败回退原链接

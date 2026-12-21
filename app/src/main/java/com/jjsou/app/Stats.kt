@@ -41,7 +41,7 @@ object Stats {
 
     fun did(): String = didValue
 
-    /** ev: launch / page / search / transfer / leave / hb / cs */
+    /** ev: launch / page / search / transfer / leave / hb / cs / clarity（clarity 携带会话回放地址） */
     fun add(ev: String, page: String = "", kw: String = "", disk: String = "", extra: String = "") {
         if (didValue.isEmpty()) return
         val o = JSONObject()

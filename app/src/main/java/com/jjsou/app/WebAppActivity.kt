@@ -383,6 +383,9 @@ class WebAppActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         Stats.onAppResume("webview")
+        ClarityTracker.screen("WebAppActivity")
+        ClarityTracker.setUser(Stats.did())
+        ClarityTracker.reportSessionUrl()
     }
 
     override fun onPause() {
@@ -408,6 +411,15 @@ class WebAppActivity : AppCompatActivity() {
             try {
                 Stats.add(ev, page, kw, disk, extra)
                 if (ev == "page" || ev == "cs") Stats.flush()
+                // Clarity：H5 页面浏览 → 自定义事件
+                // （WebView 内 pushState 导航不产生原生帧，setCurrentScreenName 可能不生效，事件更可靠）
+                if (ev == "page") {
+                    val label = page.trim().take(40)
+                    if (label.isNotEmpty()) {
+                        ClarityTracker.event("page_$label")
+                        ClarityTracker.screen(label)
+                    }
+                }
             } catch (_: Exception) {}
         }
 
@@ -417,6 +429,12 @@ class WebAppActivity : AppCompatActivity() {
                 // 网络失败返回的是默认对象，不能覆盖已有的线上配置缓存
                 if (c.loaded) {
                     saveConfigJson(buildConfigJson(c).toString())
+                    // Clarity 项目 ID / 日志级别：后台「APP 设置」可配，存本地缓存后下次启动生效
+                    try {
+                        ClarityTracker.applyRemoteConfig(c.clarityProjectId, c.clarityLogLevel)
+                    } catch (e: Exception) {
+                        android.util.Log.w("JJSouClarity", "应用后台 Clarity 配置失败 ${e.message}")
+                    }
                     withContext(Dispatchers.Main) { refreshSplashFromCache() }
                 }
             } catch (e: Exception) {
@@ -574,6 +592,7 @@ class WebAppActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 // 前端按当前平台发起检索，服务端按 disk 过滤；空值一律回退全平台
                 val realDisk = if (disk.isBlank() || disk == "全部") "全部" else disk
+                ClarityTracker.event("search")
                 val r = Api.search(kw, realDisk)
                 val arr = org.json.JSONArray()
                 r.results.forEach { it ->
@@ -591,6 +610,7 @@ class WebAppActivity : AppCompatActivity() {
         @JavascriptInterface
         fun transfer(url: String, code: String, disk: String, cb: String) {
             lifecycleScope.launch {
+                ClarityTracker.event("transfer")
                 val r = Api.transfer(url, code, disk)
                 val u = if (r.ok && r.url.isNotEmpty()) r.url else url
                 val c = if (r.ok && r.code.isNotEmpty() && r.code != "无") r.code else code

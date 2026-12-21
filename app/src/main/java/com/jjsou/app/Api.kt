@@ -71,6 +71,8 @@ data class AppConfig(
     val discoverTitle: String = "",
     val discoverSub: String = "",
     val discoverIcons: DiscoverIcons = DiscoverIcons(),
+    val clarityProjectId: String = "",
+    val clarityLogLevel: String = "",
     val loaded: Boolean = true
 )
 
@@ -513,7 +515,9 @@ object Api {
                 discoverLayout = j.optJSONObject("discoverLayout")?.toString() ?: "",
                 discoverTitle = j.optString("discoverTitle", ""),
                 discoverSub = j.optString("discoverSub", ""),
-                discoverIcons = discoverIcons
+                discoverIcons = discoverIcons,
+                clarityProjectId = j.optString("clarityProjectId", ""),
+                clarityLogLevel = j.optString("clarityLogLevel", "")
             )
         } catch (e: Exception) {
             AppConfig(loaded = false)
