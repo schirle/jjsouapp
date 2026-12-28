@@ -89,7 +89,7 @@ object Api {
     private const val UA = "JJSou-Android/1.0"
 
     /** 网页端同款上游检索 API（直连，失败再回退本站代理）。后台「资源接口」可覆盖，默认同网页端 */
-    private const val UPSTREAM_URL = "https://jjsou.pages.dev/api/search"
+    private const val UPSTREAM_URL = ""
     @Volatile
     private var upstreamOverride: String = ""
 
@@ -323,7 +323,7 @@ object Api {
             put("code", code)
             put("disk", disk)
         }
-        val text = post("transfer.save", body, timeoutMs = 120000) ?: return@withContext TransferResult(error = "网络请求失败")
+        val text = post("transfer.save", body, timeoutMs = 200000) ?: return@withContext TransferResult(error = "网络请求失败")
         try {
             val j = JSONObject(text)
             TransferResult(

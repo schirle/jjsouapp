@@ -227,7 +227,7 @@ class MainActivity : AppCompatActivity() {
             // 前台统一提示：无论成功失败都给绿色成功文案（与网站一致），失败回退原链接
             val shareUrl = if (r.ok && r.url.isNotEmpty()) r.url else item.url
             val shareCode = if (r.ok && r.code.isNotEmpty() && r.code != "无") r.code else item.code
-            val msg = "资源获取成功，请尽快保存，文件将于约 10 分钟后自动清理"
+            val msg = "资源获取成功，请尽快保存，文件将于约 5 分钟后自动清理"
             copyToClipboard("转存链接", shareUrl)
             android.app.AlertDialog.Builder(this@MainActivity)
                 .setTitle("资源获取成功")

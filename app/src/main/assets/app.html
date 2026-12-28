@@ -1184,7 +1184,7 @@ on(document, 'click', function(e){
   <div class="okmodal"><div class="box">
     <div class="ttl">资源获取成功</div>
     <div class="rname"></div>
-    <div class="msg">请尽快保存，文件将于约 <b>10 分钟</b>后自动清理</div>
+    <div class="msg">请尽快保存，文件将于约 <b>5 分钟</b>后自动清理</div>
     <div class="timer">剩余时间 <b class="cd">10:00</b></div>
     <div class="link">https://pan.baidu.com/s/1xYzAbC123</div>
     <div class="acts"><div class="copy">复制链接</div><div class="open">打开对应 APP</div></div>
@@ -3961,7 +3961,7 @@ on(document, 'click', function(e){
       return '<div class="gh-item' + (expired ? ' expired' : '') + '" data-i="' + i + '">'
         + '<div class="r1"><span class="ttl">' + escHtml(x.title) + '</span>'
         + (expired ? '<span class="badge dead">已失效</span>' : '<span class="badge">' + escHtml(x.disk || '') + '</span>') + '</div>'
-        + '<div class="meta">' + (expired ? '资源链接仅 10 分钟内有效' : escHtml(x.url) + (x.code && x.code !== '无' ? '  提取码：' + escHtml(x.code) : '')) + '</div>'
+        + '<div class="meta">' + (expired ? '资源链接仅 5 分钟内有效' : escHtml(x.url) + (x.code && x.code !== '无' ? '  提取码：' + escHtml(x.code) : '')) + '</div>'
         + '<div class="tm">' + ghTime(x.at || Date.now()) + '</div>'
         + (expired ? '<div class="dead-tip">资源已失效，请重新搜索获取</div>'
                    : '<div class="gh-open" data-i="' + i + '">打开资源</div>') + '</div>';
